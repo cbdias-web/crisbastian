@@ -255,8 +255,10 @@ export default function Usuarios() {
     }
     setEnviandoConvite(true);
     try {
-      await base44.users.inviteUser(conviteForm.email, conviteForm.role);
-      toast.success(`Convite enviado para ${conviteForm.email}!`);
+      // O módulo `users` do SDK só aceita 'user' e 'admin'; perfis do portal (ex.: 'consulta') vão pelo convite do módulo `auth`.
+      if (['user', 'admin'].includes(conviteForm.role)) await base44.users.inviteUser(conviteForm.email.trim(), conviteForm.role);
+      else await base44.auth.inviteUser(conviteForm.email.trim(), conviteForm.role);
+      toast.success(`Convite enviado para ${conviteForm.email}! Ele aparece na lista depois do primeiro acesso.`);
       setShowConviteModal(false);
       setConviteForm({ email: '', nome: '', role: 'user' });
       queryClient.invalidateQueries(['usuarios']);
