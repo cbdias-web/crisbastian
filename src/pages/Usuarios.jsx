@@ -140,6 +140,11 @@ export default function Usuarios() {
   // Escondemos da lista de Usuários do portal para evitar confusão e gestão duplicada.
   const usuariosVisiveis = usuarios.filter(u => u.role !== 'indicador' && u.indicador !== true);
   const indicadoresOcultos = usuarios.length - usuariosVisiveis.length;
+  const [buscaUsuario, setBuscaUsuario] = useState('');
+  const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const usuariosFiltrados = buscaUsuario.trim()
+    ? usuariosVisiveis.filter(u => semAcento(`${u.full_name} ${u.nome_tratamento} ${u.email}`).includes(semAcento(buscaUsuario.trim())))
+    : usuariosVisiveis;
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, data }) => base44.entities.User.update(id, data),
@@ -580,6 +585,16 @@ export default function Usuarios() {
           </div>
         )}
 
+        {/* Busca por nome ou e-mail */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <label className="vx-busca-pill">
+            <Search className="w-4 h-4" style={{ color: '#6F7888' }} aria-hidden="true" />
+            <input value={buscaUsuario} onChange={(e) => setBuscaUsuario(e.target.value)} placeholder="Nome ou e-mail do usuário" aria-label="Buscar usuário" />
+            {buscaUsuario && <button type="button" onClick={() => setBuscaUsuario('')} aria-label="Limpar busca" style={{ color: '#8E97A8' }}><X className="w-3.5 h-3.5" /></button>}
+          </label>
+          {buscaUsuario.trim() && <span className="text-xs text-gray-500">{usuariosFiltrados.length} de {usuariosVisiveis.length} usuários</span>}
+        </div>
+
         {/* Tabela de usuários */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <table className="w-full">
@@ -588,8 +603,8 @@ export default function Usuarios() {
                 <th className="px-3 py-3 text-center w-10">
                   <input
                     type="checkbox"
-                    checked={selectedUserIds.length === usuariosVisiveis.length && usuariosVisiveis.length > 0}
-                    onChange={(e) => setSelectedUserIds(e.target.checked ? usuariosVisiveis.map(u => u.id) : [])}
+                    checked={selectedUserIds.length === usuariosFiltrados.length && usuariosFiltrados.length > 0}
+                    onChange={(e) => setSelectedUserIds(e.target.checked ? usuariosFiltrados.map(u => u.id) : [])}
                     className="w-4 h-4 accent-[#00D4AA] cursor-pointer"
                     title="Selecionar todos"
                   />
@@ -604,7 +619,10 @@ export default function Usuarios() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {usuariosVisiveis.map((usuario) => {
+              {usuariosFiltrados.length === 0 && (
+                <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-gray-500">Nenhum usuário encontrado para “{buscaUsuario}”. Quem foi convidado só aparece aqui depois do primeiro acesso.</td></tr>
+              )}
+              {usuariosFiltrados.map((usuario) => {
                 const isEditing = editingUser === usuario.id;
                 const menusUsuario = usuario.menus_acesso || menusDefault;
                 const isAdminUser = usuario.role === 'admin' || usuario.permissao_admin === true;
