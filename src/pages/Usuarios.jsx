@@ -629,7 +629,7 @@ export default function Usuarios() {
                              {initials}
                            </div>
                            <div className="min-w-0">
-                             <p className="text-sm text-gray-800 font-medium truncate">{usuario.full_name || usuario.email}</p>
+                             <p className="text-sm text-gray-800 font-medium truncate">{usuario.full_name || usuario.email}{usuario.role === 'consulta' && <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(217,190,127,.15)', color: '#E3C982' }}>Consulta</span>}</p>
                              {usuario.nome_tratamento && usuario.nome_tratamento !== usuario.full_name && (
                                <p className="text-[10px] text-gray-500 truncate">{usuario.nome_tratamento}</p>
                              )}
@@ -1006,8 +1006,12 @@ export default function Usuarios() {
                   <select value={conviteForm.role} onChange={(e) => setConviteForm(p => ({ ...p, role: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#1a3150] bg-white">
                     <option value="user">Usuário Padrão</option>
+                    <option value="consulta">Consulta — só Dashboard e Gestão de Vendas (sem alterar nada)</option>
                     <option value="admin">Administrador</option>
                   </select>
+                  {conviteForm.role === 'consulta' && (
+                    <p className="text-[11px] text-gray-500 mt-1.5">Vê apenas o Dashboard e a Gestão de Vendas, em modo consulta. Os dados das demais áreas ficam bloqueados também no servidor.</p>
+                  )}
                 </div>
                 <div className="bg-blue-50 rounded-xl p-3 border border-blue-200">
                   <p className="text-xs text-blue-700">
