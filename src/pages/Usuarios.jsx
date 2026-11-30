@@ -409,6 +409,7 @@ export default function Usuarios() {
     );
   }
 
+  // Abre o modal de liberação (a execução fica em liberarRodadasSelecionados)
   const abrirLiberarRodadas = () => {
     if (selectedUserIds.length === 0) { toast.error('Selecione os usuários na lista para liberar rodadas'); return; }
     setShowLiberarRodadasModal(true);
