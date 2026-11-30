@@ -60,19 +60,23 @@ export default function IndicacaoGenericaPage() {
     base44.auth.redirectToLogin(window.location.origin + '/indicar');
   };
 
+  // O portal é fechado (só entra quem foi convidado): quem ainda não tem conta se cadastra aqui com o e-mail
+  // e recebe o convite de acesso, já como indicador. Quem já tem conta pode entrar antes.
+  const emailCadastro = (emailLogado || emailInput).trim().toLowerCase();
   const continuar = async () => {
-    if (!emailLogado) { entrarComConta(); return; }
     if (!nome.trim()) { toast.error('Informe seu nome completo'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCadastro)) { toast.error('Informe um e-mail válido'); return; }
     if (!telefone.trim()) { toast.error('Informe seu telefone/WhatsApp — é necessário para o comissionamento'); return; }
 
     setEnviando(true);
     try {
       const res = await base44.functions.invoke('indicacaoGenerica', {
-        action: 'registrar', nome, email: emailLogado, telefone,
+        action: 'registrar', nome, email: emailCadastro, telefone,
       });
       const r = res?.data || res;
       if (r?.success && r?.token) {
-        const conviteMsg = r?.convite_enviado ? ' Enviamos um convite de acesso ao portal para o seu e-mail.' : '';
+        const conviteMsg = r?.convite_enviado ? ' Enviamos um convite de acesso ao portal para o seu e-mail.'
+          : (!emailLogado ? ' Seu acesso ao portal será liberado pela equipe e chegará por e-mail.' : '');
         if (r?.novo) toast.success(`Cadastro criado! Bem-vindo(a), ${r.nome.split(' ')[0]}.${conviteMsg}`);
         else if (r?.reativado) toast.success(`Cadastro reativado!${conviteMsg}`);
         else if (conviteMsg) toast.success(conviteMsg.trim());
@@ -107,32 +111,29 @@ export default function IndicacaoGenericaPage() {
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin" style={{ color: AURORA.accent }} />
           </div>
-        ) : !emailLogado ? (
-          <div className="rounded-2xl p-5 md:p-6 space-y-4 text-center" style={{ background: AURORA.surface, border: `1px solid ${AURORA.border}` }}>
-            <Lock className="w-8 h-8 mx-auto" style={{ color: AURORA.accent }} />
-            <p className="text-sm font-semibold" style={{ color: AURORA.text }}>Acesse sua conta para continuar</p>
-            <p className="text-xs" style={{ color: AURORA.textMuted }}>
-              Para garantir que suas indicações fiquem restritas ao seu perfil, entre com sua conta (ou crie uma) antes de se cadastrar como indicador.
-            </p>
-            <button onClick={entrarComConta}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition"
-              style={{ background: 'linear-gradient(135deg, #00D4AA, #0066cc)', color: '#fff' }}>
-              <LogIn className="w-4 h-4" /> Entrar / Criar conta
-            </button>
-          </div>
         ) : (
           <div className="rounded-2xl p-5 md:p-6 space-y-4" style={{ background: AURORA.surface, border: `1px solid ${AURORA.border}` }}>
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: AURORA.accent }}>Seus dados</p>
             <Field label="Nome completo" required>
               <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: João da Silva" className={inputCls} style={inputStyle} />
             </Field>
-            <Field label="E-mail da conta (fixado)">
-              <input value={emailLogado} readOnly
-                className={`${inputCls} opacity-70 cursor-not-allowed`} style={inputStyle} />
-              <p className="text-[10px] mt-1" style={{ color: AURORA.textMuted }}>
-                Seu acesso ao portal é vinculado a este e-mail — é por ele que você volta a entrar depois.
-              </p>
-            </Field>
+            {emailLogado ? (
+              <Field label="E-mail da conta (fixado)">
+                <input value={emailLogado} readOnly
+                  className={`${inputCls} opacity-70 cursor-not-allowed`} style={inputStyle} />
+                <p className="text-[10px] mt-1" style={{ color: AURORA.textMuted }}>
+                  Seu acesso ao portal é vinculado a este e-mail — é por ele que você volta a entrar depois.
+                </p>
+              </Field>
+            ) : (
+              <Field label="E-mail" required>
+                <input type="email" value={emailInput} onChange={e => setEmailInput(e.target.value)} placeholder="seu@email.com" className={inputCls} style={inputStyle} />
+                <p className="text-[10px] mt-1" style={{ color: AURORA.textMuted }}>
+                  O convite de acesso ao portal vai para este e-mail — é com ele que você entra depois.
+                  Já tem conta? <button type="button" onClick={entrarComConta} className="underline" style={{ color: AURORA.accent }}>Entrar</button>
+                </p>
+              </Field>
+            )}
             <Field label="Telefone / WhatsApp" required>
               <CampoMascara tipo="telefone" value={telefone} onChange={e => setTelefone(e.target.value)} className={inputCls} style={inputStyle} />
             </Field>
