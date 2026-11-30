@@ -409,7 +409,7 @@ export default function Usuarios() {
     );
   }
 
-  const liberarRodadasSelecionados = () => {
+  const abrirLiberarRodadas = () => {
     if (selectedUserIds.length === 0) { toast.error('Selecione os usuários na lista para liberar rodadas'); return; }
     setShowLiberarRodadasModal(true);
   };
@@ -443,7 +443,7 @@ export default function Usuarios() {
                   <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowPreviewRoleta(true); }}>
                     <Eye className="w-4 h-4" /> Visualizar roletas
                   </button>
-                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); liberarRodadasSelecionados(); }}>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); abrirLiberarRodadas(); }}>
                     <Gift className="w-4 h-4" /> Liberar rodadas{selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ''}
                   </button>
                   <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowRelatorioRoleta(true); }}>
@@ -557,7 +557,7 @@ export default function Usuarios() {
             <span className="text-sm font-semibold" style={{ color: '#E3C982' }}>{selectedUserIds.length} selecionado{selectedUserIds.length !== 1 ? 's' : ''}</span>
             <div className="flex-1" />
             <button type="button" className="vx-contorno" style={{ height: 32 }} onClick={() => setShowRelatorioAcessos(true)}><Activity className="w-4 h-4" /> Relatório de acessos</button>
-            <button type="button" className="vx-contorno" style={{ height: 32 }} onClick={liberarRodadasSelecionados}><Gift className="w-4 h-4" /> Liberar rodadas</button>
+            <button type="button" className="vx-contorno" style={{ height: 32 }} onClick={abrirLiberarRodadas}><Gift className="w-4 h-4" /> Liberar rodadas</button>
             <button type="button" className="text-xs font-semibold px-2" style={{ color: '#8E97A8' }} onClick={() => setSelectedUserIds([])}>Limpar seleção</button>
           </div>
         )}
