@@ -8,11 +8,11 @@
     },
     "user_id": {
       "type": "string",
-      "description": "ID do usu\u00e1rio que leu"
+      "description": "ID do usuário que leu"
     },
     "user_email": {
       "type": "string",
-      "description": "E-mail do usu\u00e1rio que leu"
+      "description": "E-mail do usuário que leu"
     },
     "lido_em": {
       "type": "string",
@@ -24,5 +24,71 @@
     "comunicado_id",
     "user_id",
     "user_email"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

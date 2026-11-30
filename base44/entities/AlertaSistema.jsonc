@@ -4,12 +4,12 @@
   "properties": {
     "mensagem": {
       "type": "string",
-      "description": "Mensagem do alerta exibida aos usu\u00e1rios"
+      "description": "Mensagem do alerta exibida aos usuários"
     },
     "ativo": {
       "type": "boolean",
       "default": false,
-      "description": "Alerta vis\u00edvel para todos os usu\u00e1rios"
+      "description": "Alerta visível para todos os usuários"
     },
     "tipo": {
       "type": "string",
@@ -24,5 +24,64 @@
   },
   "required": [
     "mensagem"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

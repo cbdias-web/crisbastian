@@ -4,15 +4,15 @@
   "properties": {
     "user_id": {
       "type": "string",
-      "description": "ID do usu\u00e1rio autorizado a girar a roleta"
+      "description": "ID do usuário autorizado a girar a roleta"
     },
     "user_nome": {
       "type": "string",
-      "description": "Nome do usu\u00e1rio"
+      "description": "Nome do usuário"
     },
     "user_email": {
       "type": "string",
-      "description": "Email do usu\u00e1rio"
+      "description": "Email do usuário"
     },
     "tipo": {
       "type": "string",
@@ -21,21 +21,21 @@
         "brincadeira"
       ],
       "default": "default",
-      "description": "Tipo da roleta: 'default' (pr\u00eamios normais) ou 'brincadeira' (brincadeira com o time)"
+      "description": "Tipo da roleta: 'default' (prêmios normais) ou 'brincadeira' (brincadeira com o time)"
     },
     "ativo": {
       "type": "boolean",
       "default": true,
-      "description": "Roleta liberada para o usu\u00e1rio"
+      "description": "Roleta liberada para o usuário"
     },
     "ja_girou": {
       "type": "boolean",
       "default": false,
-      "description": "Se o usu\u00e1rio j\u00e1 girou a roleta"
+      "description": "Se o usuário já girou a roleta"
     },
     "premio": {
       "type": "string",
-      "description": "Pr\u00eamio sorteado"
+      "description": "Prêmio sorteado"
     },
     "girado_em": {
       "type": "string",
@@ -45,5 +45,83 @@
   },
   "required": [
     "user_id"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

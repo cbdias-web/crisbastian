@@ -34,7 +34,8 @@ async function todos(ent: any, ordem = '-created_date') {
 
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const user = await base44.auth.me().catch(() => null);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin' && (user as any).permissao_admin !== true) return Response.json({ error: 'Apenas administradores.' }, { status: 403 });

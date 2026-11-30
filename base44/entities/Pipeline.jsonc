@@ -4,15 +4,15 @@
   "properties": {
     "vendedor_id": {
       "type": "string",
-      "description": "ID do vendedor/gerente respons\u00e1vel"
+      "description": "ID do vendedor/gerente responsável"
     },
     "vendedor_nome": {
       "type": "string",
-      "description": "Nome do vendedor/gerente respons\u00e1vel"
+      "description": "Nome do vendedor/gerente responsável"
     },
     "cliente_id": {
       "type": "string",
-      "description": "ID do cliente (se j\u00e1 cadastrado)"
+      "description": "ID do cliente (se já cadastrado)"
     },
     "cliente_nome": {
       "type": "string",
@@ -28,11 +28,11 @@
     },
     "produto": {
       "type": "string",
-      "description": "Produto em negocia\u00e7\u00e3o"
+      "description": "Produto em negociação"
     },
     "valor_estimado": {
       "type": "number",
-      "description": "Valor estimado do neg\u00f3cio"
+      "description": "Valor estimado do negócio"
     },
     "data_prevista": {
       "type": "string",
@@ -49,37 +49,115 @@
         "Perdido"
       ],
       "default": "Frio",
-      "description": "Temperatura/status da negocia\u00e7\u00e3o"
+      "description": "Temperatura/status da negociação"
     },
     "descricao": {
       "type": "string",
-      "description": "Descri\u00e7\u00e3o da negocia\u00e7\u00e3o e pr\u00f3ximos passos"
+      "description": "Descrição da negociação e próximos passos"
     },
     "origem": {
       "type": "string",
       "enum": [
         "Carteira",
         "Lead",
-        "Indica\u00e7\u00e3o",
-        "Prospec\u00e7\u00e3o Ativa",
+        "Indicação",
+        "Prospecção Ativa",
         "Outro"
       ],
-      "default": "Prospec\u00e7\u00e3o Ativa",
-      "description": "Origem do neg\u00f3cio"
+      "default": "Prospecção Ativa",
+      "description": "Origem do negócio"
     },
     "proximo_contato": {
       "type": "string",
       "format": "date",
-      "description": "Data do pr\u00f3ximo contato agendado"
+      "description": "Data do próximo contato agendado"
     },
     "observacao": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es adicionais"
+      "description": "Observações adicionais"
     }
   },
   "required": [
     "cliente_nome",
     "produto",
     "temperatura"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

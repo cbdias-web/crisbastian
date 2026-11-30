@@ -8,7 +8,7 @@
     },
     "numero_parcela": {
       "type": "number",
-      "description": "N\u00famero da parcela (2, 3, 4...)"
+      "description": "Número da parcela (2, 3, 4...)"
     },
     "total_parcelas": {
       "type": "number",
@@ -68,7 +68,7 @@
     },
     "percentual_comissao": {
       "type": "number",
-      "description": "Percentual de comiss\u00e3o do vendedor"
+      "description": "Percentual de comissão do vendedor"
     },
     "indicadores": {
       "type": "array",
@@ -87,5 +87,64 @@
     "numero_parcela",
     "valor_parcela",
     "data_vencimento"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -29,7 +29,8 @@ const dataMenosDias = (d: string, n: number) => { const [a, m, di] = d.split('-'
 
 export default async function(req: Request): Promise<Response> {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     // Tarefas agendadas invocam sem usuário autenticado: nesse caso roda como
     // service role para todos os vendedores ativos (promoção diária automática
     // da Agenda do Dia). Quando chamada por um usuário, respeita admin/não-admin.

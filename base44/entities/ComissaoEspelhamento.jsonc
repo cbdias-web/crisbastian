@@ -20,11 +20,11 @@
     },
     "percentual": {
       "type": "number",
-      "description": "Percentual de comiss\u00e3o aplicado"
+      "description": "Percentual de comissão aplicado"
     },
     "valor_comissao": {
       "type": "number",
-      "description": "Valor da comiss\u00e3o calculado"
+      "description": "Valor da comissão calculado"
     },
     "data_venda": {
       "type": "string",
@@ -34,7 +34,7 @@
     "pago": {
       "type": "boolean",
       "default": false,
-      "description": "Comiss\u00e3o j\u00e1 paga"
+      "description": "Comissão já paga"
     }
   },
   "required": [
@@ -43,5 +43,83 @@
     "valor_venda",
     "percentual",
     "valor_comissao"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

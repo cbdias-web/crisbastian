@@ -21,28 +21,28 @@
     "tipo": {
       "type": "string",
       "enum": [
-        "Liga\u00e7\u00e3o",
+        "Ligação",
         "WhatsApp",
         "E-mail",
-        "Reuni\u00e3o",
+        "Reunião",
         "Visita",
         "Outro"
       ],
-      "description": "Tipo de intera\u00e7\u00e3o"
+      "description": "Tipo de interação"
     },
     "descricao": {
       "type": "string",
-      "description": "Descri\u00e7\u00e3o da intera\u00e7\u00e3o"
+      "description": "Descrição da interação"
     },
     "data_interacao": {
       "type": "string",
       "format": "date",
-      "description": "Data da intera\u00e7\u00e3o"
+      "description": "Data da interação"
     },
     "proximo_contato": {
       "type": "string",
       "format": "date",
-      "description": "Data do pr\u00f3ximo contato"
+      "description": "Data do próximo contato"
     },
     "resultado": {
       "type": "string",
@@ -52,7 +52,7 @@
         "Negativo",
         "Sem resposta"
       ],
-      "description": "Resultado da intera\u00e7\u00e3o"
+      "description": "Resultado da interação"
     },
     "status": {
       "type": "string",
@@ -61,7 +61,7 @@
         "agendada"
       ],
       "default": "realizada",
-      "description": "Status: 'realizada' (conclu\u00edda) ou 'agendada' (pr\u00f3ximo contato pendente de preenchimento)"
+      "description": "Status: 'realizada' (concluída) ou 'agendada' (próximo contato pendente de preenchimento)"
     }
   },
   "required": [
@@ -71,5 +71,83 @@
     "tipo",
     "descricao",
     "data_interacao"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

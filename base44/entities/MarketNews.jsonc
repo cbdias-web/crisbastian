@@ -4,7 +4,7 @@
   "properties": {
     "titulo": {
       "type": "string",
-      "description": "T\u00edtulo da not\u00edcia/insight de mercado"
+      "description": "Título da notícia/insight de mercado"
     },
     "resumo": {
       "type": "string",
@@ -12,7 +12,7 @@
     },
     "conteudo": {
       "type": "string",
-      "description": "Conte\u00fado detalhado (markdown) com an\u00e1lise e contexto"
+      "description": "Conteúdo detalhado (markdown) com análise e contexto"
     },
     "categoria": {
       "type": "string",
@@ -28,27 +28,27 @@
     },
     "ativo_nome": {
       "type": "string",
-      "description": "Nome do ativo (ex: Petr\u00f3leo Brent, Ouro, D\u00f3lar)"
+      "description": "Nome do ativo (ex: Petróleo Brent, Ouro, Dólar)"
     },
     "ativo_simbolo": {
       "type": "string",
-      "description": "S\u00edmbolo/ticker do ativo (ex: BZ=F, GC=F, USDBRL=X)"
+      "description": "Símbolo/ticker do ativo (ex: BZ=F, GC=F, USDBRL=X)"
     },
     "preco_atual": {
       "type": "number",
-      "description": "Pre\u00e7o/cota\u00e7\u00e3o atual do ativo"
+      "description": "Preço/cotação atual do ativo"
     },
     "variacao_pct": {
       "type": "number",
-      "description": "Varia\u00e7\u00e3o percentual do dia"
+      "description": "Variação percentual do dia"
     },
     "moeda": {
       "type": "string",
-      "description": "Moeda do pre\u00e7o (BRL, USD, etc.)"
+      "description": "Moeda do preço (BRL, USD, etc.)"
     },
     "sparkline": {
       "type": "array",
-      "description": "Dados hist\u00f3ricos para mini-gr\u00e1fico (sparkline)",
+      "description": "Dados históricos para mini-gráfico (sparkline)",
       "items": {
         "type": "number"
       },
@@ -61,7 +61,7 @@
         "baixa",
         "lateral"
       ],
-      "description": "Tend\u00eancia identificada"
+      "description": "Tendência identificada"
     },
     "impacto": {
       "type": "string",
@@ -70,7 +70,7 @@
         "negativo",
         "neutro"
       ],
-      "description": "Impacto no mercado brasileiro / c\u00e2mbio"
+      "description": "Impacto no mercado brasileiro / câmbio"
     },
     "relevancia": {
       "type": "string",
@@ -80,7 +80,7 @@
         "baixa"
       ],
       "default": "media",
-      "description": "N\u00edvel de relev\u00e2ncia para decis\u00f5es di\u00e1rias"
+      "description": "Nível de relevância para decisões diárias"
     },
     "tags": {
       "type": "array",
@@ -100,22 +100,81 @@
     },
     "imagem_url": {
       "type": "string",
-      "description": "URL de imagem/ilustra\u00e7\u00e3o"
+      "description": "URL de imagem/ilustração"
     },
     "publicado_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora de publica\u00e7\u00e3o"
+      "description": "Data/hora de publicação"
     },
     "ativo": {
       "type": "boolean",
       "default": true,
-      "description": "Not\u00edcia vis\u00edvel na plataforma"
+      "description": "Notícia visível na plataforma"
     }
   },
   "required": [
     "titulo",
     "categoria",
     "resumo"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -8,7 +8,7 @@
     },
     "valor_liquido": {
       "type": "number",
-      "description": "Valor l\u00edquido da NF"
+      "description": "Valor líquido da NF"
     },
     "produto": {
       "type": "string",
@@ -17,19 +17,19 @@
     "data_emissao": {
       "type": "string",
       "format": "date",
-      "description": "Data de emiss\u00e3o da NF"
+      "description": "Data de emissão da NF"
     },
     "id_cobranca": {
       "type": "string",
-      "description": "ID da cobran\u00e7a"
+      "description": "ID da cobrança"
     },
     "mapa_producao_url": {
       "type": "string",
-      "description": "URL do arquivo do mapa de produ\u00e7\u00e3o (PDF/planilha)"
+      "description": "URL do arquivo do mapa de produção (PDF/planilha)"
     },
     "mapa_producao_nome": {
       "type": "string",
-      "description": "Nome original do arquivo do mapa de produ\u00e7\u00e3o"
+      "description": "Nome original do arquivo do mapa de produção"
     },
     "nf_url": {
       "type": "string",
@@ -41,7 +41,7 @@
     },
     "observacao": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es adicionais"
+      "description": "Observações adicionais"
     },
     "emitida": {
       "type": "boolean",
@@ -68,5 +68,83 @@
     "valor_liquido",
     "produto",
     "data_emissao"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

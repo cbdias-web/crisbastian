@@ -10,7 +10,8 @@ function isHorarioComercial() {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
 
   // Aceita chamadas agendadas da plataforma (sem auth) ou chamadas manuais de admin
   const authHeader = req.headers.get('authorization') || '';

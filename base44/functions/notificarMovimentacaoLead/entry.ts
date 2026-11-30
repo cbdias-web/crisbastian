@@ -5,7 +5,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 // Notifica admins (e o gerente responsável) via Jarvis (sem e-mail) sobre a movimentação do lead.
 export default async function(req: Request): Promise<Response> {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const body = await req.json();
     const { event, data, old_data } = body;
 

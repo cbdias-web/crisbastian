@@ -7,7 +7,8 @@ import { checklistDocumentos, PRODUTOS_ESTUDO } from '../../shared/estudoViabili
 
 export default async function (req) {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Não autenticado' }, { status: 401 });
 

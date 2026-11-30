@@ -4,20 +4,79 @@
   "properties": {
     "titulo": {
       "type": "string",
-      "description": "T\u00edtulo do comunicado"
+      "description": "Título do comunicado"
     },
     "mensagem": {
       "type": "string",
-      "description": "Conte\u00fado do comunicado"
+      "description": "Conteúdo do comunicado"
     },
     "ativo": {
       "type": "boolean",
       "default": true,
-      "description": "Comunicado ativo (ser\u00e1 exibido para usu\u00e1rios que ainda n\u00e3o viram)"
+      "description": "Comunicado ativo (será exibido para usuários que ainda não viram)"
     }
   },
   "required": [
     "titulo",
     "mensagem"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

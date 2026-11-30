@@ -22,17 +22,17 @@
         "agente_externo"
       ],
       "default": "indicador",
-      "description": "Classifica\u00e7\u00e3o (todos s\u00e3o tratados como Indicador)"
+      "description": "Classificação (todos são tratados como Indicador)"
     },
     "percentual_comissao": {
       "type": "number",
-      "description": "Percentual padr\u00e3o de comiss\u00e3o/espelhamento (%)",
+      "description": "Percentual padrão de comissão/espelhamento (%)",
       "default": 10
     },
     "receber_notificacoes": {
       "type": "boolean",
       "default": true,
-      "description": "Receber notifica\u00e7\u00f5es por e-mail sobre movimenta\u00e7\u00f5es dos seus leads"
+      "description": "Receber notificações por e-mail sobre movimentações dos seus leads"
     },
     "ativo": {
       "type": "boolean",
@@ -41,17 +41,17 @@
     },
     "link_token": {
       "type": "string",
-      "description": "Token \u00fanico do link p\u00fablico (formul\u00e1rio de indica\u00e7\u00e3o e portal do indicador)"
+      "description": "Token único do link público (formulário de indicação e portal do indicador)"
     },
     "link_gerado_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora de gera\u00e7\u00e3o do link"
+      "description": "Data/hora de geração do link"
     },
     "convite_enviado": {
       "type": "boolean",
       "default": false,
-      "description": "Convite do portal j\u00e1 foi enviado por e-mail"
+      "description": "Convite do portal já foi enviado por e-mail"
     },
     "convite_enviado_em": {
       "type": "string",
@@ -65,12 +65,12 @@
     "cadastro_validado": {
       "type": "boolean",
       "default": false,
-      "description": "Indicador j\u00e1 realizou login na plataforma (cadastro validado como usu\u00e1rio registrado)"
+      "description": "Indicador já realizou login na plataforma (cadastro validado como usuário registrado)"
     },
     "boas_vindas_enviada": {
       "type": "boolean",
       "default": false,
-      "description": "E-mail de boas-vindas j\u00e1 foi enviado ap\u00f3s a valida\u00e7\u00e3o do cadastro"
+      "description": "E-mail de boas-vindas já foi enviado após a validação do cadastro"
     },
     "boas_vindas_enviada_em": {
       "type": "string",
@@ -85,28 +85,106 @@
     "termo_aceito_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora da aceita\u00e7\u00e3o do termo"
+      "description": "Data/hora da aceitação do termo"
     },
     "termo_versao": {
       "type": "string",
-      "description": "Vers\u00e3o do termo aceito"
+      "description": "Versão do termo aceito"
     },
     "ultimo_acesso": {
       "type": "string",
       "format": "date-time",
-      "description": "\u00daltimo acesso do indicador ao portal"
+      "description": "Último acesso do indicador ao portal"
     },
     "observacoes": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es sobre o indicador"
+      "description": "Observações sobre o indicador"
     },
     "acesso_consulta_geral": {
       "type": "boolean",
       "default": false,
-      "description": "Indicador liberado para visualizar a consulta geral consolidada (todas as indica\u00e7\u00f5es de todos os indicadores), n\u00e3o apenas as suas"
+      "description": "Indicador liberado para visualizar a consulta geral consolidada (todas as indicações de todos os indicadores), não apenas as suas"
     }
   },
   "required": [
     "nome"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

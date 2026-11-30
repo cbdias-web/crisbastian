@@ -9,7 +9,8 @@ import { calcularBacklog } from '../../shared/backlog.ts';
 // repete quem já tem agenda pendente em qualquer data.
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const hoje = hojeBrasilia();
     if (!isDiaUtil(hoje)) return Response.json({ success: true, data: hoje, total_criados: 0, motivo: 'nao_e_dia_util' });
 

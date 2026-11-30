@@ -4,7 +4,7 @@
   "properties": {
     "mes": {
       "type": "string",
-      "description": "M\u00eas da meta (formato: YYYY-MM)"
+      "description": "Mês da meta (formato: YYYY-MM)"
     },
     "vendedor_id": {
       "type": "string",
@@ -24,7 +24,7 @@
     },
     "valor_bonus": {
       "type": "number",
-      "description": "Valor do b\u00f4nus por atingir 100% da meta",
+      "description": "Valor do bônus por atingir 100% da meta",
       "default": 0
     },
     "tipo": {
@@ -42,5 +42,64 @@
     "mes",
     "valor_meta",
     "tipo"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

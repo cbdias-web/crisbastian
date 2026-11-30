@@ -20,11 +20,11 @@
     },
     "percentual": {
       "type": "number",
-      "description": "Percentual de comiss\u00e3o aplicado"
+      "description": "Percentual de comissão aplicado"
     },
     "valor_comissao": {
       "type": "number",
-      "description": "Valor da comiss\u00e3o calculado"
+      "description": "Valor da comissão calculado"
     },
     "data_venda": {
       "type": "string",
@@ -34,7 +34,7 @@
     "pago": {
       "type": "boolean",
       "default": false,
-      "description": "Comiss\u00e3o j\u00e1 paga"
+      "description": "Comissão já paga"
     },
     "tipo": {
       "type": "string",
@@ -43,11 +43,11 @@
         "bonus"
       ],
       "default": "comissao",
-      "description": "Tipo de comiss\u00e3o (comiss\u00e3o normal ou b\u00f4nus por meta)"
+      "description": "Tipo de comissão (comissão normal ou bônus por meta)"
     },
     "mes_referencia": {
       "type": "string",
-      "description": "M\u00eas de refer\u00eancia (formato: YYYY-MM) para b\u00f4nus"
+      "description": "Mês de referência (formato: YYYY-MM) para bônus"
     }
   },
   "required": [
@@ -56,5 +56,64 @@
     "valor_venda",
     "percentual",
     "valor_comissao"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

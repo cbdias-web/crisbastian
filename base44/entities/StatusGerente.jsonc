@@ -13,13 +13,13 @@
     "disponivel": {
       "type": "boolean",
       "default": true,
-      "description": "Est\u00e1 dispon\u00edvel para receber leads?"
+      "description": "Está disponível para receber leads?"
     },
     "motivo_bloqueio": {
       "type": "string",
       "enum": [
-        "almo\u00e7o",
-        "reuni\u00e3o",
+        "almoço",
+        "reunião",
         "fora do expediente",
         "outro"
       ],
@@ -28,7 +28,7 @@
     "bloqueado_ate": {
       "type": "string",
       "format": "date-time",
-      "description": "Bloqueado at\u00e9 quando (null = indefinido)"
+      "description": "Bloqueado até quando (null = indefinido)"
     },
     "atualizado_em": {
       "type": "string",
@@ -37,5 +37,83 @@
   },
   "required": [
     "vendedor_id"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -4,15 +4,15 @@
   "properties": {
     "titulo": {
       "type": "string",
-      "description": "T\u00edtulo do m\u00f3dulo"
+      "description": "Título do módulo"
     },
     "descricao": {
       "type": "string",
-      "description": "Descri\u00e7\u00e3o do m\u00f3dulo"
+      "description": "Descrição do módulo"
     },
     "ordem": {
       "type": "number",
-      "description": "Ordem de exibi\u00e7\u00e3o",
+      "description": "Ordem de exibição",
       "default": 0
     },
     "capa_url": {
@@ -22,14 +22,92 @@
     "ativo": {
       "type": "boolean",
       "default": true,
-      "description": "M\u00f3dulo vis\u00edvel para usu\u00e1rios"
+      "description": "Módulo visível para usuários"
     },
     "categoria": {
       "type": "string",
-      "description": "Categoria / tag do m\u00f3dulo"
+      "description": "Categoria / tag do módulo"
     }
   },
   "required": [
     "titulo"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

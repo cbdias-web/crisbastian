@@ -4,15 +4,15 @@
   "properties": {
     "user_id": {
       "type": "string",
-      "description": "ID do usu\u00e1rio"
+      "description": "ID do usuário"
     },
     "user_email": {
       "type": "string",
-      "description": "E-mail do usu\u00e1rio"
+      "description": "E-mail do usuário"
     },
     "user_nome": {
       "type": "string",
-      "description": "Nome do usu\u00e1rio"
+      "description": "Nome do usuário"
     },
     "termo_aceito": {
       "type": "boolean",
@@ -27,16 +27,82 @@
     "leitura_gestao_vendas": {
       "type": "boolean",
       "default": false,
-      "description": "Confirmou leitura da se\u00e7\u00e3o Gest\u00e3o de Vendas"
+      "description": "Confirmou leitura da seção Gestão de Vendas"
     },
     "leitura_gestao_vendas_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora da confirma\u00e7\u00e3o de leitura"
+      "description": "Data/hora da confirmação de leitura"
     }
   },
   "required": [
     "user_id",
     "user_email"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

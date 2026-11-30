@@ -8,12 +8,12 @@
     },
     "descricao": {
       "type": "string",
-      "description": "Descri\u00e7\u00e3o do canal"
+      "description": "Descrição do canal"
     },
     "icone": {
       "type": "string",
-      "description": "Emoji ou \u00edcone do canal",
-      "default": "\ud83d\udcac"
+      "description": "Emoji ou ícone do canal",
+      "default": "💬"
     },
     "ativo": {
       "type": "boolean",
@@ -29,10 +29,88 @@
     },
     "criador_email": {
       "type": "string",
-      "description": "Email do usu\u00e1rio que criou o canal"
+      "description": "Email do usuário que criou o canal"
     }
   },
   "required": [
     "nome"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

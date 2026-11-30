@@ -14,7 +14,8 @@ const normDoc = (s) => (s || '').toString().replace(/\D/g, '');
 //  - chamada manual: { venda_id }  |  { reconcile_all: true }
 export default async function(req) {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const b = base44.asServiceRole;
     let body = {};
     try { body = await req.json(); } catch (e) {}

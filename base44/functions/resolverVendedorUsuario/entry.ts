@@ -7,7 +7,8 @@ import { acharVendedor } from '../../shared/vendedorResolver.ts';
 // Prioriza sempre o cadastro de Vendedor ATIVO ligado ao usuário (ver shared/vendedorResolver.ts).
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const me = await base44.auth.me().catch(() => null);
     if (!me) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const body = await req.json().catch(() => ({})) || {};

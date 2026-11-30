@@ -16,7 +16,7 @@
     },
     "parceiro_percentual": {
       "type": "number",
-      "description": "Percentual de espelhamento do parceiro no momento da indica\u00e7\u00e3o"
+      "description": "Percentual de espelhamento do parceiro no momento da indicação"
     },
     "tipo": {
       "type": "string",
@@ -24,7 +24,7 @@
         "PF",
         "PJ"
       ],
-      "description": "Tipo: Pessoa F\u00edsica (PF) ou Pessoa Jur\u00eddica (PJ)"
+      "description": "Tipo: Pessoa Física (PF) ou Pessoa Jurídica (PJ)"
     },
     "produto": {
       "type": "string",
@@ -33,10 +33,10 @@
         "CONTA INTERNACIONAL",
         "DOLARIZE",
         "ROF",
-        "CANAL BANC\u00c1RIO",
+        "CANAL BANCÁRIO",
         "OFFSHORE",
         "GARANTIAS",
-        "HORA T\u00c9CNICA",
+        "HORA TÉCNICA",
         "RATING",
         "SCORE",
         "MONITORE"
@@ -45,11 +45,11 @@
     },
     "valor_estimado": {
       "type": "number",
-      "description": "Valor estimado para ades\u00e3o ao produto"
+      "description": "Valor estimado para adesão ao produto"
     },
     "observacoes": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es do parceiro sobre o lead"
+      "description": "Observações do parceiro sobre o lead"
     },
     "pf_nome": {
       "type": "string",
@@ -74,7 +74,7 @@
     },
     "pf_profissao": {
       "type": "string",
-      "description": "Profiss\u00e3o (PF)"
+      "description": "Profissão (PF)"
     },
     "pf_email": {
       "type": "string",
@@ -115,7 +115,7 @@
     },
     "pj_razao_social": {
       "type": "string",
-      "description": "Raz\u00e3o Social (PJ)"
+      "description": "Razão Social (PJ)"
     },
     "pj_cnpj": {
       "type": "string",
@@ -123,11 +123,11 @@
     },
     "pj_nome_responsavel": {
       "type": "string",
-      "description": "Nome do respons\u00e1vel legal (PJ)"
+      "description": "Nome do responsável legal (PJ)"
     },
     "pj_cpf_responsavel": {
       "type": "string",
-      "description": "CPF do respons\u00e1vel (PJ)"
+      "description": "CPF do responsável (PJ)"
     },
     "pj_email": {
       "type": "string",
@@ -182,47 +182,47 @@
         "descartado"
       ],
       "default": "novo",
-      "description": "Status da indica\u00e7\u00e3o"
+      "description": "Status da indicação"
     },
     "nova": {
       "type": "boolean",
       "default": true,
-      "description": "Indica\u00e7\u00e3o nova / n\u00e3o visualizada pelo admin no Dash Parceiro (flag de notifica\u00e7\u00e3o no cabe\u00e7alho)"
+      "description": "Indicação nova / não visualizada pelo admin no Dash Parceiro (flag de notificação no cabeçalho)"
     },
     "link_token": {
       "type": "string",
-      "description": "Token \u00fanico do link p\u00fablico do parceiro"
+      "description": "Token único do link público do parceiro"
     },
     "link_preenchido_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora em que o parceiro preencheu a indica\u00e7\u00e3o"
+      "description": "Data/hora em que o parceiro preencheu a indicação"
     },
     "cliente_id": {
       "type": "string",
-      "description": "ID do cliente gerado ap\u00f3s convers\u00e3o"
+      "description": "ID do cliente gerado após conversão"
     },
     "contrato_id": {
       "type": "string",
-      "description": "ID do contrato gerado ap\u00f3s convers\u00e3o"
+      "description": "ID do contrato gerado após conversão"
     },
     "venda_id": {
       "type": "string",
-      "description": "ID da venda gerada ap\u00f3s convers\u00e3o. Desfeito quando a implanta\u00e7\u00e3o \u00e9 rejeitada por Compliance (o lead deixa de contar como convertido/comiss\u00e3o para o indicador)"
+      "description": "ID da venda gerada após conversão. Desfeito quando a implantação é rejeitada por Compliance (o lead deixa de contar como convertido/comissão para o indicador)"
     },
     "convertido": {
       "type": "boolean",
       "default": false,
-      "description": "Indica\u00e7\u00e3o j\u00e1 foi convertida"
+      "description": "Indicação já foi convertida"
     },
     "convertido_em": {
       "type": "string",
       "format": "date-time",
-      "description": "Data/hora da convers\u00e3o"
+      "description": "Data/hora da conversão"
     },
     "historico": {
       "type": "array",
-      "description": "Linha do tempo de marcos/status da indica\u00e7\u00e3o (jornada do lead)",
+      "description": "Linha do tempo de marcos/status da indicação (jornada do lead)",
       "items": {
         "type": "object",
         "properties": {
@@ -245,5 +245,83 @@
     "parceiro_id",
     "tipo",
     "produto"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

@@ -17,7 +17,7 @@
     },
     "contrato_url_manual": {
       "type": "string",
-      "description": "URL do contrato anexado manualmente (quando n\u00e3o encontrado)"
+      "description": "URL do contrato anexado manualmente (quando não encontrado)"
     },
     "contrato_nome_manual": {
       "type": "string",
@@ -25,21 +25,21 @@
     },
     "condicoes_implantacao": {
       "type": "string",
-      "description": "Condi\u00e7\u00f5es especiais de implanta\u00e7\u00e3o especificadas manualmente"
+      "description": "Condições especiais de implantação especificadas manualmente"
     },
     "requer_abertura_cc": {
       "type": "boolean",
-      "description": "Se esta implanta\u00e7\u00e3o exige Rate/Taxa de Cust\u00f3dia e Link de Abertura de Conta Corrente (trava de workflow). Selecionado por lead no popup de implanta\u00e7\u00e3o. Quando ausente, o padr\u00e3o por produto decide (C\u00e2mbio, Hora T\u00e9cnica, Rating etc. dispensam)."
+      "description": "Se esta implantação exige Rate/Taxa de Custódia e Link de Abertura de Conta Corrente (trava de workflow). Selecionado por lead no popup de implantação. Quando ausente, o padrão por produto decide (Câmbio, Hora Técnica, Rating etc. dispensam)."
     },
     "rate_custodia": {
       "type": "number",
-      "description": "Rate / Taxa de Cust\u00f3dia (%) informada pelo gerente/padrinho. Valor entre 0,01 e 4,00. Obrigat\u00f3rio para habilitar o Link de Abertura CC e mover o lead de status/coluna.",
+      "description": "Rate / Taxa de Custódia (%) informada pelo gerente/padrinho. Valor entre 0,01 e 4,00. Obrigatório para habilitar o Link de Abertura CC e mover o lead de status/coluna.",
       "minimum": 0.01,
       "maximum": 4
     },
     "link_abertura_cc": {
       "type": "string",
-      "description": "Link externo de Abertura de Conta Corrente que direciona o Padrinho/Gerente para a \u00e1rea externa. S\u00f3 \u00e9 habilitado ap\u00f3s o preenchimento do Rate. Obrigat\u00f3rio para mover o lead de coluna/status."
+      "description": "Link externo de Abertura de Conta Corrente que direciona o Padrinho/Gerente para a área externa. Só é habilitado após o preenchimento do Rate. Obrigatório para mover o lead de coluna/status."
     },
     "cliente_nome": {
       "type": "string",
@@ -47,7 +47,7 @@
     },
     "cliente_id": {
       "type": "string",
-      "description": "ID do Cliente vinculado (chave de v\u00ednculo do hist\u00f3rico de intera\u00e7\u00f5es)"
+      "description": "ID do Cliente vinculado (chave de vínculo do histórico de interações)"
     },
     "cpf_cnpj": {
       "type": "string",
@@ -65,27 +65,27 @@
         "parcelamento"
       ],
       "default": "contrato",
-      "description": "Modalidade do contrato da implanta\u00e7\u00e3o: 'contrato' (contrato padr\u00e3o), 'termo_adiantado' (termo com pagamento adiantado) ou 'parcelamento' (saldo parcelado). Usado para filtros e relat\u00f3rios."
+      "description": "Modalidade do contrato da implantação: 'contrato' (contrato padrão), 'termo_adiantado' (termo com pagamento adiantado) ou 'parcelamento' (saldo parcelado). Usado para filtros e relatórios."
     },
     "vendedor_id": {
       "type": "string",
-      "description": "ID do vendedor respons\u00e1vel pela venda"
+      "description": "ID do vendedor responsável pela venda"
     },
     "vendedor_nome": {
       "type": "string",
-      "description": "Nome do vendedor respons\u00e1vel pela venda"
+      "description": "Nome do vendedor responsável pela venda"
     },
     "padrinho_id": {
       "type": "string",
-      "description": "ID do usu\u00e1rio padrinho respons\u00e1vel pela gest\u00e3o da implanta\u00e7\u00e3o do produto"
+      "description": "ID do usuário padrinho responsável pela gestão da implantação do produto"
     },
     "padrinho_nome": {
       "type": "string",
-      "description": "Nome do padrinho respons\u00e1vel pelo produto"
+      "description": "Nome do padrinho responsável pelo produto"
     },
     "padrinho_email": {
       "type": "string",
-      "description": "E-mail do padrinho (para notifica\u00e7\u00f5es Jarvis e e-mail)"
+      "description": "E-mail do padrinho (para notificações Jarvis e e-mail)"
     },
     "status": {
       "type": "string",
@@ -99,7 +99,7 @@
         "cancelado"
       ],
       "default": "aguardando_documentacao",
-      "description": "Status da implanta\u00e7\u00e3o"
+      "description": "Status da implantação"
     },
     "prioridade": {
       "type": "string",
@@ -110,36 +110,36 @@
         "urgente"
       ],
       "default": "media",
-      "description": "Prioridade da implanta\u00e7\u00e3o"
+      "description": "Prioridade da implantação"
     },
     "responsavel_implantacao": {
       "type": "string",
-      "description": "Nome do respons\u00e1vel por conduzir a implanta\u00e7\u00e3o"
+      "description": "Nome do responsável por conduzir a implantação"
     },
     "data_entrada": {
       "type": "string",
       "format": "date",
-      "description": "Data de entrada do processo de implanta\u00e7\u00e3o"
+      "description": "Data de entrada do processo de implantação"
     },
     "data_prevista_conclusao": {
       "type": "string",
       "format": "date",
-      "description": "Data prevista para conclus\u00e3o"
+      "description": "Data prevista para conclusão"
     },
     "data_conclusao": {
       "type": "string",
       "format": "date",
-      "description": "Data de conclus\u00e3o efetiva"
+      "description": "Data de conclusão efetiva"
     },
     "etapas": {
       "type": "array",
-      "description": "Checklist de etapas da implanta\u00e7\u00e3o organizadas por fase",
+      "description": "Checklist de etapas da implantação organizadas por fase",
       "items": {
         "type": "object",
         "properties": {
           "fase": {
             "type": "string",
-            "description": "Nome da fase (ex: Contratos & Compliance, Documenta\u00e7\u00e3o, Onboarding)"
+            "description": "Nome da fase (ex: Contratos & Compliance, Documentação, Onboarding)"
           },
           "descricao": {
             "type": "string"
@@ -157,7 +157,7 @@
     },
     "historico": {
       "type": "array",
-      "description": "Timeline de atualiza\u00e7\u00f5es de status e observa\u00e7\u00f5es",
+      "description": "Timeline de atualizações de status e observações",
       "items": {
         "type": "object",
         "properties": {
@@ -183,7 +183,7 @@
     },
     "observacoes": {
       "type": "string",
-      "description": "Observa\u00e7\u00f5es gerais sobre a implanta\u00e7\u00e3o"
+      "description": "Observações gerais sobre a implantação"
     },
     "valor_contrato": {
       "type": "number",
@@ -193,5 +193,83 @@
   "required": [
     "cliente_nome",
     "produto"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "indicador"
+          }
+        }
+      ]
+    }
+  }
 }

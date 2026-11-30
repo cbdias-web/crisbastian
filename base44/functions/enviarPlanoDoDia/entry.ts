@@ -5,7 +5,8 @@ import { agoraBrasilia, isDiaUtil } from '../../shared/diaUtil.ts';
 // E-mail "Plano do Dia" (08:00 Brasília, dias úteis) para cada gerente ativo.
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const base44 = createClientFromRequest(req); // bloqueio-perfil-consulta
+    if ((await base44.auth.me().catch(() => null))?.role === 'consulta') return Response.json({ error: 'Acesso não permitido para este perfil.' }, { status: 403 });
     const sr = base44.asServiceRole.entities;
     const cfg = await getConfigFila(base44);
     const { data: hoje, diaSemana } = agoraBrasilia();
