@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { createClientFromRequest, createClient } from 'npm:@base44/sdk@0.8.40';
 import { convidarIndicadorCore } from '../../shared/conviteIndicador.ts';
 
 // Link genérico de indicação (público, sem token fixo por pessoa).
@@ -88,8 +88,11 @@ export default async function (req: Request): Promise<Response> {
       let convite_enviado = false;
       if (!parceiro.convite_enviado && !usuarioLogado) {
         try {
-          // Entidades/integrações via service role; inviteUser via cliente padrão (service role não expõe `users`)
-          const clienteConvite = { entities: sr.entities, integrations: sr.integrations, users: base44.users, asServiceRole: sr };
+          // Entidades/integrações via service role. O convite (users/auth) precisa de credencial: quem preenche o
+          // link não está logado (o portal é fechado), então usamos a credencial de serviço da própria função.
+          const svc = (req.headers.get('Base44-Service-Authorization') || '').replace(/^Bearer\s+/i, '');
+          const clienteSvc = svc ? createClient({ serverUrl: req.headers.get('Base44-Api-Url') || 'https://base44.app', appId: req.headers.get('Base44-App-Id') || '', token: svc }) : null;
+          const clienteConvite = { entities: sr.entities, integrations: sr.integrations, users: clienteSvc?.users || base44.users, auth: clienteSvc?.auth || base44.auth, asServiceRole: sr };
           await convidarIndicadorCore(clienteConvite, parceiro, 'link-generico');
           convite_enviado = true;
         } catch (e) {
