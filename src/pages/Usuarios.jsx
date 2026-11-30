@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from "@/components/ui/button";
-import { Users, Edit2, Save, X, Shield, UserPlus, Mail, Wifi, Trash2, ArrowRight, Lock, Unlock, MessageSquare, MessageSquareOff, Activity, Gift, Eye, Search } from 'lucide-react';
+import { Users, Edit2, Save, X, Shield, UserPlus, Mail, Wifi, Trash2, ArrowRight, Lock, Unlock, MessageSquare, MessageSquareOff, Activity, Gift, Eye, Search, MoreHorizontal, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import RelatorioAcessosModal from '../components/usuarios/RelatorioAcessosModal';
 import RelatorioRoletaModal from '../components/roleta/RelatorioRoletaModal';
@@ -142,9 +142,23 @@ export default function Usuarios() {
   const indicadoresOcultos = usuarios.length - usuariosVisiveis.length;
   const [buscaUsuario, setBuscaUsuario] = useState('');
   const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const usuariosFiltrados = buscaUsuario.trim()
-    ? usuariosVisiveis.filter(u => semAcento(`${u.full_name} ${u.nome_tratamento} ${u.email}`).includes(semAcento(buscaUsuario.trim())))
-    : usuariosVisiveis;
+  const [filtroPapel, setFiltroPapel] = useState('todos');
+  const [verTodosStatus, setVerTodosStatus] = useState(false);
+  const [menuFerramentas, setMenuFerramentas] = useState(false);
+  const ferramentasRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!menuFerramentas) return;
+    const fora = (e) => { if (ferramentasRef.current && !ferramentasRef.current.contains(e.target)) setMenuFerramentas(false); };
+    document.addEventListener('mousedown', fora);
+    return () => document.removeEventListener('mousedown', fora);
+  }, [menuFerramentas]);
+  const usuariosFiltrados = usuariosVisiveis.filter(u => {
+    if (buscaUsuario.trim() && !semAcento(`${u.full_name} ${u.nome_tratamento} ${u.email}`).includes(semAcento(buscaUsuario.trim()))) return false;
+    if (filtroPapel === 'online') return getOnlineStatus(u.ultimo_acesso) === 'online';
+    if (filtroPapel === 'admin') return u.role === 'admin' || u.permissao_admin === true;
+    if (filtroPapel === 'consulta') return u.role === 'consulta';
+    return true;
+  });
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, data }) => base44.entities.User.update(id, data),
@@ -395,207 +409,158 @@ export default function Usuarios() {
     );
   }
 
+  const liberarRodadasSelecionados = () => {
+    if (selectedUserIds.length === 0) { toast.error('Selecione os usuários na lista para liberar rodadas'); return; }
+    setShowLiberarRodadasModal(true);
+  };
   const onlineCount = usuariosVisiveis.filter(u => getOnlineStatus(u.ultimo_acesso) === 'online').length;
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-5">
 
-        {/* Header */}
-        <div className="flex items-center justify-between">
+        {/* Cabeçalho: título + Ferramentas + ação principal */}
+        <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Gerenciar Usuários</h1>
             <p className="text-sm text-gray-500 mt-0.5">
-              {usuariosVisiveis.length} usuário{usuariosVisiveis.length !== 1 ? 's' : ''} cadastrado{usuariosVisiveis.length !== 1 ? 's' : ''}
-              {indicadoresOcultos > 0 && <span className="ml-2 text-xs text-gray-400">· {indicadoresOcultos} indicador{indicadoresOcultos !== 1 ? 'es' : ''} gerenciado{indicadoresOcultos !== 1 ? 's' : ''} na aba Indicadores</span>}
+              {usuariosVisiveis.length} usuário{usuariosVisiveis.length !== 1 ? 's' : ''} no portal
+              {indicadoresOcultos > 0 && <span className="ml-1 text-xs text-gray-400">· {indicadoresOcultos} indicador{indicadoresOcultos !== 1 ? 'es' : ''} no Dash Parceiro</span>}
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button
-              onClick={() => {
-                if (selectedUserIds.length > 0) {
-                  setShowRelatorioAcessos(true);
-                } else {
-                  setShowRelatorioAcessos(true);
-                }
-              }}
-              variant="outline"
-              className="border-[#00D4AA] text-[#00D4AA] hover:bg-[rgba(0,212,170,0.08)]"
-            >
-              <Activity className="w-4 h-4 mr-2" />
-              Relatório de Acessos
-              {selectedUserIds.length > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#00D4AA] text-[#0B111C]">
-                  {selectedUserIds.length}
-                </span>
+          <div className="flex gap-2 items-center">
+            <div ref={ferramentasRef} className="relative">
+              <button type="button" onClick={() => setMenuFerramentas(o => !o)} className="vx-contorno" aria-haspopup="menu" aria-expanded={menuFerramentas}>
+                <MoreHorizontal className="w-4 h-4" /> Ferramentas <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuFerramentas ? 'rotate-180' : ''}`} />
+              </button>
+              {menuFerramentas && (
+                <div role="menu" className="vx-menu-flutuante" style={{ minWidth: 260 }}>
+                  <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#6F7888' }}>Acessos</p>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowRelatorioAcessos(true); }}>
+                    <Activity className="w-4 h-4" /> Relatório de acessos{selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ''}
+                  </button>
+                  <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#6F7888' }}>Roletas</p>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowPreviewRoleta(true); }}>
+                    <Eye className="w-4 h-4" /> Visualizar roletas
+                  </button>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); liberarRodadasSelecionados(); }}>
+                    <Gift className="w-4 h-4" /> Liberar rodadas{selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ''}
+                  </button>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowRelatorioRoleta(true); }}>
+                    <Gift className="w-4 h-4" /> Relatório de prêmios
+                  </button>
+                  <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#6F7888' }}>Migração de clientes entre vendedores</p>
+                  <button type="button" role="menuitem" className="vx-menu-item" onClick={() => { setMenuFerramentas(false); setShowMigrarcaoModal(true); }}>
+                    <ArrowRight className="w-4 h-4" /> Migração personalizada
+                  </button>
+                  <button type="button" role="menuitem" className="vx-menu-item" disabled={migrandoClientes} onClick={() => { setMenuFerramentas(false); executarMigracao(); }}>
+                    <ArrowRight className="w-4 h-4" /> {migrandoClientes ? 'Migrando…' : 'Migração automática'}
+                  </button>
+                </div>
               )}
-            </Button>
-            <Button
-              onClick={() => setShowPreviewRoleta(true)}
-              variant="outline"
-              className="border-[#00D4AA] text-[#00D4AA] hover:bg-[rgba(0,212,170,0.08)]"
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              Visualizar Roletas
-            </Button>
-            <Button
-              onClick={() => {
-                if (selectedUserIds.length === 0) {
-                  toast.error('Selecione os usuários na lista para liberar rodadas');
-                  return;
-                }
-                setShowLiberarRodadasModal(true);
-              }}
-              variant="outline"
-              className="border-amber-400 text-amber-600 hover:bg-amber-50"
-            >
-              <Gift className="w-4 h-4 mr-2" />
-              Liberar Rodadas
-              {selectedUserIds.length > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">
-                  {selectedUserIds.length}
-                </span>
-              )}
-            </Button>
-            <Button
-              onClick={() => setShowRelatorioRoleta(true)}
-              variant="outline"
-              className="border-amber-400 text-amber-600 hover:bg-amber-50"
-            >
-              <Gift className="w-4 h-4 mr-2" />
-              Relatório de Prêmios
-            </Button>
-            <Button
-              onClick={() => setShowConviteModal(true)}
-              className="vx-novo" data-novo
-            >
+            </div>
+            <Button onClick={() => setShowConviteModal(true)} className="vx-novo" data-novo>
               <UserPlus className="w-4 h-4" />
               Convidar usuário
             </Button>
           </div>
         </div>
 
-        {/* Status Online */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Wifi className="w-4 h-4 text-emerald-500" />
-            <h3 className="text-sm font-semibold text-gray-700">Status Online</h3>
-            {onlineCount > 0 && (
-              <span className="text-xs bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded-full">{onlineCount} online</span>
-            )}
-            <span className="text-xs text-gray-400 ml-auto">Atualiza a cada 30s</span>
+        {/* Faixa compacta: quem está online + pendências de acesso */}
+        <div className="grid gap-3" style={{ gridTemplateColumns: vendedoresSemAcesso.length > 0 ? 'minmax(0, 2fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }}>
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Wifi className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+              <span className="text-sm font-semibold text-gray-700">{onlineCount > 0 ? `${onlineCount} online agora` : 'Ninguém online agora'}</span>
+              <span className="text-[11px] text-gray-400">· atualiza a cada 30s</span>
+              <button type="button" onClick={() => setVerTodosStatus(v => !v)} className="ml-auto text-xs font-semibold" style={{ color: '#D9BE7F' }}>
+                {verTodosStatus ? 'Mostrar só quem está ativo' : `Ver todos (${usuariosVisiveis.length})`}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
+              {usuariosVisiveis
+                .filter(u => verTodosStatus || getOnlineStatus(u.ultimo_acesso) !== 'offline')
+                .sort((a, b) => ['online', 'ausente', 'offline'].indexOf(getOnlineStatus(a.ultimo_acesso)) - ['online', 'ausente', 'offline'].indexOf(getOnlineStatus(b.ultimo_acesso)))
+                .map(u => {
+                  const status = getOnlineStatus(u.ultimo_acesso);
+                  return (
+                    <button key={u.id} type="button" title={`${u.email} · ${getStatusLabel(u.ultimo_acesso)} — ver relatório de acessos`}
+                      onClick={() => { setSelectedUserIds([u.id]); setShowRelatorioAcessos(true); }}
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs transition bg-white border-gray-200 text-gray-600 hover:border-[#CFAE68]">
+                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${status === 'online' ? 'bg-emerald-500' : status === 'ausente' ? 'bg-amber-400' : 'bg-gray-300'}`} />
+                      <span className="font-medium">{u.nome_tratamento || u.full_name || u.email}</span>
+                      {status !== 'online' && <span className="text-[10px] text-gray-400">{getStatusLabel(u.ultimo_acesso)}</span>}
+                    </button>
+                  );
+                })}
+              {!verTodosStatus && onlineCount === 0 && usuariosVisiveis.every(u => getOnlineStatus(u.ultimo_acesso) === 'offline') && (
+                <span className="text-xs text-gray-400">Clique em “Ver todos” para o último acesso de cada usuário.</span>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {usuariosVisiveis.map(u => {
-              const status = getOnlineStatus(u.ultimo_acesso);
-              const label = getStatusLabel(u.ultimo_acesso);
-              return (
-                <button
-                  key={u.id}
-                  onClick={() => {
-                    setSelectedUserIds([u.id]);
-                    setShowRelatorioAcessos(true);
-                  }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition cursor-pointer ${
-                    selectedUserIds.includes(u.id)
-                      ? 'bg-[rgba(0,212,170,0.12)] border-[#00D4AA] text-[#00D4AA]'
-                      : 'bg-white border-gray-200 text-gray-600 hover:border-[#00D4AA]'
-                  }`}>
-                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                    status === 'online' ? 'bg-emerald-500' :
-                    status === 'ausente' ? 'bg-amber-400' : 'bg-gray-300'
-                  }`} />
-                  <span className="font-medium">{u.nome_tratamento || u.full_name || u.email}</span>
-                  <span className={`text-[10px] ${
-                    status === 'online' ? 'text-emerald-600 font-semibold' : 'text-gray-400'
-                  }`}>{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
-        {/* Migração de Clientes */}
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <ArrowRight className="w-5 h-5 text-amber-600" />
-              <div>
-                <p className="font-semibold text-amber-900">Migração de Clientes</p>
-                <p className="text-xs text-amber-700 mt-0.5">Transferir clientes entre vendedores</p>
+          {vendedoresSemAcesso.length > 0 && (
+            <div className="rounded-2xl px-4 py-3" style={{ background: 'rgba(217,190,127,0.06)', border: '1px solid rgba(217,190,127,0.25)' }}>
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4" style={{ color: '#D9BE7F' }} aria-hidden="true" />
+                <span className="text-sm font-semibold" style={{ color: '#E3C982' }}>
+                  {vendedoresSemAcesso.length} vendedor{vendedoresSemAcesso.length !== 1 ? 'es' : ''} sem acesso ao portal
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5 mt-2" style={{ maxHeight: 132, overflowY: 'auto' }}>
+                {vendedoresSemAcesso.map(v => (
+                  <div key={v.id} className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-gray-900 truncate uppercase">{v.nome}</p>
+                      <p className="text-[11px] text-gray-500 truncate">{v.email}</p>
+                    </div>
+                    <button type="button" onClick={() => enviarConviteVendedor(v)} disabled={enviandoConviteVendedor === v.id}
+                      className="vx-contorno" style={{ height: 28, padding: '0 10px', fontSize: 11 }}>
+                      {enviandoConviteVendedor === v.id ? 'Enviando…' : 'Convidar'}
+                    </button>
+                    <button type="button" title="Remover da lista" aria-label={`Remover ${v.nome} da lista`}
+                      onClick={async () => {
+                        if ((await confirmar(`Remover ${v.nome} da lista de pendentes?`))) {
+                          base44.entities.Vendedor.update(v.id, { email: '' });
+                          queryClient.invalidateQueries(['vendedores-lista']);
+                          toast.success('Vendedor removido da lista!');
+                        }
+                      }}
+                      className="p-1 rounded-lg text-gray-400 hover:text-red-500 transition">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setShowMigrarcaoModal(true)}
-                variant="outline"
-                className="border-amber-300 text-amber-700 hover:bg-amber-100 h-9 text-xs"
-              >
-                <ArrowRight className="w-3.5 h-3.5 mr-1.5" />
-                Personalizado
-              </Button>
-              <Button
-                onClick={executarMigracao}
-                disabled={migrandoClientes}
-                className="bg-amber-600 hover:bg-amber-700 text-white h-9 text-xs"
-              >
-                {migrandoClientes ? <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin mr-1.5" /> : <ArrowRight className="w-3.5 h-3.5 mr-1.5" />}
-                Automático
-              </Button>
-            </div>
-          </div>
+          )}
         </div>
 
-        {/* Vendedores sem acesso */}
-        {vendedoresSemAcesso.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
-            <div className="flex items-center gap-2 mb-1">
-              <Mail className="w-4 h-4 text-amber-600" />
-              <h3 className="text-sm font-semibold text-amber-800">Vendedores Ativos Sem Acesso ao Sistema</h3>
-            </div>
-            <p className="text-xs text-amber-600 mb-4">Os vendedores abaixo estão cadastrados mas ainda não receberam convite de acesso.</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {vendedoresSemAcesso.map(v => (
-                <div key={v.id} className="flex items-center justify-between bg-white rounded-xl p-3 border border-amber-100">
-                  <div className="min-w-0 flex-1 pr-3">
-                    <p className="text-sm font-semibold text-gray-900 truncate uppercase">{v.nome}</p>
-                    <p className="text-xs text-gray-500 truncate">{v.email}</p>
-                  </div>
-                  <button
-                    onClick={() => enviarConviteVendedor(v)}
-                    disabled={enviandoConviteVendedor === v.id}
-                    className="flex-shrink-0 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition disabled:opacity-50"
-                  >
-                    {enviandoConviteVendedor === v.id ? '...' : 'Enviar Convite'}
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if ((await confirmar(`Remover ${v.nome} da lista de pendentes?`))) {
-                        base44.entities.Vendedor.update(v.id, { email: '' });
-                        queryClient.invalidateQueries(['vendedores-lista']);
-                        toast.success('Vendedor removido da lista!');
-                      }
-                    }}
-                    className="flex-shrink-0 p-1.5 hover:bg-red-50 text-gray-300 hover:text-red-500 rounded-lg transition"
-                    title="Remover da lista"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Busca por nome ou e-mail */}
+        {/* Busca + filtros rápidos */}
         <div className="flex items-center gap-3 flex-wrap">
           <label className="vx-busca-pill">
             <Search className="w-4 h-4" style={{ color: '#6F7888' }} aria-hidden="true" />
             <input value={buscaUsuario} onChange={(e) => setBuscaUsuario(e.target.value)} placeholder="Nome ou e-mail do usuário" aria-label="Buscar usuário" />
             {buscaUsuario && <button type="button" onClick={() => setBuscaUsuario('')} aria-label="Limpar busca" style={{ color: '#8E97A8' }}><X className="w-3.5 h-3.5" /></button>}
           </label>
-          {buscaUsuario.trim() && <span className="text-xs text-gray-500">{usuariosFiltrados.length} de {usuariosVisiveis.length} usuários</span>}
+          <div className="vx-periodo" role="group" aria-label="Filtrar usuários">
+            {[['todos', 'Todos'], ['online', 'Online'], ['admin', 'Administradores'], ['consulta', 'Consulta']].map(([id, rot]) => (
+              <button key={id} type="button" className={`vx-periodo-op ${filtroPapel === id ? 'ativo' : ''}`} onClick={() => setFiltroPapel(id)}>{rot}</button>
+            ))}
+          </div>
+          {(buscaUsuario.trim() || filtroPapel !== 'todos') && <span className="text-xs text-gray-500">{usuariosFiltrados.length} de {usuariosVisiveis.length}</span>}
         </div>
+
+        {/* Ações para os usuários selecionados */}
+        {selectedUserIds.length > 0 && (
+          <div className="flex items-center gap-2 flex-wrap rounded-2xl px-4 py-2.5" style={{ background: 'rgba(217,190,127,0.08)', border: '1px solid rgba(217,190,127,0.3)' }}>
+            <span className="text-sm font-semibold" style={{ color: '#E3C982' }}>{selectedUserIds.length} selecionado{selectedUserIds.length !== 1 ? 's' : ''}</span>
+            <div className="flex-1" />
+            <button type="button" className="vx-contorno" style={{ height: 32 }} onClick={() => setShowRelatorioAcessos(true)}><Activity className="w-4 h-4" /> Relatório de acessos</button>
+            <button type="button" className="vx-contorno" style={{ height: 32 }} onClick={liberarRodadasSelecionados}><Gift className="w-4 h-4" /> Liberar rodadas</button>
+            <button type="button" className="text-xs font-semibold px-2" style={{ color: '#8E97A8' }} onClick={() => setSelectedUserIds([])}>Limpar seleção</button>
+          </div>
+        )}
 
         {/* Tabela de usuários */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -622,7 +587,7 @@ export default function Usuarios() {
             </thead>
             <tbody className="divide-y divide-gray-50">
               {usuariosFiltrados.length === 0 && (
-                <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-gray-500">Nenhum usuário encontrado para “{buscaUsuario}”. Quem foi convidado só aparece aqui depois do primeiro acesso.</td></tr>
+                <tr><td colSpan={8} className="px-5 py-8 text-center text-sm text-gray-500">Nenhum usuário encontrado. Quem foi convidado só aparece aqui depois do primeiro acesso.</td></tr>
               )}
               {usuariosFiltrados.map((usuario) => {
                 const isEditing = editingUser === usuario.id;
