@@ -36,10 +36,21 @@ export async function convidarIndicadorCore(
   const origin = (appOrigin || APP_ORIGIN_PADRAO).replace(/\/$/, '');
   const portalUrl = `${origin}/portal-indicador/${token}`;
 
-  // 1) Convida como usuário (role 'user') — e-mail disparado pela plataforma
+  // 1) Convida já com o papel 'indicador' (o portal é fechado: só entra quem foi convidado, e o papel vale
+  //    desde o primeiro acesso — nunca entra como 'user', que enxerga os dados internos). Se o endpoint sem
+  //    validação de papel não estiver disponível, cai no convite padrão ('user') e a promoção abaixo corrige.
   let jaExistia = false;
   try {
-    await base44.users.inviteUser(email, 'user');
+    if (base44.auth?.inviteUser) {
+      try { await base44.auth.inviteUser(email, 'indicador'); }
+      catch (eAuth) {
+        const m = String(eAuth?.message || eAuth || '').toLowerCase();
+        if (m.includes('already') || m.includes('exist') || m.includes('invited') || m.includes('registered')) throw eAuth;
+        await base44.users.inviteUser(email, 'user');
+      }
+    } else {
+      await base44.users.inviteUser(email, 'user');
+    }
   } catch (e) {
     const msg = String(e?.message || e || '').toLowerCase();
     if (msg.includes('already') || msg.includes('exist') || msg.includes('invited') || msg.includes('registered')) {
