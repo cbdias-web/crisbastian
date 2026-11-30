@@ -22,6 +22,48 @@ import { toast } from 'sonner';
 import { confirmar } from '@/lib/confirmar';
 import { todayBrasilia } from '@/lib/dateUtils';
 import AtalhosPeriodo from '@/components/padrao/AtalhosPeriodo';
+import { perfilRestrito } from '@/lib/acessoRestrito';
+
+const brlV = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dataV = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—');
+
+// Resumo da venda para quem tem acesso só de consulta (sem formulário de edição).
+function DetalheVendaConsulta({ venda, onClose }) {
+  const linhas = [
+    ['Data', dataV(venda.data)], ['Produto', venda.produto || '—'], ['Cliente', venda.cliente || '—'], ['CPF/CNPJ', venda.cpf_cnpj || '—'],
+    ['Gerente', venda.assessor_comercial || '—'], ['Time', venda.time || '—'], ['Valor recebido', brlV(venda.valor)],
+    ['Valor total do contrato', venda.valor_total_contrato ? brlV(venda.valor_total_contrato) : '—'],
+    ['Parcelas', venda.num_parcelas ? `${venda.num_parcelas}x` : '—'], ['Forma de pagamento', venda.forma_pagamento || '—'],
+    ['Tipo', venda.tipo_venda === 'recorrencia' ? `Recorrência${venda.numero_parcela ? ` ${venda.numero_parcela}/${venda.total_parcelas || '?'}` : ''}` : venda.tipo_venda === 'nova' ? 'Nova' : '—'],
+    ['Indicação', (venda.indicadores || []).length ? venda.indicadores.map(i => i.nome).join(', ') : (venda.espelhamento || '—')],
+  ];
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(3,6,10,0.65)' }} role="dialog" aria-modal="true" aria-label="Detalhes da venda"
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="w-full max-w-xl rounded-2xl p-6" style={{ background: '#111A2B', border: '1px solid rgba(255,255,255,0.1)', color: '#DCE2EA' }}>
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <p className="text-lg font-semibold" style={{ color: '#F4EFE3' }}>{venda.cliente || 'Venda'}</p>
+            <p className="text-xs" style={{ color: '#8E97A8' }}>Consulta — sem permissão para alterar</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Fechar" style={{ color: '#8E97A8' }}><X className="w-5 h-5" /></button>
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+          {linhas.map(([k, v]) => (
+            <div key={k}><p className="text-[11px]" style={{ color: '#8E97A8' }}>{k}</p><p style={{ color: '#F4EFE3' }}>{v}</p></div>
+          ))}
+        </div>
+        {venda.observacao && <p className="text-xs mt-4" style={{ color: '#8E97A8' }}>{venda.observacao}</p>}
+        <div className="flex flex-wrap gap-2 mt-5">
+          {(venda.comprovantes || []).filter(x => x?.url).map((x, i) => (
+            <a key={i} href={x.url} target="_blank" rel="noreferrer" className="vx-contorno" style={{ height: 32 }}>Comprovante {i + 1} <ExternalLink className="w-3 h-3" /></a>
+          ))}
+          {venda.contrato_assinado_url && <a href={venda.contrato_assinado_url} target="_blank" rel="noreferrer" className="vx-contorno" style={{ height: 32 }}>Contrato assinado <ExternalLink className="w-3 h-3" /></a>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Vendas() {
   const [showForm, setShowForm] = useState(false);
@@ -42,6 +84,7 @@ export default function Vendas() {
   const vendedorDropRef = useRef(null);
   const produtoDropRef = useRef(null);
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
+  const [detalheConsulta, setDetalheConsulta] = useState(null);
   const [menuFerramentas, setMenuFerramentas] = useState(false);
   const ferramentasRef = useRef(null);
 
@@ -64,6 +107,8 @@ export default function Vendas() {
   }, []);
 
   const isAdmin = user?.role === 'admin' || user?.permissao_admin === true;
+  // Acesso só de consulta (perfil restrito): sem lançar, editar ou excluir vendas.
+  const somenteConsulta = !!perfilRestrito(user)?.somenteLeitura;
 
   const { data: vendas = [], isLoading } = useQuery({
     queryKey: ['vendas'],
@@ -689,7 +734,7 @@ export default function Vendas() {
                 )}
               </div>
             )}
-            <Button
+            {!somenteConsulta && <Button
               onClick={() => {
                 if (isAdmin) {
                   setEditingVenda(null);
@@ -703,9 +748,11 @@ export default function Vendas() {
             >
               <Plus className="w-4 h-4" />
               {isAdmin ? 'Nova venda' : 'Nova venda (com código)'}
-            </Button>
+            </Button>}
           </div>
         </div>
+
+        {detalheConsulta && <DetalheVendaConsulta venda={detalheConsulta} onClose={() => setDetalheConsulta(null)} />}
 
         {showImportar && (
           <ImportarVendasModal onClose={() => setShowImportar(false)} />
@@ -954,7 +1001,7 @@ export default function Vendas() {
                 </TableHeader>
                 <TableBody>
                   {filteredVendas.map((venda) => (
-                    <TableRow key={venda.id} className="cursor-pointer hover:bg-gray-50" onClick={() => handleEdit(venda)}>
+                    <TableRow key={venda.id} className="cursor-pointer hover:bg-gray-50" onClick={() => (somenteConsulta ? setDetalheConsulta(venda) : handleEdit(venda))}>
                       {isAdmin && (
                         <TableCell className="text-center" onClick={e => { e.stopPropagation(); toggleSelecaoMutation.mutate({ id: venda.id, selecionada: !venda.selecionada_relatorio }); }}>
                           {venda.selecionada_relatorio
