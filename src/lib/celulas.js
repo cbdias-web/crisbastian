@@ -11,7 +11,7 @@ const TEMA_VIOLETA = { acc: '#9B87F5', acc2: '#B9A9FF', txt: '#C5B8FF', dim: '#2
 export const CELULAS = {
   estruturados: { id: 'estruturados', nome: 'Produtos estruturados', fonte: 'estudo', produtos: ['offshore', 'conta_internacional', 'holding'], tema: TEMA_OURO },
   internacional: { id: 'internacional', nome: 'Área internacional', fonte: 'contrato', produtos: ['rof', 'canal_bancario', 'conta_global', 'dolarize', 'cambio'], tema: TEMA_AZUL },
-  cross: { id: 'cross', nome: 'Operações cross', fonte: 'contrato', produtos: ['score', 'rating', 'diagnostico', 'monitore'], tema: TEMA_VIOLETA },
+  cross: { id: 'cross', nome: 'Operações cross', fonte: 'contrato', produtos: ['score', 'rating', 'diagnostico', 'monitore', 'hora_tecnica'], tema: TEMA_VIOLETA },
 };
 // compatibilidade
 export const CELULA_ESTRUTURADOS = CELULAS.estruturados;
@@ -73,6 +73,7 @@ export const JORNADAS = {
   rating: { nome: 'Rating', lead: 'Diagnóstico, reorganização e monitoramento do rating.', tipoContrato: 'RATING', pipeline: ['rating'], pipelineExcluir: ['diagnostico'], etapas: ETAPAS_CONTRATO },
   diagnostico: { nome: 'Diagnóstico', lead: 'Diagnóstico de rating bancário.', tipoContrato: 'DIAGNÓSTICO', pipeline: ['diagnostico', 'diagnóstico'], etapas: ETAPAS_CONTRATO },
   monitore: { nome: 'Monitore', lead: 'Conta digital com monitoramento de riscos corporativos.', tipoContrato: 'MONITORE', pipeline: ['monitore'], etapas: ETAPAS_CONTRATO },
+  hora_tecnica: { nome: 'Hora técnica', lead: 'Serviços especializados cobrados por hora — da negociação ao contrato e à implantação.', tipoContrato: 'HORA TÉCNICA', pipeline: ['hora tecnica', 'hora técnica'], etapas: ETAPAS_CONTRATO },
 };
 
 const digitos = (v) => String(v || '').replace(/\D/g, '');
@@ -172,6 +173,7 @@ export function celulaDoProdutoPipeline(produtoTexto) {
     ['cross', 'rating', 'rating'],
     ['cross', 'score', 'score'],
     ['cross', 'monitore', 'monitore'],
+    ['cross', 'hora_tecnica', 'hora tecnica'],
   ];
   for (const [celula, produto, chave] of regras) {
     if (tem(chave)) return { celula, produto, tipoContrato: JORNADAS[produto].tipoContrato };
