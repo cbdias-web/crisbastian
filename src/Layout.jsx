@@ -29,6 +29,7 @@ import HeaderAvatares from '@/components/hub/HeaderAvatares.jsx';
 import BarraNavegacao from '@/components/layout/BarraNavegacao.jsx';
 import NovoRapido, { useAcionarNovo } from '@/components/hub/NovoRapido.jsx';
 import { usaNovoPortal } from '@/lib/novoPortal';
+import { perfilRestrito } from '@/lib/acessoRestrito';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
@@ -297,6 +298,12 @@ export default function Layout({ children, currentPageName }) {
   const isAdmin = user?.role === 'admin' || user?.permissao_admin === true;
   const isIndicador = user?.role === 'indicador' || user?.indicador === true || !!parceiroByEmail;
   const isHenriqueStein = user?.email === 'henrique.stein@psjunior.com';
+  // Acesso restrito (ex.: só Dash e Gestão de Vendas): menu enxuto, sem capa/células/Jarvis e sem outras páginas.
+  const restrito = !isIndicador ? perfilRestrito(user) : null;
+  useEffect(() => {
+    if (!restrito || !currentPageName) return;
+    if (!restrito.paginas.includes(currentPageName)) navigate(`/${restrito.inicio}`, { replace: true });
+  }, [restrito?.inicio, restrito?.paginas?.join(','), currentPageName, navigate]);
   // Dash Parceiro (somente leitura): gerentes/SDRs atuando na Fila de Contatos
   const { data: podeVerDashParceiro = false } = useAcessoDashParceiro(user);
 
@@ -386,6 +393,12 @@ export default function Layout({ children, currentPageName }) {
   const navGroups = isIndicador ? [{
     label: 'Indicador',
     items: [{ name: 'Meu Painel', icon: Handshake, page: 'DashParceiro', alwaysVisible: true }],
+  }] : restrito ? [{
+    label: 'Comercial',
+    items: [
+      { name: 'Dashboard', icon: BarChart3, page: 'Dashboard' },
+      { name: 'Gestão de Vendas', icon: Table2, page: 'Vendas' },
+    ].filter(i => restrito.paginas.includes(i.page)),
   }] : [
     {
       label: 'Comercial',
@@ -440,7 +453,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   // ─── Nova capa (avatares + mural + células) — por enquanto só para usuários liberados ───
-  const novoPortal = !isIndicador && usaNovoPortal(user);
+  const novoPortal = !isIndicador && !restrito && usaNovoPortal(user);
   // Na nova capa o Dash Parceiro passa a morar dentro de Prospecção.
   const navGroupsPortal = (() => {
     const gs = navGroups.map(g => ({ ...g, items: [...g.items] }));
@@ -506,7 +519,7 @@ export default function Layout({ children, currentPageName }) {
         <ComunicadoModal comunicado={comunicadoPendente} user={user} onClose={() => setComunicadoPendente(null)}
           onAbrirPerfil={() => { setComunicadoPendente(null); setShowProfileModal(true); }} />
       )}
-      {!showOnboarding && user && <GoogleCalendarConectarModal />}
+      {!showOnboarding && user && !restrito && <GoogleCalendarConectarModal />}
 
       {showProfileModal && user && (
         <ProfileModal
@@ -585,7 +598,7 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex items-center gap-2 ml-auto">
             {/* Célula Produtos Estruturados (piloto) — abre por cima da página atual */}
             {/* Alertas do gerente (retornos, SLA, reuniões) */}
-            {!isIndicador && <AlertasSino />}
+            {!isIndicador && !restrito && <AlertasSino />}
 
             {/* Notifications bell */}
             {isAdmin && totalPendentes > 0 && (
@@ -784,7 +797,7 @@ export default function Layout({ children, currentPageName }) {
       <BarraNovaVersao />
 
       {/* Jarvis fora do <main> para não ser tapado pelo cabeçalho fixo (z-50) */}
-      {!isIndicador && <AssistenteFloating />}
+      {!isIndicador && !restrito && <AssistenteFloating />}
 
       {/* Célula imersiva (?celula=estruturados) */}
       {novoPortal && <CelulaEstruturados />}
