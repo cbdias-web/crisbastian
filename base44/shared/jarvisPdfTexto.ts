@@ -7,8 +7,8 @@ export function renderJarvisPdfText(ctx, value) {
     const space = doc.getTextWidth(' ');
     const wordWidths = words.map(word => doc.getTextWidth(word));
     const gap = words.length > 1 ? (width - wordWidths.reduce((sum, w) => sum + w, 0)) / (words.length - 1) : 0;
-    // Não estica frases curtas: evita os grandes vazios que prejudicam a leitura.
-    if (!justify || words.length < 3 || gap < space || gap > space * 2) {
+    // Não estica nem aperta: quando o espaço extra é mínimo, a linha fica natural.
+    if (!justify || words.length < 3 || gap < space * 1.08 || gap > space * 1.9) {
       doc.text(line, x, ctx.y);
       return;
     }

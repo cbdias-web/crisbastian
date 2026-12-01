@@ -26,6 +26,14 @@ export function renderJarvisPdfTable(ctx, section) {
   const headerHeight = Math.max(...headerLines.map(lines => lines.length)) * leading + padding * 2;
   const firstRowLines = rows.length ? wrap(rows[0]) : [['']];
   const firstRowHeight = Math.max(...firstRowLines.map(lines => lines.length)) * leading + padding * 2;
+  // Tabela que cabe inteira numa folha não é partida ao meio: se não couber no
+  // espaço restante, começa na página seguinte com o título.
+  const alturaTotal = headerHeight + rows.reduce((sum, row) => {
+    const lines = wrap(row);
+    return sum + Math.max(...lines.map(l => l.length)) * leading + padding * 2;
+  }, 0) + 10;
+  const blocoTotal = alturaTotal + (section.titulo ? 14 : 0);
+  if (blocoTotal <= ctx.bottom - 34 && ctx.y + blocoTotal > ctx.bottom) ctx.newPage();
   if (section.titulo) ctx.heading(section.titulo, headerHeight + Math.min(firstRowHeight, 35));
   else ctx.ensure(headerHeight + Math.min(firstRowHeight, 35));
   const drawCells = (cells, height, header, total) => {
