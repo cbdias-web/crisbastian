@@ -101,8 +101,8 @@ export default async function (req) {
     // ── Indicadores principais (sem caixas: só fios e tipografia) ──
     const principais = [
       { label: 'Total vendido', valor: brl(kpis.valorTotal), sub: 'novas + recorrências' },
-      { label: 'Vendas novas', valor: brl(kpis.valorNovas), sub: `${Number(kpis.totalVendas || 0)} venda(s)` },
-      { label: 'Recorrências', valor: brl(kpis.valorRecorrencia), sub: `${Number(kpis.totalRecorrencias || 0)} parcela(s)` },
+      { label: 'Vendas novas', valor: brl(kpis.valorNovas), sub: qtd(kpis.totalVendas, 'venda', 'vendas') },
+      { label: 'Recorrências', valor: brl(kpis.valorRecorrencia), sub: qtd(kpis.totalRecorrencias, 'parcela', 'parcelas') },
       { label: 'Ticket médio', valor: brl(kpis.ticketMedio), sub: 'somente vendas novas' },
     ];
     const colW = LARG / 4;
@@ -149,7 +149,7 @@ export default async function (req) {
       else atual.push(p);
     });
     if (atual.length) linhas.push(atual);
-    const lh = 3.8;
+    const lh = 4.1;
     linhas.forEach((ln, i) => {
       const ultima = i === linhas.length - 1;
       const gapBase = doc.getTextWidth(' ');
