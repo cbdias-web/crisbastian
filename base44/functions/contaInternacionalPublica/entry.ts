@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { preencherContaInternacional } from '../../shared/preencherCadastro.ts';
 
 const DOC_CONFIG_PF = [
   { tipo: 'passaporte', descricao: 'Passaporte vigente (foto + dados)', obrigatorio: true },
@@ -151,7 +152,9 @@ export default async function(req: Request): Promise<Response> {
     const rnc = rncs[0];
 
     if (action === 'buscar') {
-      return Response.json({ rnc: sanitize(rnc), pendencias: calcularPendencias(rnc) });
+      // Completa o formulário com o que já existe no cadastro do cliente/contrato.
+      const preenchida = await preencherContaInternacional(base44, rnc);
+      return Response.json({ rnc: sanitize(preenchida), pendencias: calcularPendencias(preenchida) });
     }
 
     if (action === 'salvar') {

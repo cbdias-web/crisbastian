@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CampoMascara from '@/components/ui/campo-mascara';
+import CampoCnpj from '@/components/ui/campo-cnpj';
 import { FAIXAS_MOVIMENTACAO, ESTADOS_CIVIS, docsConfig } from '@/lib/offshoreForm';
 
 const AURORA = {
@@ -332,7 +333,12 @@ export default function OffshorePublicaPage() {
             {f.socio_pj === 'sim' && (
               <div className="grid grid-cols-2 gap-3">
                 <LI label="Razão social *" value={f.socio_pj_razao_social} onChange={set('socio_pj_razao_social')} />
-                <LI label="CNPJ *" mascara="cnpj" value={f.socio_pj_cnpj} onChange={set('socio_pj_cnpj')} />
+                <div>
+                  <label className="block mb-1" style={labelStyle}>CNPJ *</label>
+                  <CampoCnpj value={f.socio_pj_cnpj} onChange={set('socio_pj_cnpj')}
+                    onDados={d => setF(x => ({ ...x, socio_pj_razao_social: x.socio_pj_razao_social || d.razao_social || '' }))}
+                    style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+                </div>
               </div>
             )}
 

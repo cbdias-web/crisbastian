@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import {
   PRODUTOS_ESTUDO, OBJETIVOS_POR_PRODUTO, TIPOS_HOLDING, JURISDICOES, MOEDAS,
 } from '@/lib/estudoViabilidade';
+import CampoMascara from '@/components/ui/campo-mascara';
+import CampoCnpj from '@/components/ui/campo-cnpj';
 
 const AURORA = {
   bg: '#0B111C', surface: '#111A2B', surface2: '#17223A',
@@ -22,11 +24,17 @@ const labelStyle = { color: AURORA.textMuted, fontSize: '11px', fontWeight: 600,
 const ICONE_PRODUTO = { holding: Landmark, offshore: Globe2, conta_internacional: Wallet };
 
 // ── Componentes de campo (fora do componente pai para não perder foco) ──
-const Campo = ({ label, value, onChange, type = 'text', placeholder = '', disabled }) => (
+const Campo = ({ label, value, onChange, type = 'text', placeholder = '', disabled, mascara }) => (
   <div>
     <label className="block mb-1" style={labelStyle}>{label}</label>
-    <input type={type} value={value || ''} disabled={disabled} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none disabled:opacity-60" />
+    {mascara ? (
+      <CampoMascara tipo={mascara} value={value || ''} disabled={disabled} placeholder={placeholder}
+        onChange={e => onChange(e.target.value)}
+        style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none disabled:opacity-60" />
+    ) : (
+      <input type={type} value={value || ''} disabled={disabled} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+        style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none disabled:opacity-60" />
+    )}
   </div>
 );
 
@@ -105,9 +113,15 @@ const Lista = ({ label, items, onChange, fields, addLabel, disabled }) => {
                 ) : (
                   <div key={f.k}>
                     <label className="block mb-1 text-[10px]" style={{ color: AURORA.textMuted }}>{f.label}</label>
-                    <input value={it[f.k] || ''} disabled={disabled} placeholder={f.placeholder || ''}
-                      onChange={e => onChange(lista.map((x, j) => j === i ? { ...x, [f.k]: e.target.value } : x))}
-                      style={{ ...inputStyle, background: AURORA.surface }} className="w-full px-2 py-1.5 text-xs rounded-md focus:outline-none" />
+                    {f.mascara ? (
+                      <CampoMascara tipo={f.mascara} value={it[f.k] || ''} disabled={disabled} placeholder={f.placeholder || ''}
+                        onChange={e => onChange(lista.map((x, j) => j === i ? { ...x, [f.k]: e.target.value } : x))}
+                        style={{ ...inputStyle, background: AURORA.surface }} className="w-full px-2 py-1.5 text-xs rounded-md focus:outline-none" />
+                    ) : (
+                      <input value={it[f.k] || ''} disabled={disabled} placeholder={f.placeholder || ''}
+                        onChange={e => onChange(lista.map((x, j) => j === i ? { ...x, [f.k]: e.target.value } : x))}
+                        style={{ ...inputStyle, background: AURORA.surface }} className="w-full px-2 py-1.5 text-xs rounded-md focus:outline-none" />
+                    )}
                   </div>
                 )
               ))}
@@ -188,6 +202,22 @@ export default function EstudoViabilidadePublicaPage() {
   const topoRef = useRef(null);
 
   const set = (k, v) => setR(prev => ({ ...prev, [k]: v }));
+
+  // Dados da empresa vindos da consulta do CNPJ: completa apenas o que está em branco.
+  const aplicarCnpj = (d) => setR(prev => {
+    const n = { ...prev };
+    const preencher = (k, v) => { if (v && !String(n[k] || '').trim()) n[k] = v; };
+    preencher('razao_social', d.razao_social);
+    preencher('atividade', d.cnae);
+    preencher('data_constituicao', d.data_abertura);
+    preencher('email', d.email);
+    preencher('telefone', d.telefone);
+    preencher('endereco', d.endereco);
+    preencher('cidade', d.cidade);
+    preencher('uf', d.uf);
+    preencher('resp_nome', d.socios?.[0]?.nome);
+    return n;
+  });
 
   const aplicar = (data) => {
     setEstudo(data.estudo);
@@ -410,7 +440,11 @@ export default function EstudoViabilidadePublicaPage() {
                   <>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <Campo label="Razão social *" value={r.razao_social} onChange={v => set('razao_social', v)} />
-                      <Campo label="CNPJ *" value={r.cnpj} onChange={v => set('cnpj', v)} />
+                      <div>
+                        <label className="block mb-1" style={labelStyle}>CNPJ *</label>
+                        <CampoCnpj value={r.cnpj} onChange={v => set('cnpj', v)} onDados={aplicarCnpj}
+                          style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+                      </div>
                       <Campo label="Atividade principal / CNAE" value={r.atividade} onChange={v => set('atividade', v)} />
                       <Campo label="Data de constituição" type="date" value={r.data_constituicao} onChange={v => set('data_constituicao', v)} />
                     </div>
@@ -423,7 +457,7 @@ export default function EstudoViabilidadePublicaPage() {
                     <Divisor titulo="Responsável legal" />
                     <div className="grid sm:grid-cols-3 gap-3">
                       <Campo label="Nome *" value={r.resp_nome} onChange={v => set('resp_nome', v)} />
-                      <Campo label="CPF" value={r.resp_cpf} onChange={v => set('resp_cpf', v)} />
+                      <Campo label="CPF" mascara="cpf" value={r.resp_cpf} onChange={v => set('resp_cpf', v)} />
                       <Campo label="Cargo" value={r.resp_cargo} onChange={v => set('resp_cargo', v)} />
                     </div>
                   </>
@@ -431,7 +465,7 @@ export default function EstudoViabilidadePublicaPage() {
                   <>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <Campo label="Nome completo *" value={r.nome} onChange={v => set('nome', v)} />
-                      <Campo label="CPF *" value={r.cpf} onChange={v => set('cpf', v)} />
+                      <Campo label="CPF *" mascara="cpf" value={r.cpf} onChange={v => set('cpf', v)} />
                       <Campo label="Data de nascimento" type="date" value={r.data_nascimento} onChange={v => set('data_nascimento', v)} />
                       <Campo label="Profissão / ocupação" value={r.profissao} onChange={v => set('profissao', v)} />
                       <Campo label="Nacionalidade" value={r.nacionalidade} onChange={v => set('nacionalidade', v)} placeholder="Brasileira" />
@@ -521,7 +555,7 @@ export default function EstudoViabilidadePublicaPage() {
                 <Lista label="Veículos" items={r.veiculos} onChange={v => set('veiculos', v)} addLabel="Adicionar veículo"
                   fields={[{ k: 'descricao', label: 'Marca/modelo' }, { k: 'placa', label: 'Placa' }, { k: 'ano', label: 'Ano' }, { k: 'valor', label: 'Valor (R$)' }, { k: 'situacao', label: 'Situação', opts: ['Quitado', 'Financiado'] }]} />
                 <Lista label="Participações societárias" items={r.participacoes} onChange={v => set('participacoes', v)} addLabel="Adicionar empresa"
-                  fields={[{ k: 'empresa', label: 'Empresa' }, { k: 'cnpj', label: 'CNPJ' }, { k: 'percentual', label: '% participação' }]} />
+                  fields={[{ k: 'empresa', label: 'Empresa' }, { k: 'cnpj', label: 'CNPJ', mascara: 'cnpj' }, { k: 'percentual', label: '% participação' }]} />
                 <div className="grid sm:grid-cols-2 gap-3">
                   <Campo label="Aplicações financeiras (valor aprox. R$)" value={r.aplicacoes_valor} onChange={v => set('aplicacoes_valor', v)} />
                   <Campo label="Patrimônio total estimado (R$)" value={r.patrimonio_total} onChange={v => set('patrimonio_total', v)} />

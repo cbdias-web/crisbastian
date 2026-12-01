@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { mergeDocs, calcularPendencias } from '../../shared/offshoreForm.ts';
+import { preencherOffshore } from '../../shared/preencherCadastro.ts';
 
 const MENSAGEM_PADRAO = 'Seja bem-vindo(a) à Villela Exchange! Para darmos início à constituição da sua empresa no exterior (LLC), precisamos de alguns dados e documentos. Preencha o formulário com atenção — seu progresso fica salvo e você pode voltar pelo mesmo link sempre que precisar. Qualquer dúvida, fale comigo: estou acompanhando o seu atendimento.';
 
@@ -45,7 +46,9 @@ export default async function(req: Request): Promise<Response> {
     const rnc = rs[0];
 
     if (action === 'buscar') {
-      return Response.json({ rnc: sanitize(rnc), pendencias: calcularPendencias(rnc) });
+      // Completa o formulário com o que já existe no cadastro do cliente/contrato.
+      const preenchida = await preencherOffshore(base44, rnc);
+      return Response.json({ rnc: sanitize(preenchida), pendencias: calcularPendencias(preenchida) });
     }
 
     if (action === 'salvar') {

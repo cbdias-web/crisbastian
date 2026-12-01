@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CampoMascara from '@/components/ui/campo-mascara';
+import CampoCnpj from '@/components/ui/campo-cnpj';
 
 const AURORA = {
   bg: '#0B111C', surface: '#111A2B', surface2: '#17223A',
@@ -101,6 +102,18 @@ export default function ContaInternacionalPublicaPage() {
     copy[0] = { ...copy[0], [field]: val };
     return copy;
   });
+
+  // Dados vindos da consulta do CNPJ: completa o que ainda está em branco.
+  const aplicarCnpj = (d) => setS1(f => ({
+    ...f,
+    secao1_pj_razao_social: f.secao1_pj_razao_social || d.razao_social || '',
+    secao1_pj_linha_negocios: f.secao1_pj_linha_negocios || d.cnae || '',
+    secao1_pj_pais_operacao: f.secao1_pj_pais_operacao || 'Brasil',
+    secao1_email: f.secao1_email || d.email || '',
+    secao1_celular: f.secao1_celular || d.telefone || '',
+    secao1_endereco_correspondencia: f.secao1_endereco_correspondencia
+      || [d.endereco, d.bairro, d.cidade, d.uf].filter(Boolean).join(', '),
+  }));
 
   useEffect(() => {
     if (!token) { setError('Link inválido.'); setLoading(false); return; }
@@ -352,7 +365,11 @@ export default function ContaInternacionalPublicaPage() {
             {isPJ && (
               <>
                 <LI label="Nome da Empresa *" value={s1.secao1_pj_razao_social} onChange={v => setS1(f => ({ ...f, secao1_pj_razao_social: v }))} />
-                <LI label="CNPJ/EIN" mascara="cnpj" value={s1.secao1_pj_cnpj} onChange={v => setS1(f => ({ ...f, secao1_pj_cnpj: v }))} />
+                <div>
+                  <label className="block mb-1" style={labelStyle}>CNPJ/EIN</label>
+                  <CampoCnpj value={s1.secao1_pj_cnpj} onChange={v => setS1(f => ({ ...f, secao1_pj_cnpj: v }))} onDados={aplicarCnpj}
+                    style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+                </div>
               </>
             )}
             <RadioBtns label="Tipo de Conta" value={s1.secao1_tipo_conta}

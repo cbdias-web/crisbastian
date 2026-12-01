@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { preencherRncCanal } from '../../shared/preencherCadastro.ts';
 
 const NOME_PLACEHOLDER = 'Formulário RNC';
 const ACOLHIMENTO = (acao: string) => `Seja bem-vindo(a) à Villela Exchange! Para darmos início à ${acao}, precisamos de alguns dados e documentos. Preencha o formulário com atenção — seu progresso fica salvo e você pode voltar pelo mesmo link sempre que precisar. Qualquer dúvida, fale comigo: estou acompanhando o seu atendimento.`;
@@ -116,7 +117,9 @@ export default async function(req: Request): Promise<Response> {
     const rnc = rncs[0];
 
     if (action === 'buscar') {
-      return Response.json({ rnc: sanitizeRnc(rnc), pendencias: calcularPendencias(rnc) });
+      // Completa o formulário com o que já existe no cadastro do cliente/contrato.
+      const preenchida = await preencherRncCanal(base44, rnc);
+      return Response.json({ rnc: sanitizeRnc(preenchida), pendencias: calcularPendencias(preenchida) });
     }
 
     if (action === 'salvar') {

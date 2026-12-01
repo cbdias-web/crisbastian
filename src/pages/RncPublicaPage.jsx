@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import CampoMascara from '@/components/ui/campo-mascara';
+import CampoCnpj from '@/components/ui/campo-cnpj';
 
 const AURORA = {
   bg: '#0B111C',
@@ -75,6 +76,28 @@ export default function RncPublicaPage() {
 
   const updateForm = (field, value) => setForm(f => ({ ...f, [field]: value }));
   const updateSocio = (i, field, value) => setSocios(ss => ss.map((s, idx) => idx === i ? { ...s, [field]: value } : s));
+
+  // Dados vindos da consulta do CNPJ: completa o que ainda está em branco.
+  const aplicarCnpj = (d) => {
+    setForm(f => ({
+      ...f,
+      nome: f.nome || d.razao_social || '',
+      nascimento_fundacao: f.nascimento_fundacao || d.data_abertura || '',
+      profissao_natureza: f.profissao_natureza || d.natureza_juridica || '',
+      email: f.email || d.email || '',
+      telefone: f.telefone || d.telefone || '',
+      cep: f.cep || d.cep || '',
+      endereco: f.endereco || d.endereco || '',
+      bairro: f.bairro || d.bairro || '',
+      cidade: f.cidade || d.cidade || '',
+      estado: f.estado || d.uf || '',
+    }));
+    if (d.socios?.length) {
+      setSocios(ss => (ss.some(s => s.nome || s.cpf)
+        ? ss
+        : d.socios.slice(0, 4).map(s => ({ nome: s.nome, cpf: '', documento_url: false, comprovante_url: false }))));
+    }
+  };
 
   const fileToBase64 = (file) => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -230,7 +253,12 @@ export default function RncPublicaPage() {
             </div>
             <div>
               <label className="block mb-1" style={labelStyle}>{isPJ ? 'CNPJ' : 'CPF'}</label>
-              <CampoMascara tipo={isPJ ? 'cnpj' : 'cpf'} value={form.cpf_cnpj || ''} onChange={e => updateForm('cpf_cnpj', e.target.value)} style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+              {isPJ ? (
+                <CampoCnpj value={form.cpf_cnpj || ''} onChange={v => updateForm('cpf_cnpj', v)} onDados={aplicarCnpj}
+                  style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+              ) : (
+                <CampoMascara tipo="cpf" value={form.cpf_cnpj || ''} onChange={e => updateForm('cpf_cnpj', e.target.value)} style={inputStyle} className="w-full px-3 py-2 text-sm rounded-lg focus:outline-none" />
+              )}
             </div>
             <div>
               <label className="block mb-1" style={labelStyle}>{isPJ ? 'Inscrição Estadual' : 'RG'}</label>
@@ -355,7 +383,7 @@ export default function RncPublicaPage() {
                 <div key={i} className="rounded-lg p-3 space-y-2" style={{ background: AURORA.surface2, border: `1px solid ${AURORA.border}` }}>
                   <div className="flex items-center gap-2">
                     <input value={s.nome} onChange={e => updateSocio(i, 'nome', e.target.value)} placeholder="Nome do sócio" style={inputStyle} className="flex-1 px-3 py-1.5 text-sm rounded-lg focus:outline-none" />
-                    <input value={s.cpf} onChange={e => updateSocio(i, 'cpf', e.target.value)} placeholder="CPF" style={inputStyle} className="w-32 px-3 py-1.5 text-sm rounded-lg focus:outline-none" />
+                    <CampoMascara tipo="cpf" value={s.cpf || ''} onChange={e => updateSocio(i, 'cpf', e.target.value)} placeholder="CPF" style={inputStyle} className="w-32 px-3 py-1.5 text-sm rounded-lg focus:outline-none" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {['documento', 'comprovante'].map(campo => {

@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import {
   PRODUTOS_ESTUDO, checklistDocumentos, calcularPendenciasEstudo, STATUS_BLOQUEADOS_CLIENTE,
 } from '../../shared/estudoViabilidade.ts';
+import { preencherEstudo } from '../../shared/preencherCadastro.ts';
 
 // Endpoint público (acesso por token) do formulário de Estudo de Viabilidade.
 // Ações: buscar | salvar | upload | remover_documento | enviar
@@ -140,7 +141,9 @@ export default async function(req: Request): Promise<Response> {
 
     if (action === 'buscar') {
       try { await Ent.update(estudo.id, { link_ultimo_acesso_em: new Date().toISOString() }); } catch (_) { /* não bloqueia */ }
-      return resposta(estudo);
+      // Respostas em branco são completadas com os dados já cadastrados do cliente.
+      const preenchido = await preencherEstudo(base44, estudo);
+      return resposta(preenchido);
     }
 
     const bloqueado = STATUS_BLOQUEADOS_CLIENTE.includes(estudo.status);
