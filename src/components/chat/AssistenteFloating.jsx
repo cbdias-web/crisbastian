@@ -24,17 +24,44 @@ const TypingIndicator = () => (
   </div>
 );
 
+// O gerador de PDF do Jarvis devolve um link (file_url); outras rotas devolvem base64.
+// Os dois formatos viram o mesmo botão de download, para o relatório ficar visível no chat.
+const lerResultadoPdf = (raw) => {
+  try {
+    const r = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (r?.pdf_base64) return r;
+    if (r?.data?.pdf_base64) return r.data;
+    const url = r?.file_url || r?.data?.file_url;
+    if (url && /\.pdf(\?|$)/i.test(url)) {
+      return { file_url: url, filename: r?.filename || r?.data?.filename || 'relatorio.pdf' };
+    }
+  } catch {}
+  return null;
+};
+
+const baixarPdf = (res) => {
+  if (res?.file_url) {
+    window.open(res.file_url, '_blank', 'noopener');
+    return;
+  }
+  const binary = atob(res.pdf_base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = res.filename || 'relatorio.pdf';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
 const PdfButton = ({ toolCalls, content }) => {
   let res = null;
-  if (toolCalls?.length) {
-    for (const tc of toolCalls) {
-      if (!tc.results) continue;
-      try {
-        const parsed = typeof tc.results === 'string' ? JSON.parse(tc.results) : tc.results;
-        if (parsed?.pdf_base64) { res = parsed; break; }
-        if (parsed?.data?.pdf_base64) { res = parsed.data; break; }
-      } catch {}
-    }
+  for (const tc of toolCalls || []) {
+    if (!tc.results) continue;
+    res = lerResultadoPdf(tc.results);
+    if (res) break;
   }
   if (!res && content) {
     try {
@@ -43,19 +70,8 @@ const PdfButton = ({ toolCalls, content }) => {
       if (match) res = { pdf_base64: match[1], filename: fnMatch?.[1] || 'relatorio.pdf' };
     } catch {}
   }
-  if (!res?.pdf_base64) return null;
-  const handleDownload = () => {
-    const binary = atob(res.pdf_base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = res.filename || 'relatorio.pdf';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  if (!res?.pdf_base64 && !res?.file_url) return null;
+  const handleDownload = () => baixarPdf(res);
   return (
     <button onClick={handleDownload}
       className="flex items-center gap-2 mt-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition shadow-md" style={{ background: 'linear-gradient(135deg,#00D4AA,#0066cc)', color: '#fff' }}>
@@ -73,21 +89,14 @@ const PdfButton = ({ toolCalls, content }) => {
 const extractPdf = (messages) => {
   for (let i = messages.length - 1; i >= 0; i--) {
     const msg = messages[i];
-    if (msg.tool_calls?.length) {
-      for (const tc of msg.tool_calls) {
-        if (!tc.results) continue;
-        try {
-          const r = typeof tc.results === 'string' ? JSON.parse(tc.results) : tc.results;
-          if (r?.pdf_base64) return r;
-          if (r?.data?.pdf_base64) return r.data;
-        } catch {}
-      }
+    for (const tc of msg.tool_calls || []) {
+      if (!tc.results) continue;
+      const r = lerResultadoPdf(tc.results);
+      if (r) return r;
     }
     if (msg.role === 'tool' && msg.content) {
-      try {
-        const r = typeof msg.content === 'string' ? JSON.parse(msg.content) : msg.content;
-        if (r?.pdf_base64) return r;
-      } catch {}
+      const r = lerResultadoPdf(msg.content);
+      if (r) return r;
     }
   }
   return null;
@@ -95,18 +104,9 @@ const extractPdf = (messages) => {
 
 const GlobalPdfButton = ({ messages, onDownloaded }) => {
   const res = extractPdf(messages);
-  if (!res?.pdf_base64) return null;
+  if (!res?.pdf_base64 && !res?.file_url) return null;
   const handleDownload = () => {
-    const binary = atob(res.pdf_base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = res.filename || 'relatorio.pdf';
-    a.click();
-    URL.revokeObjectURL(url);
+    baixarPdf(res);
     onDownloaded();
   };
   return (
