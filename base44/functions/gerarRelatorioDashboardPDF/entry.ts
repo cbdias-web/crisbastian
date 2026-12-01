@@ -121,7 +121,7 @@ export default async function (req) {
       ? `Meta do time ${brl(kpis.metaTime)}${kpis.metaPct != null ? ` (${kpis.metaPct}% atingido)` : ''}`
       : 'Meta do time não cadastrada no período';
     doc.setFontSize(6.4); normal(doc);
-    txt(doc, S.muted, `Comissão gerada ${brl(kpis.comissaoGerada)}   ·   ${Number(kpis.vendedoresAtivos || 0)} gerente(s) com venda no período   ·   ${metaTxt}`, M, y);
+    txt(doc, S.muted, `Comissão gerada ${brl(kpis.comissaoGerada)}   ·   ${qtd(kpis.vendedoresAtivos, 'gerente com venda', 'gerentes com venda')} no período   ·   ${metaTxt}`, M, y);
     y += 4.5;
     hair(y);
     y += 11;
