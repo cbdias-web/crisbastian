@@ -24,6 +24,7 @@ import DashNovo from "@/components/dashboard/DashNovo";
 import VendasGerentePopup from "@/components/dashboard/VendasGerentePopup";
 import { todayBrasilia } from '@/lib/dateUtils';
 import { brlCompacto } from '@/lib/moeda';
+import RelatorioDashboard from "@/components/dashboard/RelatorioDashboard";
 
 // ─── Aurora tokens ──────────────────────────────────────────────────────────
 const A = {
@@ -251,6 +252,7 @@ export default function Dashboard() {
   const [selectedProdutos, setSelectedProdutos] = useState([]);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [gerandoRelatorio, setGerandoRelatorio] = useState(false);
+  const [relatorio, setRelatorio] = useState(null);
 
   const sincronizarAgenda = async (vendedorId) => {
     try {
@@ -482,7 +484,7 @@ export default function Dashboard() {
       const todosGerentes = selectedVendedores.length === 0 || selectedVendedores.length === vendedores.length;
       const todosProdutos = selectedProdutos.length === 0 || selectedProdutos.length === produtoOptions.length;
 
-      const response = await base44.functions.invoke('gerarRelatorioDashboardPDF', {
+      setRelatorio({
         dataInicio,
         dataFim,
         filtros: {
@@ -507,15 +509,6 @@ export default function Dashboard() {
           })),
         geradoPor: user?.nome_tratamento || user?.full_name || user?.email || '',
       });
-
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `relatorio-dashboard-${dataInicio || 'inicio'}-a-${dataFim || 'hoje'}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success('Relatório do período gerado!');
     } catch (error) {
       toast.error(error.response?.data?.error || 'Erro ao gerar o relatório do período');
     }
@@ -699,11 +692,13 @@ export default function Dashboard() {
           )}
           <button onClick={gerarRelatorioPeriodo} disabled={gerandoRelatorio}
             className="vx-btn vx-btn-ghost h-8 px-3 text-xs"
-            title="Gerar um PDF com os dados do período e dos filtros atuais">
+            title="Abrir o relatório do período e dos filtros atuais (com opção de baixar em PDF)">
             {gerandoRelatorio ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
             {gerandoRelatorio ? 'Gerando…' : 'Relatório do período'}
           </button>
         </div>}
+
+        {relatorio && <RelatorioDashboard dados={relatorio} onClose={() => setRelatorio(null)} />}
 
         {/* ─── Hero + KPIs ──────────────────────────────────────────────── */}
         {novo && (
