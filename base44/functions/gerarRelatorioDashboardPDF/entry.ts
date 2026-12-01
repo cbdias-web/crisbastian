@@ -47,9 +47,18 @@ export default async function (req) {
     const totalGeral = Number(kpis.valorTotal || 0);
 
     const rotulo = (t, x, y) => {
-      doc.setFontSize(5.3); normal(doc);
+      doc.setFontSize(6); normal(doc);
       txt(doc, S.muted, String(t || '').toUpperCase(), x, y, { charSpace: 0.34 });
     };
+    // Encurta um texto com reticências para caber na coluna
+    const cortar = (t, larg) => {
+      const str = String(t ?? '—');
+      if (doc.getTextWidth(str) <= larg) return str;
+      let s = str;
+      while (s.length > 1 && doc.getTextWidth(`${s}…`) > larg) s = s.slice(0, -1);
+      return `${s}…`;
+    };
+    const qtd = (v, sing, plur) => `${Number(v || 0)} ${Number(v || 0) === 1 ? sing : plur}`;
     const hair = (y, cor = S.hair, lw = 0.2) => line(doc, cor, M, y, pageW - M, y, lw);
 
     // Cabeçalho editorial (marca à esquerda, documento e período à direita)
@@ -79,11 +88,11 @@ export default async function (req) {
     doc.setFontSize(16.5); bold(doc);
     txt(doc, S.ink, 'Desempenho da operação', M, y);
     y += 5.6;
-    doc.setFontSize(6.2); normal(doc);
+    doc.setFontSize(6.8); normal(doc);
     txt(doc, S.muted, `Gerentes · ${gerentes.join(', ')}`, M, y);
-    y += 3.2;
+    y += 3.6;
     txt(doc, S.muted, `Produtos · ${listaProdutos.join(', ')}`, M, y);
-    y += 3.2;
+    y += 3.6;
     txt(doc, S.muted, `Emitido em ${new Date().toLocaleString('pt-BR')}${geradoPor ? ` por ${geradoPor}` : ''}`, M, y);
     y += 7.5;
     hair(y);
@@ -99,38 +108,38 @@ export default async function (req) {
     const colW = LARG / 4;
     principais.forEach((k, i) => {
       const x = M + i * colW;
-      if (i > 0) line(doc, S.hair, x - 5, y - 2.4, x - 5, y + 11.4, 0.2);
+      if (i > 0) line(doc, S.hair, x - 6, y - 2.6, x - 6, y + 11.8, 0.2);
       rotulo(k.label, x, y);
-      doc.setFontSize(12); bold(doc);
-      txt(doc, S.navy, k.valor, x, y + 7);
-      doc.setFontSize(5.3); normal(doc);
-      txt(doc, S.muted, k.sub, x, y + 11);
+      doc.setFontSize(12.5); bold(doc);
+      txt(doc, S.navy, k.valor, x, y + 7.6);
+      doc.setFontSize(6); normal(doc);
+      txt(doc, S.muted, k.sub, x, y + 11.8);
     });
-    y += 16;
+    y += 16.5;
 
     const metaTxt = kpis.metaTime
       ? `Meta do time ${brl(kpis.metaTime)}${kpis.metaPct != null ? ` (${kpis.metaPct}% atingido)` : ''}`
       : 'Meta do time não cadastrada no período';
-    doc.setFontSize(5.8); normal(doc);
+    doc.setFontSize(6.4); normal(doc);
     txt(doc, S.muted, `Comissão gerada ${brl(kpis.comissaoGerada)}   ·   ${Number(kpis.vendedoresAtivos || 0)} gerente(s) com venda no período   ·   ${metaTxt}`, M, y);
     y += 4.5;
     hair(y);
-    y += 9;
+    y += 11;
 
     // ── Leitura do período (texto justificado) ──
     const topGerente = ranking[0];
     const topProduto = produtos[0];
     const resumo =
-      `No período de ${periodo.replace(' — ', ' a ')}, a operação registrou ${Number(kpis.totalVendas || 0)} venda(s) nova(s), ` +
-      `somando ${brl(kpis.valorNovas)}, além de ${Number(kpis.totalRecorrencias || 0)} parcela(s) de contratos já firmados, ` +
-      `no valor de ${brl(kpis.valorRecorrencia)}. O volume total produzido foi de ${brl(kpis.valorTotal)}, com ticket médio de ` +
-      `${brl(kpis.ticketMedio)} nas vendas novas e comissão gerada de ${brl(kpis.comissaoGerada)}. ` +
+      `No período de ${periodo.replace(' — ', ' a ')}, a operação registrou ${qtd(kpis.totalVendas, 'venda nova', 'vendas novas')}, ` +
+      `somando ${brl(kpis.valorNovas)}, além de ${qtd(kpis.totalRecorrencias, 'parcela recebida', 'parcelas recebidas')} ` +
+      `de contratos já firmados, no valor de ${brl(kpis.valorRecorrencia)}. O volume total produzido foi de ${brl(kpis.valorTotal)}, ` +
+      `com ticket médio de ${brl(kpis.ticketMedio)} nas vendas novas e comissão gerada de ${brl(kpis.comissaoGerada)}. ` +
       (topGerente ? `${topGerente.nome} lidera o período com ${brl(topGerente.total)}. ` : '') +
-      (topProduto ? `O produto de maior resultado é ${topProduto.produto}, com ${brl(topProduto.valor)} em ${Number(topProduto.qtd || 0)} venda(s).` : '');
+      (topProduto ? `O produto de maior resultado é ${topProduto.produto}, com ${brl(topProduto.valor)} em ${qtd(topProduto.qtd, 'venda', 'vendas')}.` : '');
 
     rotulo('Leitura do período', M, y);
-    y += 4.6;
-    doc.setFontSize(7.2); normal(doc);
+    y += 5;
+    doc.setFontSize(7.8); normal(doc);
     const palavras = resumo.split(/\s+/).filter(Boolean);
     const linhas = [];
     let atual = [];
@@ -176,38 +185,37 @@ export default async function (req) {
       const cab = (y0) => {
         let cx = M;
         cols.forEach((c) => {
-          const al = c.align === 'right' ? { align: 'right' } : undefined;
-          doc.setFontSize(5.2); normal(doc);
-          txt(doc, S.muted, c.label.toUpperCase(), c.align === 'right' ? cx + c.w : cx, y0 + 2.4, { charSpace: 0.3, ...(al || {}) });
+          doc.setFontSize(5.8); normal(doc);
+          const dir = c.align === 'right' ? { align: 'right' } : { charSpace: 0.3 };
+          txt(doc, S.muted, c.label.toUpperCase(), c.align === 'right' ? cx + c.w : cx, y0 + 2.8, dir);
           cx += c.w;
         });
-        hair(y0 + 4, S.rule, 0.3);
-        return y0 + 6.4;
+        hair(y0 + 4.6, S.rule, 0.3);
+        return y0 + 7.4;
       };
       yy = cab(yy);
 
       if (!rows.length) {
-        doc.setFontSize(6.4); normal(doc);
+        doc.setFontSize(7); normal(doc);
         txt(doc, S.muted, 'Nenhum registro no período selecionado.', M, yy + 3);
-        return yy + 10;
+        return yy + 11;
       }
 
       rows.forEach((r) => {
-        if (yy > pageH - 24) { yy = novaPagina(); yy = cab(yy); }
+        if (yy > pageH - 26) { yy = novaPagina(); yy = cab(yy); }
         let cx = M;
         cols.forEach((c, ci) => {
-          const valor = String(r[ci] ?? '—');
-          const linha = doc.splitTextToSize(valor, c.w - 3)[0] || '—';
-          doc.setFontSize(6.5);
+          doc.setFontSize(7);
           if (c.strong) bold(doc); else normal(doc);
-          const al = c.align === 'right' ? { align: 'right' } : undefined;
-          txt(doc, c.strong ? S.navy : (c.align === 'right' ? S.ink : S.body), linha, c.align === 'right' ? cx + c.w : cx, yy + 4, al);
+          const linha = cortar(r[ci] ?? '—', c.w - 4);
+          const dir = c.align === 'right' ? { align: 'right' } : undefined;
+          txt(doc, c.strong ? S.navy : (c.align === 'right' ? S.ink : S.body), linha, c.align === 'right' ? cx + c.w : cx, yy + 4.4, dir);
           cx += c.w;
         });
-        yy += 6.4;
-        hair(yy - 2.4);
+        hair(yy + 5.9);
+        yy += 7;
       });
-      return yy + 7;
+      return yy + 7.5;
     };
 
     y = tabela('Resultado por gerente', 'Valores já líquidos de autorização e documentos', [
