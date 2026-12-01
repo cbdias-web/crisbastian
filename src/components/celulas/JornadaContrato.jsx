@@ -13,6 +13,7 @@ import { useEnvioVendasDialog } from '@/components/contratos/EnviarVendasDialog'
 import ContratoOffshoreEstrutura, { OFFSHORE_DEFAULTS } from '@/components/contratos/ContratoOffshoreEstrutura';
 import IndicadoresEditor from '@/components/contratos/IndicadoresEditor';
 import BoletosParcelas from '@/components/contratos/BoletosParcelas';
+import ParcelasContratoCard from '@/components/contratos/ParcelasContratoCard';
 import ColetaCliente, { COLETAS } from './ColetaCliente';
 import { confirmar } from '@/lib/confirmar';
 
@@ -703,6 +704,8 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
           <>
             {comprovantes.map(c => <Arquivo key={c.url} nome={c.nome} url={c.url} onRemover={st === 'no_pipeline' ? null : () => removerComprovante(c.url)} />)}
             {comprovantes.length < 3 && st !== 'no_pipeline' && <BotaoArquivo label="Anexar comprovante" primario={!comprovantes.length} onArquivo={anexarComprovante} carregando={ocupado === 'comp'} />}
+            {/* Parcelas futuras: liquidação aqui, com comprovante próprio por parcela */}
+            <ParcelasContratoCard contrato={ct} onAtualizar={() => onAtualizado?.(ct)} />
           </>
         )}
       </Etapa>
