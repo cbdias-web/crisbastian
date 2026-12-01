@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { pendenciasDoContrato } from '@/lib/vendaProducao';
 import { sincronizarDocumentosVenda } from '@/lib/vendaDocumentos';
 import { confirmar } from '@/lib/confirmar';
+import ParcelasContratoCard from './ParcelasContratoCard';
 
 const ORIGENS_PAGAMENTO = ['Boleto', 'Link de Pagamento', 'PIX', 'TED', 'Outros'];
 
@@ -613,6 +614,11 @@ export default function FluxoContrato({ contrato, isAdmin, onUpdate }) {
             )}
           </div>
         </EtapaCard>
+      )}
+
+      {/* Parcelas futuras do contrato — baixa no próprio registro de pagamento */}
+      {etapaAtingida(statusAtual, 'pago') && (
+        <ParcelasContratoCard contrato={contrato} onAtualizar={() => onUpdate({ ...contrato })} />
       )}
 
       {/* Pronto para Pipeline */}
