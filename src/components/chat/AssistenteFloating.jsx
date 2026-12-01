@@ -308,6 +308,7 @@ export default function AssistenteFloating() {
   const [sending, setSending] = useState(false);
   const [awaitingReply, setAwaitingReply] = useState(false);
   const [sendError, setSendError] = useState(null);
+  const [avisoEspera, setAvisoEspera] = useState(null);
   const [initialized, setInitialized] = useState(false);
   const [userName, setUserName] = useState('');
   const [userLoaded, setUserLoaded] = useState(false);
@@ -461,19 +462,33 @@ export default function AssistenteFloating() {
   // Limpa "aguardando resposta" assim que chega uma resposta do assistente com conteúdo
   useEffect(() => {
     const last = messages[messages.length - 1];
-    if (awaitingReply && last?.role === 'assistant' && last?.content) {
-      setAwaitingReply(false);
+    if (last?.role === 'assistant' && last?.content) {
+      setAvisoEspera(null);
+      setSendError(prev => (prev && prev.startsWith('Não recebemos a resposta') ? null : prev));
+      if (awaitingReply) setAwaitingReply(false);
     }
   }, [messages, awaitingReply]);
 
-  // Timeout: se o Jarvis demorar mais de 45s sem responder, avisa o usuário
+  // A espera é contada desde a ÚLTIMA atividade da conversa (mensagens intermediárias
+  // do Jarvis contam). Relatórios, PDFs e análises passam de um minuto: avisamos, mas
+  // seguimos aguardando — reenviar a mesma pergunta só duplicaria o trabalho dele.
+  const ultimaAtividadeRef = useRef(Date.now());
+  useEffect(() => { ultimaAtividadeRef.current = Date.now(); }, [messages]);
+
   useEffect(() => {
     if (!awaitingReply) return;
-    const t = setTimeout(() => {
-      setAwaitingReply(false);
-      setSendError('O Jarvis está demorando para responder. Toque em "+" para iniciar uma nova conversa e reenvie.');
-    }, 45000);
-    return () => clearTimeout(t);
+    ultimaAtividadeRef.current = Date.now();
+    const t = setInterval(() => {
+      const parado = Date.now() - ultimaAtividadeRef.current;
+      if (parado > 180000) {
+        setAwaitingReply(false);
+        setAvisoEspera(null);
+        setSendError('Não recebemos a resposta desta vez. Toque em "+" para iniciar uma nova conversa e envie novamente.');
+      } else if (parado > 60000) {
+        setAvisoEspera('O Jarvis está concluindo uma tarefa mais longa (relatórios e PDFs demoram mais). Aguarde — não precisa reenviar.');
+      }
+    }, 5000);
+    return () => clearInterval(t);
   }, [awaitingReply]);
 
   const INACTIVITY_SUGGESTIONS_MS = 5 * 60 * 1000; // 5 minutos
@@ -551,6 +566,7 @@ export default function AssistenteFloating() {
     setIsFirstMessage(false);
     recordActivity();
     setSendError(null);
+    setAvisoEspera(null);
     setAwaitingReply(true);
     try {
       const fileUrls = anexosEnvio.map(a => a.url).filter(Boolean);
@@ -763,6 +779,11 @@ export default function AssistenteFloating() {
             {sendError && (
               <div className="rounded-xl px-3 py-2 text-xs" style={{ background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171' }}>
                 {sendError}
+              </div>
+            )}
+            {avisoEspera && !sendError && (
+              <div className="rounded-xl px-3 py-2 text-xs" style={{ background: 'rgba(251,191,36,0.10)', border: '1px solid rgba(251,191,36,0.3)', color: '#fbbf24' }}>
+                {avisoEspera}
               </div>
             )}
             {/* Post-response suggestions: só aparecem após 5 min de inatividade */}
