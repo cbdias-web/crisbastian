@@ -10,7 +10,7 @@ import {
   TrendingUp, Users, FileText, DollarSign,
   ArrowUpRight, ChevronDown, Check, Calendar, X, Upload,
   Briefcase, BarChart2, Target, BookOpen, MessageSquare, CalendarClock,
-  Clock, Zap, Award
+  Clock, Zap, Award, Loader2
 } from "lucide-react";
 import ParcelasVincendasModal from "@/components/parcelas/ParcelasVincendasModal";
 import RoletaPopup from "@/components/roleta/RoletaPopup.jsx";
@@ -250,6 +250,7 @@ export default function Dashboard() {
   const [selectedVendedores, setSelectedVendedores] = useState([]);
   const [selectedProdutos, setSelectedProdutos] = useState([]);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [gerandoRelatorio, setGerandoRelatorio] = useState(false);
 
   const sincronizarAgenda = async (vendedorId) => {
     try {
@@ -457,6 +458,70 @@ export default function Dashboard() {
       return { ...v, qtd: vs.length, vol, vincendas };
     }).sort((a, b) => b.vol - a.vol);
 
+  // Relatório do período exibido: usa exatamente as vendas que compõem os indicadores da tela.
+  const gerarRelatorioPeriodo = async () => {
+    setGerandoRelatorio(true);
+    try {
+      const porGerente = new Map();
+      const porProduto = new Map();
+      vendasAcumulado.forEach(v => {
+        const nome = v.assessor_comercial || nomeVendedorPorId(v.vendedor_id) || 'Sem gerente';
+        const valor = parseFloat(v.valor) || 0;
+        const g = porGerente.get(nome) || { nome, novas: 0, valorNovas: 0, recorrencias: 0, valorRecorrencia: 0, total: 0 };
+        if (v.tipo_venda === 'recorrencia') { g.recorrencias += 1; g.valorRecorrencia += valor; }
+        else { g.novas += 1; g.valorNovas += valor; }
+        g.total += valor;
+        porGerente.set(nome, g);
+
+        const nomeProduto = v.produto || 'Não informado';
+        const p = porProduto.get(nomeProduto) || { produto: nomeProduto, qtd: 0, valor: 0 };
+        p.qtd += 1; p.valor += valor;
+        porProduto.set(nomeProduto, p);
+      });
+
+      const todosGerentes = selectedVendedores.length === 0 || selectedVendedores.length === vendedores.length;
+      const todosProdutos = selectedProdutos.length === 0 || selectedProdutos.length === produtoOptions.length;
+
+      const response = await base44.functions.invoke('gerarRelatorioDashboardPDF', {
+        dataInicio,
+        dataFim,
+        filtros: {
+          gerentes: todosGerentes ? [] : vendedores.filter(v => selectedVendedores.includes(v.id)).map(v => v.nome),
+          produtos: todosProdutos ? [] : selectedProdutos,
+        },
+        kpis: {
+          valorTotal, valorNovas, valorRecorrencia, totalVendas, totalRecorrencias,
+          ticketMedio, comissaoGerada, vendedoresAtivos, metaTime: metaTimeMes, metaPct: metaTimePct,
+        },
+        ranking: [...porGerente.values()].sort((a, b) => b.total - a.total),
+        produtos: [...porProduto.values()].sort((a, b) => b.valor - a.valor),
+        vendas: [...vendasAcumulado]
+          .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')))
+          .map(v => ({
+            data: v.data,
+            cliente: v.cliente,
+            produto: v.produto,
+            gerente: v.assessor_comercial || nomeVendedorPorId(v.vendedor_id),
+            tipo: v.tipo_venda === 'recorrencia' ? 'Recorrência' : 'Nova',
+            valor: parseFloat(v.valor) || 0,
+          })),
+        geradoPor: user?.nome_tratamento || user?.full_name || user?.email || '',
+      });
+
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-dashboard-${dataInicio || 'inicio'}-a-${dataFim || 'hoje'}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Relatório do período gerado!');
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Erro ao gerar o relatório do período');
+    }
+    setGerandoRelatorio(false);
+  };
+
   const impersonado = getImpersonatedVendedor();
   const displayName = impersonado ? impersonado.nome : user?.nome_tratamento || user?.full_name || user?.email || '?';
   const avatarUrl = impersonado ? impersonadoUser?.avatar_url : user?.avatar_url;
@@ -632,6 +697,12 @@ export default function Dashboard() {
             <button onClick={() => { setSelectedVendedores([]); setSelectedProdutos([]); setDataInicio(presets[0].ini); setDataFim(presets[0].fim); }}
               className="vx-btn vx-btn-soft h-8 px-3 text-xs">Limpar</button>
           )}
+          <button onClick={gerarRelatorioPeriodo} disabled={gerandoRelatorio}
+            className="vx-btn vx-btn-ghost h-8 px-3 text-xs"
+            title="Gerar um PDF com os dados do período e dos filtros atuais">
+            {gerandoRelatorio ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+            {gerandoRelatorio ? 'Gerando…' : 'Relatório do período'}
+          </button>
         </div>}
 
         {/* ─── Hero + KPIs ──────────────────────────────────────────────── */}
