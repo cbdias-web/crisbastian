@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Download } from 'lucide-react';
 
 // Relatório do período do Dashboard: prévia elegante na tela (folha A4 sobre o portal) e "Baixar PDF"
@@ -106,7 +107,9 @@ export default function RelatorioDashboard({ dados, onClose }) {
     { rotulo: 'Ticket médio', valor: brl(kpis.ticketMedio), sub: 'vendas novas' },
   ];
 
-  return (
+  // Renderizado direto no <body>: na impressão a folha começa no topo da página, sem herdar o
+  // deslocamento do cabeçalho fixo e do conteúdo do portal.
+  return createPortal(
     <div className="vx-rel-overlay" role="dialog" aria-modal="true" aria-label="Relatório do período" data-manter-jarvis
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <style>{CSS}</style>
@@ -235,6 +238,7 @@ export default function RelatorioDashboard({ dados, onClose }) {
           <span>Fonte: Dashboard do portal, mesma regra de produção</span>
         </footer>
       </article>
-    </div>
+    </div>,
+    document.body
   );
 }
