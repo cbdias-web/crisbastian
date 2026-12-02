@@ -670,8 +670,9 @@ export default function Vendas() {
       const response = await base44.functions.invoke('gerarRelatorioVendasPDF', {
         dataInicio,
         dataFim,
-        vendedorFiltro: vendedoresFiltro.length > 0 ? vendedoresFiltro[0] : null,
-        produtoFiltro: produtosFiltro.length > 0 ? produtosFiltro[0] : null
+        // Seleção múltipla: o relatório considera todos os produtos e gerentes marcados
+        vendedores: vendedoresFiltro,
+        produtos: produtosFiltro
       });
       
       const blob = new Blob([response.data], { type: 'application/pdf' });
