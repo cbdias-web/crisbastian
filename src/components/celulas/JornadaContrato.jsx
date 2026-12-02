@@ -14,6 +14,8 @@ import ContratoOffshoreEstrutura, { OFFSHORE_DEFAULTS } from '@/components/contr
 import IndicadoresEditor from '@/components/contratos/IndicadoresEditor';
 import BoletosParcelas from '@/components/contratos/BoletosParcelas';
 import ParcelasContratoCard from '@/components/contratos/ParcelasContratoCard';
+import LiberacaoEnvioVendasBar from '@/components/contratos/LiberacaoEnvioVendasBar';
+import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 import ColetaCliente, { COLETAS } from './ColetaCliente';
 import { confirmar } from '@/lib/confirmar';
 
@@ -213,6 +215,16 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
 
   const st = ct?.status || 'rascunho';
   const comprovantes = ct ? comprovantesDoContrato(ct) : [];
+
+  // Liberação do admin: seguir para Vendas sem o pagamento concluído
+  const [liberacao, setLiberacao] = useState(null);
+  useEffect(() => {
+    if (!ct?.id || !isAdmin) { setLiberacao(null); return; }
+    let vivo = true;
+    buscarLiberacaoAtiva(ct.id).then(l => { if (vivo) setLiberacao(l); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [ct?.id, isAdmin]);
+  const liberadoSemPagamento = !!liberacao;
   const etapaAtual = !ct ? 0 : st === 'rascunho' ? 1 : st === 'gerado' ? (ct.link_assinatura ? 2 : 1) : st === 'assinado' ? (ct.contrato_assinado_url ? 3 : 2) : st === 'aguardando_pagamento' ? 4 : st === 'pago' ? 5 : 6;
   useEffect(() => { if (aberta === null && form) setAberta(editando ? 0 : Math.min(etapaAtual, 5)); }, [form]);
 
@@ -711,7 +723,7 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
       </Etapa>
 
       {/* 7. Vendas */}
-      <Etapa n={7} t={t} titulo="Envio para Vendas e Dash" estado={st === 'no_pipeline' ? 'feito' : atingiu(st, 'pago') && comprovantes.length ? 'atual' : 'bloqueado'} aberta={aberta === 6} onToggle={() => toggle(6)}
+      <Etapa n={7} t={t} titulo="Envio para Vendas e Dash" estado={st === 'no_pipeline' ? 'feito' : (comprovantes.length || liberadoSemPagamento) && atingiu(st, 'pago') ? 'atual' : 'bloqueado'} aberta={aberta === 6} onToggle={() => toggle(6)}
         sub={st === 'no_pipeline' ? 'Venda registrada — conta no Dash, em Vendas e nas comissões.' : 'Registra a venda com parcelamento, origem e indicadores do contrato.'}>
         {ct && (st === 'no_pipeline' ? (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -723,12 +735,19 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
           </div>
         ) : (
           <>
+            <LiberacaoEnvioVendasBar contrato={ct} isAdmin={isAdmin} liberacao={liberacao} onChange={(l) => setLiberacao(l)} />
             <ul style={{ fontSize: 13, color: C.txt2, display: 'flex', flexDirection: 'column', gap: 4, margin: 0, paddingLeft: 0, listStyle: 'none' }}>
-              {[['Contrato assinado anexado', !!ct.contrato_assinado_url], ['Comprovante de pagamento', comprovantes.length > 0], ['Gerente responsável definido', !!ct.vendedor_id]].map(([l, ok]) => (
-                <li key={l} style={{ display: 'flex', gap: 6, alignItems: 'center', color: ok ? C.ok : C.muted }}>{ok ? <CheckCircle2 className="w-4 h-4" /> : <Lock className="w-4 h-4" />} {l}</li>
+              {[['Contrato assinado anexado', !!ct.contrato_assinado_url], ['Comprovante de pagamento', comprovantes.length > 0 || liberadoSemPagamento], ['Gerente responsável definido', !!ct.vendedor_id]].map(([l, ok]) => (
+                <li key={l} style={{ display: 'flex', gap: 6, alignItems: 'center', color: ok ? C.ok : C.muted }}>
+                  {ok ? <CheckCircle2 className="w-4 h-4" /> : <Lock className="w-4 h-4" />} {l}
+                  {l === 'Comprovante de pagamento' && liberadoSemPagamento && <span style={{ color: C.warn, fontSize: 11 }}>· liberado</span>}
+                </li>
               ))}
             </ul>
-            <button onClick={enviarVendas} disabled={!!ocupado || (!isAdmin && !(atingiu(st, 'pago') && comprovantes.length && ct.contrato_assinado_url))} className="vx-btn vx-btn-primary" style={{ height: 40, padding: '0 18px', fontSize: 13, alignSelf: 'flex-start' }}>
+            <button onClick={enviarVendas}
+              disabled={!!ocupado || (!isAdmin && !liberadoSemPagamento && !(atingiu(st, 'pago') && comprovantes.length && ct.contrato_assinado_url))}
+              title={!ct.contrato_assinado_url ? 'Anexe o contrato assinado antes de enviar' : (!comprovantes.length && !liberadoSemPagamento ? 'Falta o comprovante de pagamento — o admin pode liberar o envio acima' : 'Registrar a venda e enviar para Vendas')}
+              className="vx-btn vx-btn-primary" style={{ height: 40, padding: '0 18px', fontSize: 13, alignSelf: 'flex-start' }}>
               {ocupado === 'vendas' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Enviar para Vendas
             </button>
           </>
