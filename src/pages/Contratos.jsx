@@ -166,10 +166,12 @@ function ContratosLegado() {
       }
       // Liberação registrada pelo admin: envia sem pagamento concluído (ex.: pagamento após a implantação)
       const liberacao = await buscarLiberacaoAtiva(ct.id).catch(() => null);
-      if (!ct.contrato_assinado_url || (comprovantes.length === 0 && !liberacao)) {
+      // Cortesia: contrato com valor R$ 0,00 não tem pagamento a comprovar
+      const cortesia = !(Number(ct.valor_total) > 0);
+      if (!ct.contrato_assinado_url || (comprovantes.length === 0 && !liberacao && !cortesia)) {
         const faltando = [];
         if (!ct.contrato_assinado_url) faltando.push('o contrato assinado');
-        if (comprovantes.length === 0 && !liberacao) faltando.push('o comprovante de pagamento');
+        if (comprovantes.length === 0 && !liberacao && !cortesia) faltando.push('o comprovante de pagamento');
         toast.error(`Anexe ${faltando.join(' e ')} antes de enviar o contrato para Vendas.`, { duration: 6000 });
         setEnviandoPipelineId(null);
         return;
@@ -267,7 +269,7 @@ function ContratosLegado() {
       // status anterior (geralmente 'convertido_contrato') e apenas vincula a venda_id.
       const assinado = !!ct.contrato_assinado_url || ct.status === 'assinado' ||
         ['assinado', 'aguardando_pagamento', 'pago'].includes(ct.status);
-      const pago = !!ct.comprovante_url || ct.status === 'pago';
+      const pago = !!ct.comprovante_url || ct.status === 'pago' || !(Number(ct.valor_total) > 0);
       const vendaConcluida = assinado && pago;
       try {
         const indicacoes = await base44.entities.LeadIndicacao.filter({ contrato_id: ct.id });

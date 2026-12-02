@@ -61,7 +61,7 @@ function mapearModelosCredito(contrato) {
       'ddd': ddd,
       'telefone': tel,
       'e-mail': contrato.email || '',
-      'valor_adesão': fmtVal(contrato.valor_total || 0),
+      'valor_adesão': fmtValor(contrato, contrato.valor_total || 0),
       'parcelas': diaStr(contrato.dia_vencimento),
       'parcelas_dia': pm ? String(pm.getDate()).padStart(2, '0') : '',
       'parcelas_mês': pm ? String(pm.getMonth() + 1).padStart(2, '0') : '',
@@ -84,10 +84,10 @@ function mapearModelosCredito(contrato) {
       'ddd': ddd,
       'telefone': tel,
       'e-mail': contrato.email || '',
-      'valor adesão': fmtVal(contrato.valor_total || 0),
+      'valor adesão': fmtValor(contrato, contrato.valor_total || 0),
       'número de parcelas de adesão': numParc > 0 ? String(numParc) : '1',
       'vencimento parcelass': diaStr(contrato.dia_vencimento),
-      'valor mensalidade': fmtVal(contrato.mensalidade || 0),
+      'valor mensalidade': fmtValor(contrato, contrato.mensalidade || 0),
       'vencimento mensalidade': diaStr(contrato.dia_vencimento_mensalidade),
       'dia': dia, 'mês': mes, 'ano': ano2,
     };
@@ -112,7 +112,7 @@ function mapearModelosCredito(contrato) {
       ...comuns,
       'DDD': ddd,
       'Telefone': tel,
-      'valor_diagnóstico': fmtVal(contrato.valor_total || 0),
+      'valor_diagnóstico': fmtValor(contrato, contrato.valor_total || 0),
     };
   }
 
@@ -120,10 +120,10 @@ function mapearModelosCredito(contrato) {
   return {
     ...comuns,
     'Telefone': ddd ? `${ddd} ${tel}` : tel,
-    'Valor de adesão': fmtVal(contrato.valor_total || 0),
+    'Valor de adesão': fmtValor(contrato, contrato.valor_total || 0),
     'N de parcelas': numParc > 0 ? String(numParc) : '1',
     'Dia de vencimento parcelas': diaStr(contrato.dia_vencimento),
-    'Valor Somente Diagnóstico': fmtVal(contrato.valor_diagnostico || 0),
+    'Valor Somente Diagnóstico': fmtValor(contrato, contrato.valor_diagnostico || 0),
     'Dia de Vencimento': diaStr(contrato.dia_vencimento_diagnostico),
   };
 }
@@ -134,6 +134,10 @@ function fmtVal(v) {
   // Sempre retorna valor formatado, mesmo zero
   return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+// Contrato de cortesia (valor total R$ 0,00): o modelo imprime "Cortesia" no lugar de R$ 0,00
+const ehCortesia = (c: any) => !(Number(c?.valor_total) > 0);
+const fmtValor = (c: any, v: any) => (ehCortesia(c) ? 'Cortesia' : fmtVal(v));
 
 // ── Substituição de textos impressos no modelo (ex.: valores fixos do MONITORE) ──
 function bytesParaTexto(b: Uint8Array): string {
@@ -263,7 +267,7 @@ function mapearCampos(contrato) {
   const ano = String(data.getFullYear());
 
   const numParcelas = Math.round(contrato.num_parcelas || 0);
-  const valorParcela = numParcelas > 0 ? fmtVal(contrato.valor_parcela || 0) : '0,00';
+  const valorParcela = ehCortesia(contrato) ? 'Cortesia' : numParcelas > 0 ? fmtVal(contrato.valor_parcela || 0) : '0,00';
   const diaVenc = contrato.dia_vencimento ? String(Math.round(contrato.dia_vencimento)) : '';
 
   const base = camposComuns(contrato, dia, mesNome, ano);
@@ -272,7 +276,7 @@ function mapearCampos(contrato) {
     // Campos financeiros confirmados: VALOR DA ADESÃO, VALOR DA MENSALIDADE, PAGAMENTO TODO DIA
     return {
       ...base,
-      'VALOR DA ADES\u00c3O': fmtVal(contrato.valor_total || 0),
+      'VALOR DA ADES\u00c3O': fmtValor(contrato, contrato.valor_total || 0),
       'VALOR DA MENSALIDADE': valorParcela,
       'PAGAMENTO TODO DIA': diaVenc,
     };
@@ -285,8 +289,8 @@ function mapearCampos(contrato) {
       : contrato.valor_total || 0;
     return {
       ...base,
-      'VALOR TOTAL DA ADESAO': fmtVal(contrato.valor_total || 0),
-      'VALOR DA ENTRADA': fmtVal(entradaInt),
+      'VALOR TOTAL DA ADESAO': fmtValor(contrato, contrato.valor_total || 0),
+      'VALOR DA ENTRADA': fmtValor(contrato, entradaInt),
       'VALOR PARCELAS': valorParcela,
       'TOD DIA': diaVenc,
     };
@@ -298,7 +302,7 @@ function mapearCampos(contrato) {
     // Não há campo de valor de parcela neste PDF
     return {
       ...base,
-      'VALOR DA ADES\u00c3O': fmtVal(contrato.valor_total || 0),
+      'VALOR DA ADES\u00c3O': fmtValor(contrato, contrato.valor_total || 0),
       'numero de parcelas': numParcelas > 0 ? String(numParcelas) : '',
       'PAGAMENTO TODO DIA': diaVenc,
       'Data1_af_date': contrato.data_primeiro_pagamento ? fmtDate(contrato.data_primeiro_pagamento) : '',
@@ -627,11 +631,11 @@ Deno.serve(async (req) => {
       line('CEP', data.cep, y); y -= 24;
       
       drawText('DADOS FINANCEIROS', 50, y, 11, true); y -= 18;
-      line('Valor Total', `R$ ${fmtVal(data.valor_total)}`, y); y -= 16;
-      line('Valor de Entrada', `R$ ${fmtVal(data.valor_adesao || data.valor_total)}`, y); y -= 16;
+      line('Valor Total', `R$ ${fmtValor(data, data.valor_total)}`, y); y -= 16;
+      line('Valor de Entrada', `R$ ${fmtValor(data, data.valor_adesao || data.valor_total)}`, y); y -= 16;
       if ((data.num_parcelas || 0) > 0) {
         line('N\u00ba de Parcelas', `${data.num_parcelas}x`, y); y -= 16;
-        line('Valor da Parcela', `R$ ${fmtVal(data.valor_parcela)}`, y); y -= 16;
+        line('Valor da Parcela', `R$ ${fmtValor(data, data.valor_parcela)}`, y); y -= 16;
       }
       line('Forma de Pagamento', data.forma_pagamento, y); y -= 16;
       if (data.dia_vencimento) { line('Dia de Vencimento', `Dia ${data.dia_vencimento}`, y); y -= 16; }

@@ -112,6 +112,14 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
     };
     return base;
   });
+  // Contrato de cortesia: produto entregue sem custo (R$ 0,00, sem parcelas e sem comissão)
+  const [cortesia, setCortesia] = useState(() => !!contratoExistente && !(Number(contratoExistente.valor_total) > 0));
+  const alternarCortesia = (on) => {
+    setCortesia(on);
+    setForm(f => on
+      ? { ...f, valor_total: '0', valor_adesao: '0', valor_parcela: '0', num_parcelas: 0, mensalidade: '0', valor_diagnostico: '0', valor_divida: '0' }
+      : { ...f, valor_total: '', valor_adesao: '', valor_parcela: '', mensalidade: '', valor_diagnostico: '', valor_divida: '' });
+  };
   const isOffshore = (form._tipoOverride || tipo) === 'OFFSHORE';
   // Valores vindos da operação: só preenchem campos ainda vazios (num_parcelas 1 é o padrão)
   useEffect(() => {
@@ -373,6 +381,7 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
         data_primeira_parcela: data.data_primeira_parcela || undefined,
         valor_divida: toNum(data.valor_divida),
         percentual_montante: toNum(data.percentual_montante),
+        ...(cortesia ? { valor_total: 0, valor_adesao: 0, valor_parcela: 0, num_parcelas: 0, mensalidade: 0, valor_diagnostico: 0, valor_divida: 0 } : {}),
         ...((data._tipoOverride || tipo) === 'OFFSHORE' ? {
           prazo_implantacao_dias: parseInt(data.prazo_implantacao_dias) || 90,
           offshore_manutencao_meses: parseInt(data.offshore_manutencao_meses) || 12,
@@ -886,6 +895,22 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
 
             {aba === 'financeiro' && (
               <div className="space-y-5">
+                {/* Cortesia: produto entregue sem custo para o cliente */}
+                <label className="flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition"
+                  style={{
+                    borderColor: cortesia ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.10)',
+                    background: cortesia ? 'rgba(16,185,129,0.10)' : 'rgba(255,255,255,0.03)',
+                  }}>
+                  <input type="checkbox" checked={cortesia} onChange={e => alternarCortesia(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-emerald-500 cursor-pointer" />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-800">Contrato de cortesia (sem custo para o cliente)</span>
+                    <span className="block text-xs text-gray-500 mt-0.5">
+                      Gera o contrato com valor R$ 0,00 e sem parcelas. A venda entra em Vendas com R$ 0,00, sem comissão, e segue normalmente para a implantação.
+                    </span>
+                  </span>
+                </label>
+
                 {/* Resumo financeiro visual */}
                 {(form.valor_total || form.valor_adesao) && (
                   <div className="grid grid-cols-3 gap-3 rounded-xl p-4 border border-gray-200"
@@ -893,7 +918,7 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
                     <div className="text-center">
                       <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Valor do Contrato</p>
                       <p className="text-lg font-bold text-[#1a3150] mt-0.5">
-                        {form.valor_total ? `R$ ${Number(form.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '—'}
+                        {cortesia ? 'Cortesia' : form.valor_total ? `R$ ${Number(form.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '—'}
                       </p>
                     </div>
                     <div className="text-center border-x border-gray-200">
@@ -947,7 +972,12 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
                   );
                 })()}
 
-                {['RATING', 'DIAGNÓSTICO', 'SCORE', 'MONITORE'].includes(form._tipoOverride || tipo) ? (
+                {cortesia ? (
+                  <div className="rounded-xl border px-4 py-3 text-xs"
+                    style={{ borderColor: 'rgba(16,185,129,0.35)', background: 'rgba(16,185,129,0.08)', color: '#6ee7b7' }}>
+                    Valores zerados e sem parcelas. O contrato sai como <b>cortesia</b> e nenhum valor será cobrado do cliente.
+                  </div>
+                ) : ['RATING', 'DIAGNÓSTICO', 'SCORE', 'MONITORE'].includes(form._tipoOverride || tipo) ? (
                   <ContratoFinanceiroModelos tipo={form._tipoOverride || tipo} form={form} set={set}
                     selectField={selectField} campo={campo} formas={FORMAS} />
                 ) : tipo === 'GARANTIAS' ? (

@@ -242,7 +242,9 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
     queryFn: () => buscarLiberacaoAtiva(contrato.id),
     enabled: isAdmin,
   });
-  const liberadoSemPagamento = !!liberacao;
+  // Cortesia: contrato com valor R$ 0,00 não tem pagamento a comprovar
+  const cortesia = !(Number(contrato.valor_total) > 0);
+  const liberadoSemPagamento = !!liberacao || cortesia;
 
   // Enviar para Vendas só liberado se pago + comprovante (ou admin, ou liberação registrada)
   const podeEnviarVendas = isAdmin || liberadoSemPagamento ||

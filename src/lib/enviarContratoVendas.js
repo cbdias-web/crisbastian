@@ -13,12 +13,14 @@ export async function enviarContratoParaVendas({ contrato, isAdmin, pedirOpcoes 
   const comprovantes = comprovantesDoContrato(c);
   // Liberação registrada pelo admin: envia sem pagamento concluído (ex.: pagamento após a implantação)
   const liberacao = await buscarLiberacaoAtiva(c.id).catch(() => null);
+  // Cortesia: contrato sem valor (R$ 0,00) não tem pagamento a comprovar
+  const cortesia = !(Number(c.valor_total) > 0);
   const pronto = ORDEM.indexOf(c.status) >= ORDEM.indexOf('pago') && comprovantes.length > 0;
-  if (!isAdmin && !pronto && !liberacao) throw new Error('Registre o pagamento (comprovante) antes de enviar para Vendas.');
+  if (!isAdmin && !pronto && !liberacao && !cortesia) throw new Error('Registre o pagamento (comprovante) antes de enviar para Vendas.');
   if (!c.vendedor_nome || !c.vendedor_id) throw new Error('Defina o gerente responsável no contrato antes de enviar para Vendas.');
   const faltando = [];
   if (!c.contrato_assinado_url) faltando.push('o contrato assinado');
-  if (comprovantes.length === 0 && !liberacao) faltando.push('o comprovante de pagamento');
+  if (comprovantes.length === 0 && !liberacao && !cortesia) faltando.push('o comprovante de pagamento');
   if (faltando.length) throw new Error(`Anexe ${faltando.join(' e ')} antes de enviar para Vendas.`);
 
   let vendedor = null;
@@ -57,9 +59,11 @@ export async function enviarContratoParaVendas({ contrato, isAdmin, pedirOpcoes 
     data: todayBrasilia(),
     tipo_venda: 'nova',
     forma_pagamento: c.origem_pagamento || '',
-    observacao: liberacao
-      ? `Originado do Contrato ${c.tipo}. Envio liberado sem pagamento concluído — ${liberacao.motivo}${liberacao.liberado_por_nome ? ` (por ${liberacao.liberado_por_nome})` : ''}.`
-      : `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
+    observacao: cortesia
+      ? `Originado do Contrato ${c.tipo}. Contrato de cortesia — sem custo para o cliente (R$ 0,00).`
+      : liberacao
+        ? `Originado do Contrato ${c.tipo}. Envio liberado sem pagamento concluído — ${liberacao.motivo}${liberacao.liberado_por_nome ? ` (por ${liberacao.liberado_por_nome})` : ''}.`
+        : `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
     comprovantes,
     contrato_id: c.id,
     contrato_assinado_url: c.contrato_assinado_url || '',
