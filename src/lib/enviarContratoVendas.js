@@ -2,6 +2,7 @@ import { base44 } from '@/api/base44Client';
 import { todayBrasilia } from '@/lib/dateUtils';
 import { comprovantesDoContrato } from '@/lib/vendaProducao';
 import { resolverVendedorDoContrato, MSG_VENDEDOR_NAO_VINCULADO } from '@/lib/vendedorContrato';
+import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 
 // Envio do contrato para Vendas — mesma regra da área Contratos (venda nova com cronograma de parcelas,
 // ou recebimento de parcela como recorrência), usada pelas células do novo ambiente.
@@ -10,12 +11,14 @@ export async function enviarContratoParaVendas({ contrato, isAdmin, pedirOpcoes 
   const ORDEM = ['rascunho', 'gerado', 'assinado', 'aguardando_pagamento', 'pago', 'no_pipeline'];
   const c = await base44.entities.Contrato.get(contrato.id).catch(() => contrato) || contrato;
   const comprovantes = comprovantesDoContrato(c);
+  // Liberação registrada pelo admin: envia sem pagamento concluído (ex.: pagamento após a implantação)
+  const liberacao = await buscarLiberacaoAtiva(c.id).catch(() => null);
   const pronto = ORDEM.indexOf(c.status) >= ORDEM.indexOf('pago') && comprovantes.length > 0;
-  if (!isAdmin && !pronto) throw new Error('Registre o pagamento (comprovante) antes de enviar para Vendas.');
+  if (!isAdmin && !pronto && !liberacao) throw new Error('Registre o pagamento (comprovante) antes de enviar para Vendas.');
   if (!c.vendedor_nome || !c.vendedor_id) throw new Error('Defina o gerente responsável no contrato antes de enviar para Vendas.');
   const faltando = [];
   if (!c.contrato_assinado_url) faltando.push('o contrato assinado');
-  if (comprovantes.length === 0) faltando.push('o comprovante de pagamento');
+  if (comprovantes.length === 0 && !liberacao) faltando.push('o comprovante de pagamento');
   if (faltando.length) throw new Error(`Anexe ${faltando.join(' e ')} antes de enviar para Vendas.`);
 
   let vendedor = null;
@@ -54,7 +57,9 @@ export async function enviarContratoParaVendas({ contrato, isAdmin, pedirOpcoes 
     data: todayBrasilia(),
     tipo_venda: 'nova',
     forma_pagamento: c.origem_pagamento || '',
-    observacao: `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
+    observacao: liberacao
+      ? `Originado do Contrato ${c.tipo}. Envio liberado sem pagamento concluído — ${liberacao.motivo}${liberacao.liberado_por_nome ? ` (por ${liberacao.liberado_por_nome})` : ''}.`
+      : `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
     comprovantes,
     contrato_id: c.id,
     contrato_assinado_url: c.contrato_assinado_url || '',

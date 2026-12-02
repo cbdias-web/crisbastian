@@ -25,6 +25,7 @@ import VendasGerentePopup from "@/components/dashboard/VendasGerentePopup";
 import { todayBrasilia } from '@/lib/dateUtils';
 import { brlCompacto } from '@/lib/moeda';
 import RelatorioDashboard from "@/components/dashboard/RelatorioDashboard";
+import LiberacoesEnvioVendas from "@/components/dashboard/LiberacoesEnvioVendas";
 
 // ─── Aurora tokens ──────────────────────────────────────────────────────────
 const A = {
@@ -595,6 +596,7 @@ export default function Dashboard() {
 
   // ─── Novo Dash (mesmo movimento da nova capa): indicadores primeiro, filtros sob demanda ───
   const novo = usaNovoPortal(user);
+  const isAdmin = user?.role === 'admin' || user?.permissao_admin === true;
   const fmtCurta = (s) => (s ? s.split('-').reverse().slice(0, 2).join('/') : '');
   const hojeD = new Date();
   const presets = [
@@ -699,6 +701,9 @@ export default function Dashboard() {
         </div>}
 
         {relatorio && <RelatorioDashboard dados={relatorio} onClose={() => setRelatorio(null)} />}
+
+        {/* ─── Liberações de envio para Vendas sem pagamento (admin) ────── */}
+        {isAdmin && <LiberacoesEnvioVendas />}
 
         {/* ─── Hero + KPIs ──────────────────────────────────────────────── */}
         {novo && (

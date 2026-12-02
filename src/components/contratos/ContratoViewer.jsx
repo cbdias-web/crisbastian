@@ -14,6 +14,8 @@ import IndicadoresEditor from './IndicadoresEditor';
 import ValoresContratoEditor from './ValoresContratoEditor';
 import ZapsignEnviarModal from './ZapsignEnviarModal';
 import { useEnvioVendasDialog } from './EnviarVendasDialog';
+import LiberacaoEnvioVendasBar from './LiberacaoEnvioVendasBar';
+import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 import { resolverVendedorDoContrato, MSG_VENDEDOR_NAO_VINCULADO } from '@/lib/vendedorContrato';
 import { confirmar } from '@/lib/confirmar';
 
@@ -233,8 +235,17 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
     },
   });
 
-  // Enviar para Vendas só liberado se pago + comprovante (ou admin)
-  const podeEnviarVendas = isAdmin ||
+  // Liberação manual do admin: envia para Vendas sem o pagamento concluído
+  // (ex.: pagamento negociado para depois da implantação)
+  const { data: liberacao, refetch: refetchLiberacao } = useQuery({
+    queryKey: ['liberacao-envio-vendas', contrato.id],
+    queryFn: () => buscarLiberacaoAtiva(contrato.id),
+    enabled: isAdmin,
+  });
+  const liberadoSemPagamento = !!liberacao;
+
+  // Enviar para Vendas só liberado se pago + comprovante (ou admin, ou liberação registrada)
+  const podeEnviarVendas = isAdmin || liberadoSemPagamento ||
     (STATUS_ORDER.indexOf(contrato.status) >= STATUS_ORDER.indexOf('pago') && !!contrato.comprovante_url);
 
   const enviarParaVendas = async () => {
@@ -247,10 +258,10 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
       return;
     }
     const comprovantes = comprovantesDoContrato(contrato);
-    if (!contrato.contrato_assinado_url || comprovantes.length === 0) {
+    if (!contrato.contrato_assinado_url || (comprovantes.length === 0 && !liberadoSemPagamento)) {
       const faltando = [];
       if (!contrato.contrato_assinado_url) faltando.push('o contrato assinado');
-      if (comprovantes.length === 0) faltando.push('o comprovante de pagamento');
+      if (comprovantes.length === 0 && !liberadoSemPagamento) faltando.push('o comprovante de pagamento');
       toast.error(`Anexe ${faltando.join(' e ')} antes de enviar o contrato para Vendas.`, { duration: 6000 });
       return;
     }
@@ -296,7 +307,9 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
         data: todayBrasilia(),
         tipo_venda: 'nova',
         forma_pagamento: c.origem_pagamento || '',
-        observacao: `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
+        observacao: liberadoSemPagamento
+          ? `Originado do Contrato ${c.tipo}. Envio liberado sem pagamento concluído — ${liberacao.motivo}${liberacao.liberado_por_nome ? ` (por ${liberacao.liberado_por_nome})` : ''}.`
+          : `Originado do Contrato ${c.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
         comprovantes,
         contrato_id: c.id,
         contrato_assinado_url: c.contrato_assinado_url || '',
@@ -501,6 +514,14 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
             )}
           </div>
         </div>
+
+        {/* Liberação do admin para enviar sem pagamento concluído */}
+        <LiberacaoEnvioVendasBar
+          contrato={contrato}
+          isAdmin={isAdmin}
+          liberacao={liberacao}
+          onChange={() => refetchLiberacao()}
+        />
 
         {/* Ações rápidas */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">

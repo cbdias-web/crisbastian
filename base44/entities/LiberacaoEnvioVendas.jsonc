@@ -1,0 +1,85 @@
+{
+  "name": "LiberacaoEnvioVendas",
+  "type": "object",
+  "properties": {
+    "contrato_id": {
+      "type": "string",
+      "description": "ID do contrato autorizado a seguir para Vendas sem o pagamento conclu\u00eddo"
+    },
+    "contrato_nome": {
+      "type": "string",
+      "description": "Nome do cliente do contrato (denormalizado para a lista do Dash)"
+    },
+    "contrato_tipo": {
+      "type": "string",
+      "description": "Produto/tipo do contrato (denormalizado)"
+    },
+    "valor_total": {
+      "type": "number",
+      "description": "Valor total do contrato no momento da libera\u00e7\u00e3o"
+    },
+    "motivo": {
+      "type": "string",
+      "description": "Justificativa da libera\u00e7\u00e3o (ex.: pagamento negociado para depois da implanta\u00e7\u00e3o)"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true,
+      "description": "Libera\u00e7\u00e3o v\u00e1lida. Quando revogada, o envio volta a exigir pagamento conclu\u00eddo"
+    },
+    "liberado_por_nome": {
+      "type": "string",
+      "description": "Nome do administrador que liberou"
+    },
+    "liberado_por_email": {
+      "type": "string",
+      "description": "E-mail do administrador que liberou"
+    },
+    "liberado_em": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Data/hora da libera\u00e7\u00e3o"
+    },
+    "revogado_por": {
+      "type": "string",
+      "description": "E-mail de quem revogou a libera\u00e7\u00e3o"
+    },
+    "revogado_em": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Data/hora da revoga\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "contrato_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

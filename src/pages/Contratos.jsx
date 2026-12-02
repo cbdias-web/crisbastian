@@ -20,6 +20,7 @@ import OffshoreListModal from '@/components/contratos/OffshoreListModal';
 import KanbanContratos from '@/components/contratos/KanbanContratos';
 import { useEnvioVendasDialog } from '@/components/contratos/EnviarVendasDialog';
 import { resolverVendedorDoContrato, MSG_VENDEDOR_NAO_VINCULADO } from '@/lib/vendedorContrato';
+import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 import { Table2, Columns3 } from 'lucide-react';
 import { confirmar } from '@/lib/confirmar';
 
@@ -163,10 +164,12 @@ function ContratosLegado() {
         setEnviandoPipelineId(null);
         return;
       }
-      if (!ct.contrato_assinado_url || comprovantes.length === 0) {
+      // Liberação registrada pelo admin: envia sem pagamento concluído (ex.: pagamento após a implantação)
+      const liberacao = await buscarLiberacaoAtiva(ct.id).catch(() => null);
+      if (!ct.contrato_assinado_url || (comprovantes.length === 0 && !liberacao)) {
         const faltando = [];
         if (!ct.contrato_assinado_url) faltando.push('o contrato assinado');
-        if (comprovantes.length === 0) faltando.push('o comprovante de pagamento');
+        if (comprovantes.length === 0 && !liberacao) faltando.push('o comprovante de pagamento');
         toast.error(`Anexe ${faltando.join(' e ')} antes de enviar o contrato para Vendas.`, { duration: 6000 });
         setEnviandoPipelineId(null);
         return;
@@ -207,7 +210,9 @@ function ContratosLegado() {
         data: todayBrasilia(),
         tipo_venda: 'nova',
         forma_pagamento: ct.origem_pagamento || ct.forma_pagamento || '',
-        observacao: `Originado do Contrato ${ct.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
+        observacao: liberacao
+          ? `Originado do Contrato ${ct.tipo}. Envio liberado sem pagamento concluído — ${liberacao.motivo}${liberacao.liberado_por_nome ? ` (por ${liberacao.liberado_por_nome})` : ''}.`
+          : `Originado do Contrato ${ct.tipo}. Contrato assinado e comprovante de pagamento anexados.`,
         comprovantes,
         contrato_id: ct.id,
         contrato_assinado_url: ct.contrato_assinado_url || '',
