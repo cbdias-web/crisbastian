@@ -474,7 +474,7 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
     setOcupado('vendas');
     try {
       const r = await enviarContratoParaVendas({ contrato: ct, isAdmin, pedirOpcoes });
-      if (r?.cancelado) { setOcupado(null); return; }
+      if (r?.cancelado) { toast.info('Envio para Vendas cancelado — a venda não foi registrada.'); setOcupado(null); return; }
       setCt(r.contrato);
       if (r.avisoComissoes) toast.warning('Venda criada, mas as comissões não foram lançadas: ' + r.avisoComissoes + '. Abra a venda em Vendas e salve para lançá-las.');
       if (r.avisoParcelas) toast.warning('Venda criada, mas houve falha ao gerar as parcelas vincendas: ' + r.avisoParcelas);

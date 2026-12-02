@@ -270,7 +270,7 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
     try { vendedorResolvido = await resolverVendedorDoContrato(contrato); } catch (e) {}
     if (!vendedorResolvido) { toast.error(MSG_VENDEDOR_NAO_VINCULADO, { duration: 8000 }); return; }
     const opcoes = await pedirOpcoes(contrato);
-    if (!opcoes) return;
+    if (!opcoes) { toast.info('Envio para Vendas cancelado — a venda não foi registrada.'); return; }
     setEnviandoVenda(true);
     try {
       const c = contrato;

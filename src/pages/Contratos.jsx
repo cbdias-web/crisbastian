@@ -177,7 +177,7 @@ function ContratosLegado() {
 
       // Confirma a natureza (venda nova x pagamento de parcela) e a estrutura do pagamento
       const opcoes = await pedirOpcoes(ct);
-      if (!opcoes) { setEnviandoPipelineId(null); return; }
+      if (!opcoes) { toast.info('Envio para Vendas cancelado — a venda não foi registrada.'); setEnviandoPipelineId(null); return; }
 
       // Pagamento de parcela: baixa a parcela como RECORRÊNCIA vinculada (sem venda nova, sem novas parcelas)
       if (opcoes.natureza === 'recorrencia') {
