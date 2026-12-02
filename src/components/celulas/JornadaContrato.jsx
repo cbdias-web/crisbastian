@@ -32,6 +32,7 @@ const ESTADO_CIVIL = ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const PARCELAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24, 36, 48, 60];
 const ESCOPOS_RATING = ['Organização Financeira', 'Rating', 'Rating + Organização Financeira'];
+const DEBITOS_GARANTIA = ['Financeiros', 'Trabalhistas', 'Previdenciários', 'Tributários', 'Outras Dívidas'];
 const OBRIGATORIOS = [['nome', 'Nome'], ['cpf_cnpj', 'CPF/CNPJ'], ['nascimento', 'Nascimento'], ['nacionalidade', 'Nacionalidade'], ['profissao', 'Profissão'], ['estado_civil', 'Estado civil'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['cep', 'CEP'], ['endereco', 'Endereço'], ['bairro', 'Bairro'], ['cidade', 'Cidade'], ['estado', 'UF'], ['valor_total', 'Valor'], ['forma_pagamento', 'Forma de pagamento'], ['data_contrato', 'Data do contrato']];
 const dig = (s) => String(s || '').replace(/\D/g, '');
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -152,9 +153,10 @@ function formInicial({ contrato, tipo, cliente, valoresIniciais }) {
   const base = {
     nome: '', cpf_cnpj: '', responsavel_legal: '', cpf_responsavel: '', nascimento: '', nacionalidade: 'brasileiro(a)', profissao: '', estado_civil: '',
     email: '', telefone: '', cep: '', endereco: '', bairro: '', cidade: '', estado: '',
-    valor_total: '', valor_adesao: '', num_parcelas: tipo === 'MONITORE' ? 0 : 1, valor_parcela: '', forma_pagamento: '', data_primeiro_pagamento: '', data_primeira_parcela: '', dia_vencimento: '',
+    valor_total: '', valor_adesao: '', num_parcelas: ['MONITORE', 'GARANTIAS'].includes(tipo) ? 0 : 1, valor_parcela: '', forma_pagamento: '', data_primeiro_pagamento: '', data_primeira_parcela: '', dia_vencimento: '',
     prazo_meses: '', data_contrato: todayBrasilia(), observacoes: '', moeda: 'USD', cotacao: '', valor_em_moeda: '', banco: '', agencia: '', conta: '',
     mensalidade: tipo === 'MONITORE' ? '299.9' : '', rate: tipo === 'MONITORE' ? '0.89' : '', valor_diagnostico: '', dia_vencimento_diagnostico: '', dia_vencimento_mensalidade: '', escopo_rating: '',
+    valor_divida: '', percentual_montante: '', administracao_debitos: [],
     ...(tipo === 'OFFSHORE' ? OFFSHORE_DEFAULTS : {}),
   };
   const c = cliente || {};
@@ -313,6 +315,7 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
         num_parcelas: parseInt(f.num_parcelas) || 0, valor_parcela: parseInt(f.num_parcelas) > 0 ? (parseFloat(f.valor_parcela) || 0) : 0,
         cotacao: parseFloat(f.cotacao) || 0, valor_em_moeda: parseFloat(f.valor_em_moeda) || 0, prazo_meses: parseInt(f.prazo_meses) || 0, dia_vencimento: parseInt(f.dia_vencimento) || 0,
         mensalidade: toNum(f.mensalidade), rate: toNum(f.rate), valor_diagnostico: toNum(f.valor_diagnostico),
+        valor_divida: toNum(f.valor_divida) ?? (parseFloat(f.valor_total) || undefined), percentual_montante: toNum(f.percentual_montante), administracao_debitos: f.administracao_debitos || [],
         dia_vencimento_diagnostico: parseInt(f.dia_vencimento_diagnostico) || undefined, dia_vencimento_mensalidade: parseInt(f.dia_vencimento_mensalidade) || undefined,
         escopo_rating: f.escopo_rating || undefined, data_primeira_parcela: f.data_primeira_parcela || undefined,
         ...(tipo === 'OFFSHORE' ? {
@@ -498,7 +501,7 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
   const p = (k, extra = {}) => ({ k, form, set, ...extra });
   const estado = (i) => (i < etapaAtual ? 'feito' : i === etapaAtual ? 'atual' : 'bloqueado');
   const toggle = (i) => setAberta(a => (a === i ? -1 : i));
-  const isMon = tipo === 'MONITORE', isRat = tipo === 'RATING', isSco = tipo === 'SCORE', isDia = tipo === 'DIAGNÓSTICO';
+  const isMon = tipo === 'MONITORE', isRat = tipo === 'RATING', isSco = tipo === 'SCORE', isDia = tipo === 'DIAGNÓSTICO', isGar = tipo === 'GARANTIAS';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 980 }}>
@@ -569,22 +572,25 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
 
             <p style={{ fontSize: 12, fontWeight: 600, color: C.txt2, marginTop: 4 }}>Valores e pagamento</p>
             <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(4, minmax(0,1fr))' }}>
-              <Campo label={isDia ? 'Valor do diagnóstico' : isMon ? 'Valor da adesão' : 'Valor total / adesão'} {...p('valor_total', { money: true, req: true })} />
-              {!isMon && <Campo label="Entrada" {...p('valor_adesao', { money: true })} />}
-              {!isMon && <Campo label="Nº de parcelas" {...p('num_parcelas', { options: PARCELAS.map(n => ({ v: n, l: n === 0 ? 'Sem parcelas (à vista)' : `${n}x` })) })} />}
-              {!isMon && <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4 }}>Valor da parcela (automático)<input readOnly value={parseInt(form.num_parcelas) > 0 ? brl(form.valor_parcela) : '—'} style={{ ...inp, opacity: 0.8 }} /></label>}
+              <Campo label={isDia ? 'Valor do diagnóstico' : isMon ? 'Valor da adesão' : isGar ? 'Valor do contrato' : 'Valor total / adesão'} {...p('valor_total', { money: true, req: true })} />
+              {!isMon && !isGar && <Campo label="Entrada" {...p('valor_adesao', { money: true })} />}
+              {!isMon && !isGar && <Campo label="Nº de parcelas" {...p('num_parcelas', { options: PARCELAS.map(n => ({ v: n, l: n === 0 ? 'Sem parcelas (à vista)' : `${n}x` })) })} />}
+              {!isMon && !isGar && <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4 }}>Valor da parcela (automático)<input readOnly value={parseInt(form.num_parcelas) > 0 ? brl(form.valor_parcela) : '—'} style={{ ...inp, opacity: 0.8 }} /></label>}
               <Campo label="Forma de pagamento" {...p('forma_pagamento', { options: FORMAS, req: true })} />
               <Campo label="Data do 1º pagamento" {...p('data_primeiro_pagamento', { type: 'date' })} />
               {(isMon || parseInt(form.num_parcelas) > 0) && <Campo label={isMon ? '1ª mensalidade' : 'Vencimento da 1ª parcela'} {...p('data_primeira_parcela', { type: 'date' })} />}
               <Campo label="Dia de vencimento" {...p('dia_vencimento', { type: 'number', placeholder: 'Ex.: 10' })} />
               {isMon && <Campo label="Mensalidade" {...p('mensalidade', { money: true, req: true })} />}
               {isMon && <Campo label="RATE (%)" {...p('rate', { type: 'number', req: true })} />}
+              {isGar && <Campo label="Mensalidade" {...p('mensalidade', { money: true, req: true })} />}
+              {isGar && <Campo label="Valor da dívida" {...p('valor_divida', { money: true })} />}
+              {isGar && <Campo label="Percentual sobre o montante (%)" {...p('percentual_montante', { type: 'number' })} />}
               {isRat && <Campo label="Valor somente diagnóstico" {...p('valor_diagnostico', { money: true })} />}
               {isRat && <Campo label="Vencimento do diagnóstico (dia)" {...p('dia_vencimento_diagnostico', { type: 'number' })} />}
               {isRat && <Campo label="Serviço contratado" {...p('escopo_rating', { options: ESCOPOS_RATING })} />}
               {isSco && <Campo label="Mensalidade" {...p('mensalidade', { money: true })} />}
               {isSco && <Campo label="Vencimento da mensalidade (dia)" {...p('dia_vencimento_mensalidade', { type: 'number' })} />}
-              {!isMon && !isRat && !isSco && !isDia && <Campo label="Prazo (meses)" {...p('prazo_meses', { type: 'number' })} />}
+              {!isMon && !isGar && !isRat && !isSco && !isDia && <Campo label="Prazo (meses)" {...p('prazo_meses', { type: 'number' })} />}
               <Campo label="Data do contrato" {...p('data_contrato', { type: 'date', req: true })} />
               {isAdmin && (
                 <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4 }}>Gerente responsável
@@ -595,6 +601,24 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
                 </label>
               )}
             </div>
+            {isGar && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: 11, color: C.muted }}>Administração de débitos</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {DEBITOS_GARANTIA.map(opt => {
+                    const marcado = (form.administracao_debitos || []).includes(opt);
+                    return (
+                      <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999, cursor: 'pointer', fontSize: 12,
+                        background: marcado ? t.dim : 'rgba(255,255,255,.03)', border: `1px solid ${marcado ? t.line : C.line}`, color: marcado ? t.txt : C.txt2 }}>
+                        <input type="checkbox" checked={marcado} style={{ accentColor: t.acc }}
+                          onChange={e => set('administracao_debitos', e.target.checked ? [...(form.administracao_debitos || []), opt] : (form.administracao_debitos || []).filter(x => x !== opt))} />
+                        {opt}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {!isMon && !isRat && !isSco && !isDia && tipo !== 'OFFSHORE' && (
               <button onClick={() => setVerMais(v => !v)} className="vx-btn vx-btn-ghost" style={{ alignSelf: 'flex-start', height: 30, padding: '0 12px', fontSize: 12 }}>
                 {verMais ? 'Ocultar' : 'Mostrar'} dados bancários e moeda
