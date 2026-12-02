@@ -121,12 +121,19 @@ export default function ContratosSintese({ user }) {
     setGerandoRel(false);
   };
 
+  // O operacional do contrato (PDF, assinatura, comprovantes, parcelas) abre na célula do produto.
+  // Se o produto ainda não tiver célula (ou a operação não estiver migrada), abre o contrato na
+  // visão operacional antiga — o gerente nunca fica impedido de anexar o comprovante.
   const abrirOperacao = (c) => {
     const dest = celulaDoProdutoPipeline(c.tipo);
-    if (!dest) { toast.error('Este produto não tem célula no novo ambiente. Use a visão operacional antiga.'); return; }
-    const op = dest.celula === 'estruturados' ? c.estudo_id : c.id;
-    if (!op) { toast.error('Operação ainda não migrada para a nova estrutura. Rode a migração (administrador).'); return; }
+    const op = dest ? (dest.celula === 'estruturados' ? c.estudo_id : c.id) : null;
     const n = new URLSearchParams(sp);
+    if (!dest || !op) {
+      n.set('legado', '1'); n.set('contrato', c.id);
+      setSp(n);
+      return;
+    }
+    n.delete('legado'); n.delete('contrato');
     n.set('celula', dest.celula); n.set('produto', dest.produto); n.set('op', op);
     setSp(n);
   };

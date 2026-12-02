@@ -110,6 +110,13 @@ function ContratosLegado() {
       setClientePreSelecionado(null);
       setView('novo');
     }
+    // ?contrato=<id>: abre direto o contrato (usado quando o produto ainda não tem célula no portal)
+    const contratoId = sp.get('contrato');
+    if (contratoId) {
+      base44.entities.Contrato.get(contratoId)
+        .then(c => { if (c?.id) { setContratoAtivo(c); setView('viewer'); } })
+        .catch(() => toast.error('Não foi possível abrir o contrato.'));
+    }
   }, []);
 
   const isAdmin = user?.role === 'admin' || user?.permissao_admin === true;
