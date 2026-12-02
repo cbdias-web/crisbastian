@@ -17,6 +17,7 @@ import { useEnvioVendasDialog } from './EnviarVendasDialog';
 import LiberacaoEnvioVendasBar from './LiberacaoEnvioVendasBar';
 import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 import { resolverVendedorDoContrato, MSG_VENDEDOR_NAO_VINCULADO } from '@/lib/vendedorContrato';
+import { lancarComissoesDaVenda } from '@/lib/enviarContratoVendas';
 import { confirmar } from '@/lib/confirmar';
 
 const TIPO_COLOR = {
@@ -330,6 +331,9 @@ export default function ContratoViewer({ contrato: contratoInicial, onBack, onUp
         vendaPayload.percentual_comissao_espelhamento = c.indicadores[0]?.percentual || 0;
       }
       const vendaGerada = await base44.entities.Venda.create(vendaPayload);
+      // Comissionados informados no contrato (vendedor/indicador) viram comissão já na criação da venda
+      try { await lancarComissoesDaVenda(vendaGerada, { indicadores: c.indicadores || [] }); }
+      catch (e) { toast.warning('Venda criada, mas as comissões não foram lançadas: ' + e.message); }
       // Gera as parcelas vincendas do contrato na esteira (Pipeline e Dashboard)
       try {
         await base44.functions.invoke('criarParcelasContrato', { contrato_id: contrato.id, venda_id: vendaGerada.id, valor_recebido: opcoes.overrideRecebido ? opcoes.valorRecebido : undefined, cronograma: opcoes.cronograma });

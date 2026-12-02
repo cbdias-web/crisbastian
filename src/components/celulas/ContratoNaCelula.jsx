@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Loader2, ExternalLink, Receipt } from 'lucide-react';
+import { Loader2, ExternalLink, Receipt, Users } from 'lucide-react';
+import { toast } from 'sonner';
 import ContratoForm from '@/components/contratos/ContratoForm';
 import ContratoViewer from '@/components/contratos/ContratoViewer';
+import { lancarComissoesDaVenda } from '@/lib/enviarContratoVendas';
 
 // O contrato da operação, dentro da célula: mesmo formulário e mesma tela de acompanhamento da área
 // Contratos (PDF, ZapSign, contrato assinado, boletos, link de pagamento, comprovantes, indicadores,
@@ -81,6 +83,8 @@ const dataBR = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/')
 export function VendaDaOperacao({ contrato, t }) {
   const [vendas, setVendas] = useState(null);
   const [comissoes, setComissoes] = useState({});
+  const [recarga, setRecarga] = useState(0);
+  const [lancando, setLancando] = useState(null);
   useEffect(() => {
     let vivo = true;
     (async () => {
@@ -100,7 +104,26 @@ export function VendaDaOperacao({ contrato, t }) {
       if (vivo) { setVendas(vs || []); setComissoes(cm); }
     })();
     return () => { vivo = false; };
-  }, [contrato?.id, contrato?.status]);
+  }, [contrato?.id, contrato?.status, recarga]);
+
+  // Comissionados informados nos Dados do contrato (vendedor e indicadores). A área mostra sempre
+  // todos eles, mesmo quando a venda foi lançada sem trazer o espelhamento do contrato.
+  const comissionados = (contrato?.indicadores || []).filter(i => i?.id && Number(i.percentual) > 0);
+  const lancarPendentes = async (venda) => {
+    setLancando(venda.id);
+    try {
+      await lancarComissoesDaVenda(venda, {
+        vendedor: { id: contrato?.vendedor_id, nome: contrato?.vendedor_nome },
+        pctVendedor: 0,
+        indicadores: comissionados,
+      });
+      toast.success('Comissões do contrato lançadas nesta venda.');
+      setRecarga(r => r + 1);
+    } catch (e) {
+      toast.error('Não foi possível lançar as comissões: ' + e.message);
+    }
+    setLancando(null);
+  };
 
   const acc = t?.acc || '#00D4AA';
   if (vendas === null) return <div className="flex items-center gap-2 p-6 text-sm" style={{ color: '#8E97A8' }}><Loader2 className="w-4 h-4 animate-spin" /> Carregando venda…</div>;
@@ -110,6 +133,9 @@ export function VendaDaOperacao({ contrato, t }) {
       <div className="p-6 rounded-2xl text-sm flex flex-col gap-2" style={{ background: 'rgba(255,255,255,0.03)', color: '#C8D0DC' }}>
         <span className="font-semibold" style={{ color: '#F4EFE3' }}>Ainda não há venda para este contrato.</span>
         <span style={{ color: '#8E97A8' }}>Quando o contrato estiver assinado e com comprovante de pagamento, use "Enviar para Vendas" na aba Contrato. A venda e as comissões aparecem aqui.</span>
+        {comissionados.length > 0 && (
+          <span style={{ color: '#C8D0DC' }}>Comissionados do contrato: {comissionados.map(i => `${i.nome} (${i.percentual}%)`).join(' · ')}</span>
+        )}
       </div>
     );
   }
@@ -117,7 +143,20 @@ export function VendaDaOperacao({ contrato, t }) {
     <div className="flex flex-col gap-4">
       {vendas.map(v => {
         const cms = comissoes[v.id] || [];
-        const totalCom = cms.reduce((s, c) => s + (Number(c.valor_comissao) || 0), 0);
+        // Comissionados do contrato sem comissão nesta venda entram na lista como "não lançada"
+        const idsComissao = new Set(cms.map(c => c.vendedor_id));
+        const pendentes = comissionados.filter(i => !idsComissao.has(i.id)).map(i => ({
+          id: 'pend_' + i.id,
+          vendedor_nome: i.nome,
+          percentual: i.percentual,
+          valor_comissao: (Number(v.valor) || 0) * (Number(i.percentual) || 0) / 100,
+          _tipo: i.tipo === 'vendedor' ? 'Indicador (vendedor)' : 'Indicador',
+          pendente: true,
+        }));
+        const linhas = [...cms, ...pendentes];
+        // Indicadores mostrados: os da venda; se a venda veio sem espelhamento, os do contrato
+        const indicadoresExibir = v.indicadores?.length ? v.indicadores : comissionados;
+        const totalCom = linhas.reduce((s, c) => s + (Number(c.valor_comissao) || 0), 0);
         return (
           <div key={v.id} className="rounded-2xl p-5 flex flex-col gap-4" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
             <div className="flex items-center gap-3 flex-wrap">
@@ -134,7 +173,7 @@ export function VendaDaOperacao({ contrato, t }) {
                 ['Forma de pagamento', v.forma_pagamento || '—'],
                 ['Parcelas', v.num_parcelas ? `${v.num_parcelas}x` : 'À vista'],
                 ['Estrutura', ({ entrada_parcelas: 'Entrada + parcelas', a_vista: 'À vista', parcelado: 'Parcelado', parcela: 'Parcela' })[v.estrutura_pagamento] || (v.estrutura_pagamento ? String(v.estrutura_pagamento).replace(/_/g, ' ') : '—')],
-                [(v.indicadores?.length || 0) > 1 ? 'Indicadores' : 'Indicador', v.indicadores?.length ? v.indicadores.map(i => `${i.nome}${i.percentual ? ` (${i.percentual}%)` : ''}`).join(' · ') : v.espelhamento ? `${v.espelhamento}${v.percentual_comissao_espelhamento ? ` (${v.percentual_comissao_espelhamento}%)` : ''}` : '—'],
+                [indicadoresExibir.length > 1 ? 'Indicadores' : 'Indicador', indicadoresExibir.length ? indicadoresExibir.map(i => `${i.nome}${i.percentual ? ` (${i.percentual}%)` : ''}`).join(' · ') : '—'],
                 ['Comissão total', brl(totalCom)],
               ].map(([l, val]) => (
                 <div key={l}><p className="text-[11px]" style={{ color: '#8E97A8' }}>{l}</p><p style={{ color: '#F4EFE3' }}>{val}</p></div>
@@ -143,24 +182,29 @@ export function VendaDaOperacao({ contrato, t }) {
             {v.observacao && <p className="text-xs" style={{ color: '#8E97A8' }}>{v.observacao}</p>}
             <div>
               <p className="text-xs font-semibold mb-2" style={{ color: '#C8D0DC' }}>Comissionamento</p>
-              {cms.length === 0 && <p className="text-xs" style={{ color: '#8E97A8' }}>Nenhuma comissão lançada para esta venda ainda.</p>}
-              {cms.length > 0 && (
+              {linhas.length === 0 && <p className="text-xs" style={{ color: '#8E97A8' }}>Nenhum comissionado informado no contrato nem comissão lançada para esta venda.</p>}
+              {linhas.length > 0 && (
                 <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(255,255,255,0.07)' }}>
                   <table className="w-full text-sm">
                     <thead><tr style={{ color: '#8E97A8', fontSize: 11 }}><th className="text-left px-3 py-2 font-medium">Beneficiário</th><th className="text-left px-3 py-2 font-medium">Tipo</th><th className="text-right px-3 py-2 font-medium">%</th><th className="text-right px-3 py-2 font-medium">Valor</th><th className="text-right px-3 py-2 font-medium">Situação</th></tr></thead>
                     <tbody>
-                      {cms.map(c => (
-                        <tr key={c.id} style={{ borderTop: '1px solid rgba(255,255,255,0.06)', color: '#F4EFE3' }}>
+                      {linhas.map(c => (
+                        <tr key={c.id} style={{ borderTop: '1px solid rgba(255,255,255,0.06)', color: '#F4EFE3', opacity: c.pendente ? 0.75 : 1 }}>
                           <td className="px-3 py-2">{c.vendedor_nome || '—'}</td>
                           <td className="px-3 py-2" style={{ color: '#C8D0DC' }}>{c._tipo}</td>
                           <td className="px-3 py-2 text-right">{c.percentual != null ? `${c.percentual}%` : '—'}</td>
                           <td className="px-3 py-2 text-right">{brl(c.valor_comissao)}</td>
-                          <td className="px-3 py-2 text-right" style={{ color: c.pago ? '#8FD9B0' : '#E3C982' }}>{c.pago ? 'Paga' : 'A pagar'}</td>
+                          <td className="px-3 py-2 text-right" style={{ color: c.pendente ? '#E3C982' : c.pago ? '#8FD9B0' : '#E3C982' }}>{c.pendente ? 'Não lançada' : c.pago ? 'Paga' : 'A pagar'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+              )}
+              {pendentes.length > 0 && (
+                <button type="button" onClick={() => lancarPendentes(v)} disabled={lancando === v.id} className="vx-btn vx-btn-soft mt-2" style={{ height: 32, padding: '0 12px', fontSize: 12 }}>
+                  <Users className="w-3.5 h-3.5" /> {lancando === v.id ? 'Lançando…' : `Lançar comissões do contrato (${pendentes.length})`}
+                </button>
               )}
             </div>
             <div className="flex flex-wrap gap-2">

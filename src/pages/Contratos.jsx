@@ -23,6 +23,7 @@ import { resolverVendedorDoContrato, MSG_VENDEDOR_NAO_VINCULADO } from '@/lib/ve
 import { buscarLiberacaoAtiva } from '@/lib/liberacaoEnvioVendas';
 import { Table2, Columns3 } from 'lucide-react';
 import { confirmar } from '@/lib/confirmar';
+import { lancarComissoesDaVenda } from '@/lib/enviarContratoVendas';
 
 const TIPO_CONFIG = {
   'CONTA GLOBAL': { color: 'bg-[#0f1e35]', light: 'bg-blue-500/15 text-blue-300 border-blue-500/30', icon: Globe, desc: 'Conta em moeda estrangeira para câmbio e investimentos internacionais' },
@@ -264,6 +265,9 @@ function ContratosLegado() {
         vendaPayload.percentual_comissao_espelhamento = indicadoresVenda[0]?.percentual || 0;
       }
       const venda = await base44.entities.Venda.create(vendaPayload);
+      // Comissionados informados no contrato (vendedor/indicador) viram comissão já na criação da venda
+      try { await lancarComissoesDaVenda(venda, { indicadores: indicadoresVenda }); }
+      catch (e) { toast.warning('Venda criada, mas as comissões não foram lançadas: ' + e.message); }
       await base44.entities.Contrato.update(ct.id, { status: 'no_pipeline' });
       // Gera as parcelas vincendas do contrato na esteira (Pipeline e Dashboard)
       try {
