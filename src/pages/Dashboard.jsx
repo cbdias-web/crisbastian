@@ -4,6 +4,7 @@ import { getImpersonatedVendedor } from "@/lib/impersonation";
 import { vendaContaProducao } from "@/lib/vendaProducao";
 import { filtrarGerentesConsulta } from "@/lib/gerentesConsulta";
 import { normNome } from "@/lib/nomes";
+import { listAll } from "@/lib/listAll";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
@@ -289,7 +290,9 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.allSettled([
-      base44.entities.Venda.list("-data", 500),
+      // Todas as vendas (paginado): com limite fixo, períodos antigos e produtos fora da grade
+      // atual ficavam de fora dos totais.
+      listAll(base44.entities.Venda, {}, '-data'),
       base44.entities.Vendedor.list(),
       base44.entities.Meta.list(),
       base44.entities.Comissao.list(),
