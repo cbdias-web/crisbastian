@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { Search, Loader2, ChevronRight, UserRound, DatabaseZap, X, ScrollText } from 'lucide-react';
+import { Search, Loader2, ChevronRight, UserRound, DatabaseZap, X, ScrollText, FileDown } from 'lucide-react';
+import FiltroMultiSelect from './FiltroMultiSelect';
+import { todayBrasilia } from '@/lib/dateUtils';
 import { celulaDoProdutoPipeline } from '@/lib/celulas';
 import { abrirFicha } from '@/components/celulas/FichaCliente';
 import { confirmar } from '@/lib/confirmar';
@@ -36,7 +38,8 @@ export default function ContratosSintese({ user }) {
   const [contratos, setContratos] = useState(null);
   const [vendas, setVendas] = useState([]);
   const [periodo, setPeriodo] = useState('ano');
-  const [produto, setProduto] = useState('');
+  const [produtosSel, setProdutosSel] = useState([]);
+  const [gerandoRel, setGerandoRel] = useState(false);
   const [gerente, setGerente] = useState('');
   const [situacao, setSituacao] = useState('');
   const [busca, setBusca] = useState('');
@@ -65,14 +68,14 @@ export default function ContratosSintese({ user }) {
     const q = busca.trim().toLowerCase();
     return contratos.filter(c => {
       if (ini && new Date(c.data_contrato ? c.data_contrato + 'T12:00:00' : c.created_date) < ini) return false;
-      if (produto && c.tipo !== produto) return false;
+      if (produtosSel.length && !produtosSel.includes(c.tipo)) return false;
       if (gerente && c.vendedor_nome !== gerente) return false;
       if (situacao && situacaoDe(c.status) !== situacao) return false;
       if (!situacao && c.status === 'cancelado') return false;
       if (q && !`${c.nome} ${c.cpf_cnpj} ${c.numero_contrato || ''} ${c.vendedor_nome || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [contratos, periodo, produto, gerente, situacao, busca]);
+  }, [contratos, periodo, produtosSel, gerente, situacao, busca]);
 
   const totais = useMemo(() => {
     const negociado = lista.reduce((s, c) => s + (Number(c.valor_total) || 0), 0);
@@ -89,6 +92,34 @@ export default function ContratosSintese({ user }) {
 
   const produtos = useMemo(() => [...new Set((contratos || []).map(c => c.tipo).filter(Boolean))].sort(), [contratos]);
   const gerentes = useMemo(() => [...new Set((contratos || []).map(c => c.vendedor_nome).filter(Boolean))].sort(), [contratos]);
+
+  // Relatório PDF (mesmo modelo/timbrado dos demais relatórios) sobre o que está selecionado
+  const gerarRelatorio = async () => {
+    setGerandoRel(true);
+    try {
+      const ini = inicioPeriodo(periodo);
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const r = await base44.functions.invoke('gerarRelatorioContratosPDF', {
+        tipos: produtosSel.length ? produtosSel : null,
+        // sem situação escolhida, a lista esconde cancelados — o relatório segue a mesma regra
+        statuses: situacao ? SITUACAO[situacao].st : ['rascunho', 'gerado', 'assinado', 'aguardando_pagamento', 'pago', 'no_pipeline'],
+        vendedor_nome: gerente || null,
+        data_inicio: ini ? iso(ini) : null,
+        data_fim: null,
+      });
+      const blob = new Blob([r.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-contratos-${todayBrasilia()}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Relatório gerado.');
+    } catch (e) {
+      toast.error('Não foi possível gerar o relatório: ' + (e?.response?.data?.error || e.message));
+    }
+    setGerandoRel(false);
+  };
 
   const abrirOperacao = (c) => {
     const dest = celulaDoProdutoPipeline(c.tipo);
@@ -141,8 +172,8 @@ export default function ContratosSintese({ user }) {
         {porProduto.length > 0 && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {porProduto.map(([t, x]) => (
-              <button key={t} onClick={() => setProduto(produto === t ? '' : t)} className="vx-btn"
-                style={{ height: 34, padding: '0 14px', fontSize: 12, borderRadius: 999, background: produto === t ? 'rgba(201,169,98,.14)' : C.card, color: produto === t ? '#E3C982' : C.txt2, border: `1px solid ${produto === t ? C.acc : C.line}` }}>
+              <button key={t} onClick={() => setProdutosSel(prev => prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t])} className="vx-btn"
+                style={{ height: 34, padding: '0 14px', fontSize: 12, borderRadius: 999, background: produtosSel.includes(t) ? 'rgba(201,169,98,.14)' : C.card, color: produtosSel.includes(t) ? '#E3C982' : C.txt2, border: `1px solid ${produtosSel.includes(t) ? C.acc : C.line}` }}>
                 {t} · {x.qtd} · {brl(x.valor)}
               </button>
             ))}
@@ -155,9 +186,13 @@ export default function ContratosSintese({ user }) {
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, CPF/CNPJ, nº, gerente…" aria-label="Buscar contratos" style={{ flex: 1, background: 'transparent', border: 0, outline: 0, color: C.txt, fontSize: 13 }} />
           </label>
           <select value={periodo} onChange={e => setPeriodo(e.target.value)} style={sel} aria-label="Período">{PERIODOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <select value={produto} onChange={e => setProduto(e.target.value)} style={sel} aria-label="Produto"><option value="">Todos os produtos</option>{produtos.map(p => <option key={p}>{p}</option>)}</select>
+          <FiltroMultiSelect label="Produtos" options={produtos} selected={produtosSel} onChange={setProdutosSel} vazio="Todos os produtos" />
           {isAdmin && <select value={gerente} onChange={e => setGerente(e.target.value)} style={sel} aria-label="Gerente"><option value="">Todos os gerentes</option>{gerentes.map(g => <option key={g}>{g}</option>)}</select>}
           <select value={situacao} onChange={e => setSituacao(e.target.value)} style={sel} aria-label="Situação"><option value="">Todas as situações</option>{Object.entries(SITUACAO).map(([k, v]) => <option key={k} value={k}>{v.l}</option>)}</select>
+          <span style={{ flex: 1 }} />
+          <button onClick={gerarRelatorio} disabled={gerandoRel} className="vx-btn vx-btn-primary" style={{ height: 38, padding: '0 16px', fontSize: 13 }}>
+            {gerandoRel ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />} Gerar relatório
+          </button>
         </div>
 
         <div style={{ borderRadius: 18, background: C.card, border: `1px solid ${C.line}`, overflow: 'hidden' }}>

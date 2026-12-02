@@ -37,8 +37,9 @@ Deno.serve(async (req) => {
     let body = {};
     try { body = await req.json(); } catch {}
 
-    const fTipo = body.tipo || null;
-    const fStatus = body.status || null;
+    // Aceita um produto (tipo) ou vários (tipos) — o relatório obedece exatamente à seleção
+    const fTipos = Array.isArray(body.tipos) ? body.tipos.filter(Boolean) : (body.tipo ? [body.tipo] : []);
+    const fStatuses = Array.isArray(body.statuses) ? body.statuses.filter(Boolean) : (body.status ? [body.status] : []);
     const fVendedor = body.vendedor_nome || null;
     const fDataInicio = body.data_inicio || null;
     const fDataFim = body.data_fim || null;
@@ -46,8 +47,8 @@ Deno.serve(async (req) => {
     const contratos = await base44.entities.Contrato.list('-created_date', 500);
 
     const filtrados = contratos.filter(c => {
-      if (fTipo && c.tipo !== fTipo) return false;
-      if (fStatus && c.status !== fStatus) return false;
+      if (fTipos.length && !fTipos.includes(c.tipo)) return false;
+      if (fStatuses.length && !fStatuses.includes(c.status || 'rascunho')) return false;
       if (fVendedor && c.vendedor_nome !== fVendedor) return false;
       const dataRef = c.data_contrato || (c.created_date ? c.created_date.split('T')[0] : '');
       if (fDataInicio && dataRef < fDataInicio) return false;
@@ -167,8 +168,8 @@ Deno.serve(async (req) => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     let filtroStr = '';
-    if (fTipo) filtroStr += `${fTipo} | `;
-    if (fStatus) filtroStr += `${STATUS_LABELS[fStatus] || fStatus} | `;
+    if (fTipos.length) filtroStr += `${fTipos.join(', ')} | `;
+    if (fStatuses.length) filtroStr += `${fStatuses.map(s => STATUS_LABELS[s] || s).join(', ')} | `;
     if (fVendedor) filtroStr += `${fVendedor.substring(0, 15)} | `;
     const periodo = fDataInicio || fDataFim ? `${fDataInicio || 'Inicio'} a ${fDataFim || 'Hoje'}` : 'Todos os periodos';
     filtroStr += periodo;
