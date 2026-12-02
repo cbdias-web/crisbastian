@@ -176,6 +176,7 @@ export function celulaDoProdutoPipeline(produtoTexto) {
     ['cross', 'monitore', 'monitore'],
     ['cross', 'hora_tecnica', 'hora tecnica'],
     ['cross', 'garantias', 'garantia'],
+    ['cross', 'garantias', 'garantias'],
   ];
   for (const [celula, produto, chave] of regras) {
     if (tem(chave)) return { celula, produto, tipoContrato: JORNADAS[produto].tipoContrato };
