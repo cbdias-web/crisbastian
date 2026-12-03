@@ -171,7 +171,7 @@ export default function HubInicio({ user, groups, isAdmin }) {
         </button>
 
         {CELULAS_CAPA.map(c => {
-          const Icon = ICONE_CELULA[c.id];
+          const Icon = ICONE_CELULA[c.id] || BarChart3;
           const cor = c.cor || OURO;
           return (
             <button key={c.id} onClick={() => c.ativa && abrirCelula(c.id)} disabled={!c.ativa}

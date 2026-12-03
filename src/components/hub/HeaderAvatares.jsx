@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Briefcase, Zap, LifeBuoy, Settings, Handshake, Layers, Globe2, BarChart3 } from 'lucide-react';
+import { Home, Briefcase, Zap, LifeBuoy, Settings, Handshake, Layers, Globe2, BarChart3, Coins } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 import { BLOCOS_VISUAL, CELULAS_CAPA } from '@/lib/novoPortal';
 
 export const ICONE_BLOCO = { 'Comercial': Briefcase, 'Prospecção': Zap, 'Apoio': LifeBuoy, 'Admin': Settings, 'Indicador': Handshake };
-export const ICONE_CELULA = { estruturados: Layers, internacional: Globe2, cross: BarChart3 };
+export const ICONE_CELULA = { estruturados: Layers, internacional: Globe2, cambio: Coins, cross: BarChart3 };
 const OURO = '#C9A962';
 
 export const urlItem = (it) => createPageUrl(it.page) + (it.search || '');
