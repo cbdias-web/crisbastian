@@ -324,6 +324,8 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
   const [baixando, setBaixando] = useState(false);
   const refCartao = useRef(null);
   const segurando = useRef(null);
+  const segurou = useRef(false);
+  const ignorarClique = useRef(false);
 
   useEffect(() => {
     let vivo = true;
@@ -384,11 +386,16 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
 
   const toque = (e) => {
     if (atual?.final) return;
+    if (ignorarClique.current) { ignorarClique.current = false; return; }
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
     ir(x < e.currentTarget.clientWidth * 0.3 ? -1 : 1);
   };
-  const segurar = () => { segurando.current = setTimeout(() => setPausado(true), 250); };
-  const soltar = () => { clearTimeout(segurando.current); };
+  // Segurar o dedo pausa (como nos stories); soltar retoma
+  const segurar = () => { segurando.current = setTimeout(() => { segurou.current = true; setPausado(true); }, 250); };
+  const soltar = () => {
+    clearTimeout(segurando.current);
+    if (segurou.current) { segurou.current = false; ignorarClique.current = true; setPausado(false); }
+  };
 
   const baixarImagem = async () => {
     if (!refCartao.current) return;
