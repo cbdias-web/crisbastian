@@ -11,7 +11,7 @@ import {
   UserCheck, FileText, AlertTriangle, LogOut, BookOpen, Briefcase, Menu, X,
   Eye, EyeOff, Megaphone, Receipt, GraduationCap, TrendingUp, ScrollText,
   MessageSquare, Calculator, LifeBuoy, Activity, ChevronDown, Bell, Settings,
-  Search, Zap, Rocket, Newspaper, Bot, User, Handshake, FlaskConical, BrainCircuit
+  Search, Zap, Rocket, Newspaper, Bot, User, Handshake, FlaskConical, BrainCircuit, Sparkles
 } from 'lucide-react';
 import AssistenteFloating from '@/components/chat/AssistenteFloating.jsx';
 import BarraNovaVersao from '@/components/BarraNovaVersao.jsx';
@@ -30,6 +30,7 @@ import BarraNavegacao from '@/components/layout/BarraNavegacao.jsx';
 import NovoRapido, { useAcionarNovo } from '@/components/hub/NovoRapido.jsx';
 import { usaNovoPortal } from '@/lib/novoPortal';
 import { perfilRestrito } from '@/lib/acessoRestrito';
+import RetrospectivaJornada, { anoRetrospectivaAtiva } from '@/components/retrospectiva/RetrospectivaJornada.jsx';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
@@ -300,6 +301,21 @@ export default function Layout({ children, currentPageName }) {
   const isHenriqueStein = user?.email === 'henrique.stein@psjunior.com';
   // Acesso restrito (ex.: só Dash e Gestão de Vendas): menu enxuto, sem capa/células/Jarvis e sem outras páginas.
   const restrito = !isIndicador ? perfilRestrito(user) : null;
+
+  // Retrospectiva "Sua Jornada" — gerentes e vendedores, de dezembro a janeiro (abre sozinha uma vez por ano)
+  const anoJornada = anoRetrospectivaAtiva();
+  const mostraJornada = !!user && !!anoJornada && !isIndicador && !restrito && user.role !== 'consulta';
+  const [jornadaAberta, setJornadaAberta] = useState(false);
+  useEffect(() => {
+    if (!mostraJornada || showOnboarding || comunicadoPendente || impersonating) return;
+    const chave = `vx-jornada-vista-${anoJornada}-${user.id}`;
+    try { if (localStorage.getItem(chave)) return; } catch { return; }
+    const t = setTimeout(() => {
+      try { localStorage.setItem(chave, '1'); } catch { /* sem storage */ }
+      setJornadaAberta(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [mostraJornada, showOnboarding, comunicadoPendente, impersonating, anoJornada, user?.id]);
   useEffect(() => {
     if (!restrito || !currentPageName) return;
     if (!restrito.paginas.includes(currentPageName)) navigate(`/${restrito.inicio}`, { replace: true });
@@ -520,6 +536,10 @@ export default function Layout({ children, currentPageName }) {
           onAbrirPerfil={() => { setComunicadoPendente(null); setShowProfileModal(true); }} />
       )}
       {!showOnboarding && user && !restrito && <GoogleCalendarConectarModal />}
+      {jornadaAberta && mostraJornada && (
+        <RetrospectivaJornada ano={anoJornada} vendedorId={isAdmin && impersonating?.id ? impersonating.id : undefined}
+          onClose={() => setJornadaAberta(false)} />
+      )}
 
       {showProfileModal && user && (
         <ProfileModal
@@ -598,6 +618,13 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex items-center gap-2 ml-auto">
             {/* Célula Produtos Estruturados (piloto) — abre por cima da página atual */}
             {/* Alertas do gerente (retornos, SLA, reuniões) */}
+            {mostraJornada && (
+              <button onClick={() => setJornadaAberta(true)} title={`Sua Jornada ${anoJornada}`}
+                className="vx-jornada-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Jornada {anoJornada}</span>
+              </button>
+            )}
             {!isIndicador && !restrito && <AlertasSino />}
 
             {/* Notifications bell */}
