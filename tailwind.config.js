@@ -40,6 +40,11 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			surface: { DEFAULT: 'hsl(var(--surface))', muted: 'hsl(var(--surface-muted))' },
+  			brand: { DEFAULT: 'hsl(var(--brand))', foreground: 'hsl(var(--brand-foreground))' },
+  			positive: 'hsl(var(--positive))',
+  			negative: 'hsl(var(--negative))',
+  			warning: 'hsl(var(--warning))',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',

@@ -10,7 +10,7 @@ const TEMA_VIOLETA = { acc: '#9B87F5', acc2: '#B9A9FF', txt: '#C5B8FF', dim: '#2
 
 export const CELULAS = {
   estruturados: { id: 'estruturados', nome: 'Produtos estruturados', fonte: 'estudo', produtos: ['offshore', 'conta_internacional', 'holding'], tema: TEMA_OURO },
-  internacional: { id: 'internacional', nome: 'Área internacional', fonte: 'contrato', produtos: ['rof', 'canal_bancario', 'conta_global', 'dolarize', 'cambio'], tema: TEMA_AZUL },
+  internacional: { id: 'internacional', nome: 'Área internacional', fonte: 'contrato', produtos: ['rof', 'canal_bancario', 'conta_global', 'dolarize'], tema: TEMA_AZUL },
   cross: { id: 'cross', nome: 'Operações cross', fonte: 'contrato', produtos: ['score', 'rating', 'diagnostico', 'monitore', 'hora_tecnica', 'garantias'], tema: TEMA_VIOLETA },
 };
 // compatibilidade
@@ -169,7 +169,6 @@ export function celulaDoProdutoPipeline(produtoTexto) {
     ['internacional', 'canal_bancario', 'canal bancario'],
     ['internacional', 'conta_global', 'conta global'],
     ['internacional', 'rof', 'rof'],
-    ['internacional', 'cambio', 'cambio'],
     ['cross', 'diagnostico', 'diagnostico'],
     ['cross', 'rating', 'rating'],
     ['cross', 'score', 'score'],

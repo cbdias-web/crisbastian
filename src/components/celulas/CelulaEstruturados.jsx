@@ -6,6 +6,7 @@ import { X, Search, ExternalLink, Plus, ArrowLeft, MessageSquare, Send, Sparkles
 import { CELULAS, JORNADAS, contratoDoEstudo, etapaDaOperacao, proximaAcao, etapaContrato, proximaAcaoContrato, pipelineDoProduto, mesmoCliente, ndaObrigatorio } from '@/lib/celulas';
 import { STATUS_ESTUDO } from '@/lib/estudoViabilidade';
 import NdaGeradorModal, { BuscaCliente } from './NdaGeradorModal';
+import CelulaCambio from './CelulaCambio';
 import { VendaDaOperacao } from './ContratoNaCelula';
 import JornadaContrato from './JornadaContrato';
 import { LinksDeColeta, COLETAS } from './ColetaCliente';
@@ -69,6 +70,7 @@ async function abrirArquivo(ref, baixarComo) {
 
 export default function CelulaOverlay() {
   const [sp, setSp] = useSearchParams();
+  if (sp.get('celula') === 'cambio') return <CelulaCambio />;
   const cfg = CELULAS[sp.get('celula')];
   if (!cfg) return null;
   return <Overlay key={cfg.id} cfg={cfg} sp={sp} setSp={setSp} />;

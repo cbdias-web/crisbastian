@@ -1,0 +1,59 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "rotina_cambio",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_alerts": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "cambioVerificarAlertas",
+            "args": {}
+          },
+          "then": "expire_quotes",
+          "x-base44": {
+            "title": "Verificar alertas de cotação",
+            "description": "Compara alertas com o mercado"
+          }
+        }
+      },
+      {
+        "expire_quotes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "cambioExpirarCotacoes",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Expirar cotações vencidas",
+            "description": "Atualiza status das cotações"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Rotina de Câmbio",
+  "description": "Verifica os alertas de cotação e expira cotações vencidas a cada 15 minutos",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/15 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Sao_Paulo",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

@@ -30,6 +30,14 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    /* cores do cotador de câmbio (célula Câmbio) */
+    --surface: 218 24% 11%;
+    --surface-muted: 214 40% 14%;
+    --brand: 168 62% 44%;
+    --brand-foreground: 170 60% 7%;
+    --positive: 158 64% 52%;
+    --negative: 0 80% 62%;
+    --warning: 38 92% 56%;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
