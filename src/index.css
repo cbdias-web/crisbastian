@@ -602,3 +602,10 @@ main select, main input[type="date"] { border-radius: 12px !important; }
 
 /* Títulos de página — mesma tipografia em todo o portal */
 main h1 { font-size: 26px !important; line-height: 1.2 !important; font-weight: 600 !important; color: #F4EFE3 !important; letter-spacing: -0.01em; }
+/* Botão "Jornada {ano}" (retrospectiva) no cabeçalho */
+.vx-jornada-btn { color: #0B111C; background: linear-gradient(135deg, #F7E7BE 0%, #D9BE7F 50%, #9c7a33 100%);
+  box-shadow: 0 8px 20px -10px rgba(217,190,127,.75), inset 0 1px 0 rgba(255,255,255,.45); position: relative; overflow: hidden; }
+.vx-jornada-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  transform: translateX(-120%); animation: vx-jornada-brilho 3.2s ease-in-out infinite; }
+.vx-jornada-btn:hover { filter: brightness(1.06); }
+@keyframes vx-jornada-brilho { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
