@@ -14,6 +14,7 @@ const PAGINAS: Record<string, string> = {
   Espelhamentos: 'Espelhamentos', Comunicados: 'Comunicados', Suporte: 'Suporte', Manual: 'Manual',
 };
 
+const titulo = (s: any) => String(s || '').toLowerCase().replace(/(^|\s)(\S)/g, (_m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, (m) => m.toLowerCase());
 const num = (v: any) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const noAno = (d: any, ano: number) => typeof d === 'string' && d.slice(0, 4) === String(ano);
 const localDate = (iso: string) => new Date(new Date(iso).getTime() + TZ_OFFSET_H * 3600_000);
@@ -143,7 +144,7 @@ export async function calcularJornada(sr: any, vendedores: any[], v: any, user: 
 
     return {
       success: true, disponivel: true, ano,
-      pessoa: { nome: (user?.nome_tratamento || v.nome || '').split(' ')[0], nome_completo: v.nome, time: v.time || '', avatar_url: v.avatar_url || '' },
+      pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '' },
       presenca: { horas: Math.round(horas), dias_ativos: diasAtivos.size, hora_pico: horaPico, dia_pico: diaPico !== null ? DIAS[diaPico as number] : null, top_paginas: topPaginas, primeiro_acesso: primeiroAcesso, coruja, madrugador },
       prospeccao: { contatos: contatos.length, ligacoes, whatsapp: whats, tempo_medio_primeiro_toque_min: tempoMedioToqueMin, dia_recorde: diaMaisContatos, dia_recorde_qtd: qtdDiaMaisContatos, leads_convertidos: leadsConvertidos },
       relacionamento: { interacoes: interacoes.length, clientes_unicos: clientesUnicos, cliente_top: clienteTop, cliente_top_qtd: qtdClienteTop },
