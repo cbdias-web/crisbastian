@@ -22,19 +22,19 @@ const rule = (operation_id, tax, rate, base, legal_basis, extra = {}) => ({
 });
 
 export const DEFAULT_TAX_RULES = [
-  // IOF-câmbio
-  rule('import_bens', 'IOF', 0.38, 'valor_reais', IOF_BASIS, { notes: 'Confirmar alíquota vigente para importação de bens.' }),
-  rule('export_bens', 'IOF', 0, 'valor_reais', IOF_BASIS, { notes: 'Exportação de bens — alíquota zero.' }),
-  rule('import_servicos', 'IOF', 0.38, 'valor_reais', IOF_BASIS, { notes: 'Confirmar alíquota vigente para importação de serviços.' }),
-  rule('export_servicos', 'IOF', 0, 'valor_reais', IOF_BASIS, { notes: 'Exportação de serviços — alíquota zero.' }),
-  rule('royalties', 'IOF', 0.38, 'valor_reais', IOF_BASIS),
-  rule('juros', 'IOF', 0.38, 'valor_reais', IOF_BASIS),
-  rule('dividendos', 'IOF', 0.38, 'valor_reais', IOF_BASIS),
-  rule('remessa_pf_propria', 'IOF', 3.5, 'valor_reais', IOF_BASIS, { notes: 'Envio de disponibilidade própria para conta de mesma titularidade no exterior.' }),
-  rule('remessa_pf_terceiros', 'IOF', 3.5, 'valor_reais', IOF_BASIS, { notes: 'Manutenção, ajuda familiar e remessas a terceiros.' }),
-  rule('ibe_ide', 'IOF', 1.1, 'valor_reais', IOF_BASIS),
-  rule('ingresso_investimento', 'IOF', 0, 'valor_reais', IOF_BASIS, { notes: 'Ingresso de investimento estrangeiro — normalmente 0%.' }),
-  rule('retorno_investimento', 'IOF', 0.38, 'valor_reais', IOF_BASIS),
+  // IOF-câmbio — Decreto 6.306/2007 (RIOF), art. 15-B e art. 16, na redação do Decreto 12.499/2025 (vigente, dez/2026)
+  rule('import_bens', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 16, I (isenção)', { review_status: 'validado', notes: 'Pagamento de bens importados é isento de IOF-câmbio.' }),
+  rule('export_bens', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, I', { review_status: 'validado', notes: 'Ingresso de receitas de exportação — alíquota zero.' }),
+  rule('import_servicos', 'IOF', 3.5, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXIV', { review_status: 'validado', notes: 'Pagamento de serviços ao exterior entra em "demais operações de saída" — 3,5%.' }),
+  rule('export_servicos', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, I', { review_status: 'validado', notes: 'Ingresso de receitas de exportação de serviços — alíquota zero.' }),
+  rule('royalties', 'IOF', 3.5, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXIV', { review_status: 'validado', notes: 'Remessa de royalties/licença — demais operações de saída, 3,5%.' }),
+  rule('juros', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XI', { review_status: 'validado', notes: 'Saída de recursos de empréstimos e financiamentos externos (inclui juros) — alíquota zero.' }),
+  rule('dividendos', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XIII', { review_status: 'validado', notes: 'Remessa de dividendos e JCP a investidor estrangeiro — alíquota zero.' }),
+  rule('remessa_pf_propria', 'IOF', 3.5, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXI', { review_status: 'validado', notes: 'Disponibilidade própria no exterior — 3,5%. Se a finalidade for investimento, a alíquota é 1,1% (inciso XXI-A): use "Investimento brasileiro no exterior".' }),
+  rule('remessa_pf_terceiros', 'IOF', 3.5, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXI e XXIV', { review_status: 'validado', notes: 'Manutenção, ajuda familiar (cônjuge/parente) e remessas a terceiros — 3,5%.' }),
+  rule('ibe_ide', 'IOF', 1.1, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXI-A', { review_status: 'validado', notes: 'Transferência de residente ao exterior com finalidade de investimento — 1,1%.' }),
+  rule('ingresso_investimento', 'IOF', 0.38, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XXV', { review_status: 'validado', notes: 'Ingresso de investimento estrangeiro direto — 0,38% (demais entradas). Empréstimo externo: 0% acima de 364 dias (XI) e 3,5% até 364 dias (XII); mercado financeiro e de capitais: 0%. Ajuste a alíquota na cotação conforme o caso.' }),
+  rule('retorno_investimento', 'IOF', 0, 'valor_reais', 'Decreto 6.306/2007, art. 15-B, XVII-A', { review_status: 'validado', notes: 'Retorno de investimento estrangeiro em participações societárias — alíquota zero.' }),
 
   // IRRF
   rule('import_servicos', 'IRRF', 15, 'valor_reais', IRRF_BASIS, { notes: 'Serviços técnicos e assistência técnica sem tratado.' }),
