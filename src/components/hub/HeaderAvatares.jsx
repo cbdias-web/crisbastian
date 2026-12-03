@@ -78,7 +78,7 @@ export default function HeaderAvatares({ groups, currentPageName }) {
           {aberto === 'celulas' ? (
             <div className="grid grid-cols-1 gap-2">
               {CELULAS_CAPA.map(c => {
-                const Icon = ICONE_CELULA[c.id];
+                const Icon = ICONE_CELULA[c.id] || BarChart3;
                 const cor = c.cor || OURO;
                 return (
                   <button key={c.id} disabled={!c.ativa} onClick={() => c.ativa && abrirCelula(c.id)}

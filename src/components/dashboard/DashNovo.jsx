@@ -318,7 +318,7 @@ export default function DashNovo(p) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {CELULAS_CAPA.map(c => {
-            const Icon = ICONE_CELULA[c.id];
+            const Icon = ICONE_CELULA[c.id] || BarChart2;
             return (
               <button key={c.id} onClick={() => navigate({ pathname: '/Dashboard', search: `?celula=${c.id}` })}
                 className="vx-card-lift flex items-center gap-4 p-4 rounded-2xl text-left"
