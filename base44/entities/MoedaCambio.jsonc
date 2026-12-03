@@ -1,0 +1,71 @@
+{
+  "name": "MoedaCambio",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Código ISO da moeda (ex.: USD)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nome da moeda"
+    },
+    "symbol": {
+      "type": "string"
+    },
+    "flag": {
+      "type": "string",
+      "description": "Emoji da bandeira"
+    },
+    "decimals": {
+      "type": "number",
+      "default": 2
+    },
+    "spread_default": {
+      "type": "number",
+      "description": "Spread padrão em %"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "code",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

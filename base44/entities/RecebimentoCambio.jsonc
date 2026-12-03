@@ -1,0 +1,144 @@
+{
+  "name": "RecebimentoCambio",
+  "type": "object",
+  "properties": {
+    "competencia": {
+      "type": "string",
+      "description": "Mês de referência (AAAA-MM)"
+    },
+    "banco": {
+      "type": "string",
+      "description": "Banco liquidante que pagou o prêmio/comissão"
+    },
+    "data_recebimento": {
+      "type": "string",
+      "format": "date"
+    },
+    "valor_recebido": {
+      "type": "number",
+      "description": "Valor cheio recebido do banco (conforme NF/relatório)"
+    },
+    "receita_estimada": {
+      "type": "number",
+      "description": "Soma da receita estimada das operações cobertas"
+    },
+    "forma_pagamento": {
+      "type": "string",
+      "default": "TED"
+    },
+    "nf_url": {
+      "type": "string"
+    },
+    "nf_nome": {
+      "type": "string"
+    },
+    "relatorio_url": {
+      "type": "string"
+    },
+    "relatorio_nome": {
+      "type": "string"
+    },
+    "cotacao_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "rateio": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "gerente_email": {
+            "type": "string"
+          },
+          "gerente_nome": {
+            "type": "string"
+          },
+          "vendedor_id": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "number"
+          },
+          "percentual": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "venda_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "rascunho",
+        "enviado_vendas"
+      ],
+      "default": "rascunho"
+    }
+  },
+  "required": [
+    "banco",
+    "valor_recebido"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

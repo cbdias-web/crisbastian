@@ -1,0 +1,104 @@
+{
+  "name": "ConfigCambio",
+  "type": "object",
+  "properties": {
+    "company_name": {
+      "type": "string"
+    },
+    "legal_name": {
+      "type": "string",
+      "description": "Razão social / RNC"
+    },
+    "cnpj": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "site": {
+      "type": "string"
+    },
+    "logo_url": {
+      "type": "string"
+    },
+    "primary_color": {
+      "type": "string"
+    },
+    "navy_color": {
+      "type": "string"
+    },
+    "validity_minutes": {
+      "type": "number",
+      "default": 10
+    },
+    "spread_min_pct": {
+      "type": "number",
+      "default": 0.2
+    },
+    "spread_max_pct": {
+      "type": "number",
+      "default": 8
+    },
+    "default_fee": {
+      "type": "number",
+      "default": 0
+    },
+    "operation_spread_defaults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "spread_pct": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "string"
+    },
+    "tax_disclaimer": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "company_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

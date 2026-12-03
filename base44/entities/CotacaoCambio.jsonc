@@ -1,0 +1,288 @@
+{
+  "name": "CotacaoCambio",
+  "type": "object",
+  "properties": {
+    "number": {
+      "type": "string",
+      "description": "Número sequencial VE-AAAA-000000"
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "client_name": {
+      "type": "string"
+    },
+    "client_doc": {
+      "type": "string"
+    },
+    "client_type": {
+      "type": "string"
+    },
+    "client_email": {
+      "type": "string"
+    },
+    "operation_id": {
+      "type": "string"
+    },
+    "operation_label": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "nature_code": {
+      "type": "string",
+      "description": "Natureza do câmbio (BACEN)"
+    },
+    "currency_code": {
+      "type": "string"
+    },
+    "valor_me": {
+      "type": "number"
+    },
+    "valor_reais": {
+      "type": "number"
+    },
+    "taxa_mercado": {
+      "type": "number"
+    },
+    "fonte_taxa": {
+      "type": "string"
+    },
+    "timestamp_taxa": {
+      "type": "string"
+    },
+    "ptax": {
+      "type": "number"
+    },
+    "tipo_spread": {
+      "type": "string",
+      "enum": [
+        "percent",
+        "nominal"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    },
+    "spread": {
+      "type": "number"
+    },
+    "taxa_cliente": {
+      "type": "number"
+    },
+    "tarifa": {
+      "type": "number",
+      "description": "Tarifa em BRL (convertida quando informada em outra moeda)"
+    },
+    "tarifa_moeda": {
+      "type": "string",
+      "description": "Moeda informada para a tarifa (BRL ou a moeda da operação)"
+    },
+    "tarifa_valor": {
+      "type": "number",
+      "description": "Valor da tarifa na moeda informada"
+    },
+    "tributos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "aliquota": {
+            "type": "number"
+          },
+          "base": {
+            "type": "number"
+          },
+          "valor": {
+            "type": "number"
+          },
+          "base_legal": {
+            "type": "string"
+          },
+          "condicao": {
+            "type": "string"
+          },
+          "observacao": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gross_up": {
+      "type": "boolean"
+    },
+    "total_cliente": {
+      "type": "number"
+    },
+    "vet": {
+      "type": "number",
+      "description": "Valor Efetivo Total"
+    },
+    "receita_ve": {
+      "type": "number"
+    },
+    "validade": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "rascunho",
+        "emitida",
+        "aceita",
+        "expirada",
+        "liquidada",
+        "cancelada"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "red"
+      ]
+    },
+    "gerente": {
+      "type": "string"
+    },
+    "gerente_nome": {
+      "type": "string"
+    },
+    "settlement": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "favored": {
+      "type": "boolean"
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "URI privado do PDF gerado"
+    },
+    "anexos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "banco_liquidante": {
+      "type": "string",
+      "description": "Banco que liquidou a operação"
+    },
+    "liquidada_em": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da liquidação"
+    },
+    "recebimento_id": {
+      "type": "string",
+      "description": "Recebimento (fechamento com o banco) que cobriu esta operação"
+    },
+    "recebida": {
+      "type": "boolean",
+      "default": false,
+      "description": "Operação já paga pelo banco (prêmio/comissão)"
+    }
+  },
+  "required": [
+    "number",
+    "client_name",
+    "currency_code",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

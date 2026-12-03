@@ -1,0 +1,142 @@
+{
+  "name": "RegraCambio",
+  "type": "object",
+  "properties": {
+    "operation_id": {
+      "type": "string",
+      "description": "Identificador da operação de câmbio",
+      "enum": [
+        "import_bens",
+        "export_bens",
+        "import_servicos",
+        "export_servicos",
+        "royalties",
+        "juros",
+        "dividendos",
+        "remessa_pf_propria",
+        "remessa_pf_terceiros",
+        "ibe_ide",
+        "ingresso_investimento",
+        "retorno_investimento"
+      ]
+    },
+    "tax": {
+      "type": "string",
+      "description": "Tributo",
+      "enum": [
+        "IOF",
+        "IRRF",
+        "CIDE",
+        "PIS-Imp",
+        "COFINS-Imp",
+        "ISS",
+        "CBS/IBS",
+        "IR Ganho"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "pink",
+        "pink",
+        "green",
+        "gray",
+        "red"
+      ]
+    },
+    "rate": {
+      "type": "number",
+      "description": "Alíquota em %"
+    },
+    "base": {
+      "type": "string",
+      "enum": [
+        "valor_reais",
+        "valor_me",
+        "ganho"
+      ],
+      "enumColors": [
+        "gray",
+        "gray",
+        "gray"
+      ]
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "sempre",
+        "tributacao_favorecida"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow"
+      ]
+    },
+    "valid_from": {
+      "type": "string",
+      "description": "Início da vigência (AAAA-MM-DD)"
+    },
+    "valid_to": {
+      "type": "string",
+      "description": "Fim da vigência (AAAA-MM-DD) — vazio = sem fim"
+    },
+    "legal_basis": {
+      "type": "string",
+      "description": "Base legal"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "validar",
+        "validado"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ]
+    }
+  },
+  "required": [
+    "operation_id",
+    "tax",
+    "rate"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

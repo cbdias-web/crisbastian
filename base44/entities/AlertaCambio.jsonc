@@ -1,0 +1,96 @@
+{
+  "name": "AlertaCambio",
+  "type": "object",
+  "properties": {
+    "currency_code": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "above",
+        "below"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "target_value": {
+      "type": "number"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_checked_value": {
+      "type": "number"
+    },
+    "triggered_at": {
+      "type": "string"
+    },
+    "triggered_value": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "currency_code",
+    "condition",
+    "target_value"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
