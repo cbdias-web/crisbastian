@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     if (me.role === 'consulta' || me.role === 'indicador') return Response.json({ error: 'Retrospectiva disponível apenas para gerentes e vendedores.' }, { status: 403 });
 
     const body = (await req.json().catch(() => ({}))) || {};
-    const ano = num(body.ano) || new Date().getFullYear();
+    const ano = Number(body.ano) || new Date().getFullYear();
     const sr = base44.asServiceRole.entities;
 
     const vendedores = await sr.Vendedor.list('nome', 1000);
