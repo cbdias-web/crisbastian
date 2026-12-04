@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { acharVendedor } from '../../shared/vendedorResolver.ts';
-import { calcularJornada, carregarComuns, usuarioDoVendedor } from '../../shared/retrospectiva.ts';
+import { calcularJornada, carregarComuns, usuarioDoVendedor, VERSAO_JORNADA } from '../../shared/retrospectiva.ts';
 
 // "Sua Jornada {ano}" — retrospectiva anual do gerente/vendedor (estilo Spotify Wrapped).
 // Calculada no servidor e guardada em JornadaAnual: cada usuário só recebe os próprios números.
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       return Response.json({ success: true });
     }
 
-    const fresco = cache?.dados && cache.calculado_em && (Date.now() - new Date(cache.calculado_em).getTime()) < VALIDADE_H * 3600_000;
+    const fresco = cache?.dados && cache.dados.versao === VERSAO_JORNADA && cache.calculado_em && (Date.now() - new Date(cache.calculado_em).getTime()) < VALIDADE_H * 3600_000;
     if (fresco && !body.recalcular) return Response.json({ ...cache.dados, assistida: !!cache.assistida_em, cache: true });
 
     const comuns = await carregarComuns(sr, ano);

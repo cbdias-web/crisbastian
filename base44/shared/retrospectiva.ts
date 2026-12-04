@@ -33,6 +33,9 @@ function somaPor<T>(xs: T[], chave: (x: T) => any, valor: (x: T) => number) {
 const ehDoVendedor = (venda: any, vid: string) =>
   venda.vendedor_id === vid || (Array.isArray(venda.vendedores_ids) && venda.vendedores_ids.some((x: any) => (x?.id || x) === vid));
 
+// Muda quando o formato dos dados muda: invalida o que estiver guardado em JornadaAnual
+export const VERSAO_JORNADA = 2;
+
 // Dados compartilhados por todos os gerentes (carregados uma vez por execução)
 export async function carregarComuns(sr: any, ano: number) {
   const ini = `${ano}-01-01`, fim = `${ano}-12-31T23:59:59`;
@@ -178,7 +181,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, user: any, a
     const diasAtePrimeiraVenda = desde && primeiraVenda ? Math.max(0, Math.round((new Date(primeiraVenda.data + 'T12:00:00').getTime() - new Date(desde + 'T12:00:00').getTime()) / 86400000)) : null;
 
     return {
-      success: true, disponivel: true, ano,
+      success: true, disponivel: true, ano, versao: VERSAO_JORNADA,
       pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '', desde, novato, dias_ate_primeira_venda: diasAtePrimeiraVenda },
       anterior: temAnterior ? anterior : null,
       presenca: { horas: Math.round(horas), dias_ativos: diasAtivos.size, hora_pico: horaPico, dia_pico: diaPico !== null ? DIAS[diaPico as number] : null, top_paginas: topPaginas, primeiro_acesso: primeiroAcesso, coruja, madrugador },
