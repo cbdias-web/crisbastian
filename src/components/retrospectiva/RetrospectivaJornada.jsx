@@ -287,10 +287,15 @@ function Relogio({ hora }) {
         const a = (i / 12) * 2 * Math.PI;
         return <line key={i} x1={100 + Math.sin(a) * 78} y1={100 - Math.cos(a) * 78} x2={100 + Math.sin(a) * (i % 3 ? 84 : 72)} y2={100 - Math.cos(a) * (i % 3 ? 84 : 72)} stroke={i % 3 ? 'rgba(255,255,255,.35)' : OURO} strokeWidth={i % 3 ? 1.5 : 3} />;
       })}
-      <motion.line x1="100" y1="100" x2="100" y2="48" stroke={OURO_CLARO} strokeWidth="5" strokeLinecap="round" style={{ originX: '100px', originY: '100px' }}
-        initial={{ rotate: 0 }} animate={{ rotate: ang + 720 }} transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.5 }} />
-      <motion.line x1="100" y1="100" x2="100" y2="30" stroke="rgba(255,255,255,.7)" strokeWidth="2" strokeLinecap="round" style={{ originX: '100px', originY: '100px' }}
-        initial={{ rotate: 0 }} animate={{ rotate: 360 * 8 }} transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.5 }} />
+      {/* o círculo invisível faz o centro do grupo coincidir com o centro do relógio */}
+      <motion.g initial={{ rotate: 0 }} animate={{ rotate: ang + 720 }} transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}>
+        <circle cx="100" cy="100" r="92" fill="none" />
+        <line x1="100" y1="100" x2="100" y2="48" stroke={OURO_CLARO} strokeWidth="5" strokeLinecap="round" />
+      </motion.g>
+      <motion.g initial={{ rotate: 0 }} animate={{ rotate: 360 * 8 }} transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}>
+        <circle cx="100" cy="100" r="92" fill="none" />
+        <line x1="100" y1="100" x2="100" y2="30" stroke="rgba(255,255,255,.7)" strokeWidth="2" strokeLinecap="round" />
+      </motion.g>
       <circle cx="100" cy="100" r="6" fill={OURO} />
     </svg>
   );
