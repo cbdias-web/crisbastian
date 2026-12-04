@@ -39,6 +39,16 @@
       "format": "date-time",
       "type": "string"
     },
+    "data_inicio": {
+      "description": "Data de inicio (onboarding) do colaborador. A retrospectiva Sua Jornada so considera atividades a partir desta data; vendas anteriores do cadastro contam como carteira herdada",
+      "format": "date",
+      "type": "string"
+    },
+    "em_ferias": {
+      "default": false,
+      "description": "Gerente em ferias: fica fora da roleta de distribuicao de leads enquanto o periodo estiver ativo",
+      "type": "boolean"
+    },
     "email": {
       "description": "Email do vendedor",
       "type": "string"
@@ -51,18 +61,13 @@
       },
       "type": "array"
     },
-    "em_ferias": {
-      "default": false,
-      "description": "Gerente em ferias: fica fora da roleta de distribuicao de leads enquanto o periodo estiver ativo",
-      "type": "boolean"
-    },
-    "ferias_inicio": {
-      "description": "Primeiro dia de ausencia (ferias)",
+    "ferias_fim": {
+      "description": "Ultimo dia de ausencia (ferias)",
       "format": "date",
       "type": "string"
     },
-    "ferias_fim": {
-      "description": "Ultimo dia de ausencia (ferias)",
+    "ferias_inicio": {
+      "description": "Primeiro dia de ausencia (ferias)",
       "format": "date",
       "type": "string"
     },
