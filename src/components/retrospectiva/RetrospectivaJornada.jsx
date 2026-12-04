@@ -922,8 +922,9 @@ export function useJornada({ ano, vendedorId, habilitado }) {
 }
 
 // Pré-carrega as imagens para a abertura não piscar
-export function preCarregarImagensJornada() {
-  Object.values(IMG).forEach((src) => { const i = new Image(); i.src = src; });
+export function preCarregarImagensJornada(selo) {
+  const fontes = [IMG.ondas, IMG.moedas, ...Object.values((TEMAS[selo] || TEMAS.vendas).img)];
+  fontes.forEach((src) => { const i = new Image(); i.src = src; });
 }
 
 // ── Player principal ─────────────────────────────────────────────────────────

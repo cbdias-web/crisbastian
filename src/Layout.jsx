@@ -310,7 +310,7 @@ export default function Layout({ children, currentPageName }) {
   const jornadaVendedorId = isAdmin && impersonating?.id ? impersonating.id : undefined;
   // Pré-carrega os dados e as imagens assim que o usuário entra: ao clicar, a jornada abre na hora.
   const { data: dadosJornada } = useJornada({ ano: anoJornada, vendedorId: jornadaVendedorId, habilitado: mostraJornada });
-  useEffect(() => { if (mostraJornada) preCarregarImagensJornada(); }, [mostraJornada]);
+  useEffect(() => { if (mostraJornada && dadosJornada?.selo) preCarregarImagensJornada(dadosJornada.selo); }, [mostraJornada, dadosJornada?.selo]);
   // Convite: aparece a cada entrada no portal (uma vez por sessão) até a pessoa assistir a jornada inteira.
   useEffect(() => {
     if (!mostraJornada || !dadosJornada?.disponivel || dadosJornada.assistida || showOnboarding || comunicadoPendente || impersonating || jornadaAberta) return;
