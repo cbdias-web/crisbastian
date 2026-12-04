@@ -60,6 +60,30 @@ const MOEDAS = {
   presenca: { simbolo: 'R$', nome: 'Real', bandeira: '🇧🇷', frase: 'Presente todos os dias, em cada transação.' },
 };
 
+// Temas: cada moeda do ano tem paleta e imagens próprias. A jornada começa em ouro clássico e
+// assume o tema da pessoa no momento em que a moeda é revelada (logo no início).
+const img = (h) => MIDIA + h + '.jpg';
+const TEMAS = {
+  vendas: { nome: 'Ouro Clássico', acc: '#D9BE7F', claro: '#F3DFA8', rgb: '217,190,127', brilho: '#FBF0CF', sombra: '#8a6d2c', tinta: '#4a3a14',
+    img: { hero: IMG.ampulheta, movimento: IMG.avioes, conexao: IMG.fios, conquista: IMG.escada, meta: IMG.alvo, celebracao: IMG.confete } },
+  prospeccao: { nome: 'Laca', acc: '#E0644F', claro: '#F7B9A6', rgb: '224,100,79', brilho: '#FFE0D6', sombra: '#7a2418', tinta: '#4a1610',
+    img: { hero: img('70b5ea26a1c17bf639dca556f223ecd2_generated_c506b068'), movimento: img('3a90708fbb39e8a336a27ecd10abb01f_generated_ccd3ad4a'), conexao: img('2b22c724b927dd69100a82585aa18983_generated_6c67a2df'), celebracao: img('3392e08062b0acffa4b4c237b3bf57a2_generated_0b519f2e') } },
+  relacionamento: { nome: 'Esmeralda Alpina', acc: '#3CC9A4', claro: '#B5F2DF', rgb: '60,201,164', brilho: '#E3FFF6', sombra: '#14624f', tinta: '#0d3b30',
+    img: { hero: img('46540f4d5ee3123f6e1b96faa8977637_generated_94ed84c5'), movimento: img('6087e679b9ae3bf05842e62ea61e768c_generated_c8ca04df'), conexao: img('eab3f6498f09c3f01e5c2a73008f771a_generated_40865ad7'), celebracao: img('52a36dd957c732fb5bf4b640fb07a866_generated_2a3bfb82') } },
+  cambio: { nome: 'Cobalto', acc: '#6F95FF', claro: '#C9D8FF', rgb: '111,149,255', brilho: '#EEF3FF', sombra: '#26409a', tinta: '#15245a',
+    img: { hero: img('707587f4cc7dc3909587d222edc065ec_generated_abf5fa6c'), movimento: img('72d922691bd14521cb86e2481d4f73da_generated_66981e09'), conexao: img('20f9bd5f9255a1024864a21cc8bc95b6_generated_04c5f1d9'), celebracao: img('8f1cf93ce60c71503e773819502d9dff_generated_beca9cca') } },
+  estrategista: { nome: 'Bordô Britânico', acc: '#D06A82', claro: '#F4C3CF', rgb: '208,106,130', brilho: '#FFE9EF', sombra: '#6e2236', tinta: '#3e1320',
+    img: { hero: img('c8092c484014c134dfacc9c5f3b09fa9_generated_5ed08db7'), movimento: img('e5ab03d9231a42c6affa24206de8f903_generated_8747c596'), conexao: img('982bbf822cf881b5fe7fbe13b0515425_generated_c781d474'), celebracao: img('a2b173452e6eea81459cad0866b09b8c_generated_03cf5eb9') } },
+  aprendiz: { nome: 'Jade Futurista', acc: '#43CFD2', claro: '#BDF4F4', rgb: '67,207,210', brilho: '#E6FFFF', sombra: '#16696b', tinta: '#0c3a3c',
+    img: { hero: img('e879f50a9006fee08a14bb0f16e472c3_generated_22bed2ec'), movimento: img('fd97440ae6fbd6e55378e41a93467360_generated_3c9a7452'), conexao: img('bf31fdeadc44f643bd80154be8520f5d_generated_06f1a25b'), celebracao: img('7f1e186cff4f18bdd910aa9297c0b512_generated_f228ba4c') } },
+  presenca: { nome: 'Tropical', acc: '#E9C84A', claro: '#FFF0A6', rgb: '233,200,74', brilho: '#FFF9DC', sombra: '#1f6b43', tinta: '#123d27',
+    img: { hero: img('3c38a9af19cd71ad45f817998cf52065_generated_03c729da'), movimento: img('842435e4d68dcde82067f340e159fa7b_generated_8a8492db'), conexao: img('196a7906e611e7084ebf0c03dba5401b_generated_05530677'), celebracao: img('cb314b533dab0478177a16eade2813e4_generated_6e0f074c') } },
+};
+const imagemDoTema = (tema, chave) => tema.img[chave] || (chave === 'conquista' ? tema.img.hero : chave === 'meta' ? tema.img.movimento : null) || IMG[chave] || null;
+const varsDoTema = (t) => ({ '--j-acc': t.acc, '--j-claro': t.claro, '--j-rgb': t.rgb, '--j-brilho': t.brilho, '--j-sombra': t.sombra, '--j-tinta': t.tinta });
+let temaDoConfete = TEMAS.vendas;
+const coresConfete = () => [temaDoConfete.acc, temaDoConfete.claro, '#ffffff', temaDoConfete.brilho];
+
 // ── Peças visuais ─────────────────────────────────────────────────────────────
 function Contador({ valor, formato = fmt, duracao = 1.6, atraso = 0 }) {
   const mv = useMotionValue(0);
