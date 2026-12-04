@@ -33,7 +33,7 @@ const ehDoVendedor = (venda: any, vid: string) =>
   venda.vendedor_id === vid || (Array.isArray(venda.vendedores_ids) && venda.vendedores_ids.some((x: any) => (x?.id || x) === vid));
 
 // Muda quando o formato dos dados muda: invalida o que estiver guardado em JornadaAnual
-export const VERSAO_JORNADA = 3;
+export const VERSAO_JORNADA = 4;
 
 // Dados compartilhados por todos os gerentes (carregados uma vez por execução)
 export async function carregarComuns(sr: any, ano: number) {
@@ -47,7 +47,9 @@ export async function carregarComuns(sr: any, ano: number) {
     listAll(sr.CotacaoCambio, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
     sr.User.list('-created_date', 2000).catch(() => []),
   ]);
-  return { vendedores, vendasAno, vendasAnterior, estudos, propostas, cotacoes, usuarios };
+  // Lançamento do portal: as contas criadas nas primeiras semanas são de quem já trabalhava na empresa
+  const lancamentoPortal = usuarios.map((u: any) => String(u.created_date || '').slice(0, 10)).filter(Boolean).sort()[0] || null;
+  return { vendedores, vendasAno, vendasAnterior, estudos, propostas, cotacoes, usuarios, lancamentoPortal };
 }
 
 const normNome = (s: any) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -62,13 +64,21 @@ export function usuariosDoVendedor(comuns: any, v: any): any[] {
 }
 export function usuarioDoVendedor(comuns: any, v: any) { return usuariosDoVendedor(comuns, v)[0] || null; }
 
-// Início (onboarding) do colaborador: data informada no cadastro do vendedor; senão, a criação da
-// primeira conta dele no portal; senão, a criação do cadastro de vendedor.
-export function inicioDoVendedor(v: any, usuarios: any[]): string | null {
+// Início (onboarding) do colaborador: data informada no cadastro do vendedor ("Início na empresa");
+// senão, a criação da primeira conta dele no portal; senão, a criação do cadastro de vendedor.
+// Quem ganhou conta nas 3 primeiras semanas do portal já estava na empresa antes dele: sem data de
+// início conhecida (null) — conta todo o histórico e não é tratado como novato.
+const JANELA_LANCAMENTO_DIAS = 21;
+export function inicioDoVendedor(v: any, usuarios: any[], lancamentoPortal?: string | null): string | null {
   if (v?.data_inicio) return String(v.data_inicio).slice(0, 10);
   const contas = usuarios.map((u: any) => u?.created_date).filter(Boolean).map((x: string) => String(x).slice(0, 10)).sort();
-  if (contas.length) return contas[0];
-  return v?.created_date ? String(v.created_date).slice(0, 10) : null;
+  const inferido = contas[0] || (v?.created_date ? String(v.created_date).slice(0, 10) : null);
+  if (!inferido) return null;
+  if (lancamentoPortal) {
+    const limite = new Date(new Date(lancamentoPortal + 'T12:00:00').getTime() + JANELA_LANCAMENTO_DIAS * 86400000).toISOString().slice(0, 10);
+    if (inferido <= limite) return null;
+  }
+  return inferido;
 }
 
 const ehRecorrencia = (x: any) => x.tipo_venda === 'recorrencia' || num(x.numero_parcela) > 1;
@@ -81,10 +91,11 @@ export async function calcularJornada(sr: any, comuns: any, v: any, usuariosEntr
   const user = usuarios[0] || null;
 
   // ── Onboarding: só conta o que aconteceu a partir do início do colaborador
-  const inicio = inicioDoVendedor(v, usuarios) || `${ano}-01-01`;
+  const inicioConhecido = inicioDoVendedor(v, usuarios, comuns.lancamentoPortal);
+  const inicio = inicioConhecido || '0000-01-01'; // sem data conhecida: todo o histórico é da pessoa
   const ini = inicio > `${ano}-01-01` ? inicio : `${ano}-01-01`;
   const fim = `${ano}-12-31T23:59:59`;
-  const novato = inicio.slice(0, 4) === String(ano);
+  const novato = !!inicioConhecido && inicio.slice(0, 4) === String(ano);
   const mesInicio = novato ? Number(inicio.slice(5, 7)) - 1 : 0; // 0..11
   const hojeAno = new Date().getFullYear() === ano ? new Date().getMonth() : 11;
   const mesesAtivos = Math.max(1, hojeAno - mesInicio + 1);
@@ -109,7 +120,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, usuariosEntr
     listAll(sr.Meta, { vendedor_id: v.id }, 'mes').catch(() => []),
     porUsuario(sr.TreinamentoProgresso, '', {}, 'concluido_em'),
     novato ? [] : listAll(sr.RegistroContato, { vendedor_id: v.id, data_dia: { $gte: `${ano - 1}-01-01`, $lte: `${ano - 1}-12-31` } }, 'data_dia', 500, 20000).catch(() => []),
-    listAll(sr.Venda, { vendedor_id: v.id, data: { $lt: inicio } }, 'data').catch(() => []),
+    inicioConhecido ? listAll(sr.Venda, { vendedor_id: v.id, data: { $lt: inicio } }, 'data').catch(() => []) : [],
   ]);
 
   // ── Presença no portal
@@ -171,7 +182,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, usuariosEntr
   // Percentil justo: média mensal de vendas desde o início de cada colaborador (sem expor colegas)
   const ativos = vendedores.filter((x: any) => x.ativo !== false);
   const mediaMensal = ativos.map((vv: any) => {
-    const ini_v = inicioDoVendedor(vv, usuariosDoVendedor(comuns, vv)) || `${ano}-01-01`;
+    const ini_v = inicioDoVendedor(vv, usuariosDoVendedor(comuns, vv), comuns.lancamentoPortal) || `${ano}-01-01`;
     const de = ini_v > `${ano}-01-01` ? ini_v : `${ano}-01-01`;
     const meses = Math.max(1, hojeAno - (de.slice(0, 4) === String(ano) ? Number(de.slice(5, 7)) - 1 : 0) + 1);
     const total = vv.id === v.id ? recebido : vendasAno.filter((x: any) => ehDoVendedor(x, vv.id) && String(x.data) >= de).reduce((s: number, x: any) => s + num(x.valor), 0);
@@ -227,7 +238,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, usuariosEntr
   return {
     success: true, disponivel: true, ano, versao: VERSAO_JORNADA,
     pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '',
-      desde: inicio, novato, mes_inicio: mesInicio, meses_ativos: mesesAtivos, dias_ate_primeira_venda: diasAtePrimeiraVenda },
+      desde: inicioConhecido, novato, mes_inicio: mesInicio, meses_ativos: mesesAtivos, dias_ate_primeira_venda: diasAtePrimeiraVenda },
     carteira_herdada: clientesHerdados.size > 0 ? { clientes: clientesHerdados.size, recorrencias: recorrenciasHerdadas.length, valor_recorrencias: recorrenciasHerdadas.reduce((s: number, x: any) => s + num(x.valor), 0) } : null,
     anterior: temAnterior ? anterior : null,
     presenca: { horas: Math.round(horas), dias_ativos: diasAtivos.size, hora_pico: horaPico, dia_pico: diaPico !== null ? DIAS[diaPico as number] : null, top_paginas: topPaginas, primeiro_acesso: primeiroAcesso, coruja, madrugador },
