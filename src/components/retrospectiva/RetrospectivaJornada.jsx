@@ -882,7 +882,7 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
     <div className="fixed inset-0 z-[1000] flex items-center justify-center" style={{ background: 'rgba(2,4,9,.94)', backdropFilter: 'blur(14px)' }}>
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         onPointerDown={segurar} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}
-        className="relative w-full h-full sm:h-[min(94vh,860px)] sm:w-[min(470px,96vw)] sm:rounded-[34px] overflow-hidden select-none"
+        className="group relative w-full h-full sm:h-[min(94vh,860px)] sm:w-[min(470px,96vw)] sm:rounded-[34px] overflow-hidden select-none"
         style={{ background: '#070A12', boxShadow: '0 60px 140px -40px rgba(217,190,127,.35), 0 0 0 1px rgba(217,190,127,.18)' }}>
 
         {/* Cena atual */}
@@ -956,10 +956,10 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
 
         {/* Navegação lateral (desktop) */}
         {atual && i > 0 && !atual.final && (
-          <button onClick={() => ir(-1)} className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 backdrop-blur" aria-label="Anterior"><ChevronLeft className="w-5 h-5" /></button>
+          <button onClick={() => ir(-1)} className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 py-6 px-1 text-white opacity-0 group-hover:opacity-35 hover:!opacity-90 transition-opacity duration-300" aria-label="Anterior"><ChevronLeft className="w-5 h-5 drop-shadow" strokeWidth={1.5} /></button>
         )}
         {podeAvancar && i > 0 && (
-          <button onClick={() => ir(1)} className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 backdrop-blur" aria-label="Próximo"><ChevronRight className="w-5 h-5" /></button>
+          <button onClick={() => ir(1)} className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-30 py-6 px-1 text-white opacity-0 group-hover:opacity-35 hover:!opacity-90 transition-opacity duration-300" aria-label="Próximo"><ChevronRight className="w-5 h-5 drop-shadow" strokeWidth={1.5} /></button>
         )}
       </motion.div>
     </div>,
