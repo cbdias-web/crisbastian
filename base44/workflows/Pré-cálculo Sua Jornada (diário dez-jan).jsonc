@@ -1,0 +1,26 @@
+{
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "precalculo_sua_jornada", "version": "1.0", "namespace": "base44" },
+    "do": [
+      {
+        "precalcular": {
+          "call": "invoke_backend_function",
+          "with": { "function_name": "retrospectivaPrecalcular", "args": {} },
+          "then": "end",
+          "x-base44": { "title": "Pré-calcular Sua Jornada", "description": "Calcula a retrospectiva de todos os gerentes ativos" }
+        }
+      }
+    ]
+  },
+  "name": "Pré-cálculo Sua Jornada (diário dez-jan)",
+  "description": "Todo dia às 05:40, em dezembro e janeiro, recalcula a retrospectiva Sua Jornada de cada gerente para abrir instantaneamente no portal",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled", "events": [], "schedule_mode": "recurring",
+      "cron_expression": "40 5 * 12,1 *", "one_time_date": null, "timezone": "America/Sao_Paulo",
+      "interval_value": null, "interval_unit": null, "interval_anchor": null,
+      "ends_type": "never", "ends_on_date": null, "ends_after_count": null
+    }
+  }
+}

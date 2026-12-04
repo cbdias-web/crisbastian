@@ -1,0 +1,19 @@
+{
+  "name": "JornadaAnual",
+  "type": "object",
+  "properties": {
+    "vendedor_id": { "type": "string", "description": "Cadastro de Vendedor dono da retrospectiva" },
+    "user_id": { "type": "string", "description": "Usuário do portal ligado ao vendedor" },
+    "ano": { "type": "number" },
+    "dados": { "type": "object", "description": "Números calculados da retrospectiva (Sua Jornada)" },
+    "calculado_em": { "type": "string", "format": "date-time" },
+    "assistida_em": { "type": "string", "format": "date-time", "description": "Quando o usuário viu a jornada até o fim" }
+  },
+  "required": ["vendedor_id", "ano"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

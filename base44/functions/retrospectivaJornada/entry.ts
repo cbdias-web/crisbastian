@@ -1,10 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { acharVendedor } from '../../shared/vendedorResolver.ts';
-import { calcularJornada } from '../../shared/retrospectiva.ts';
+import { calcularJornada, carregarComuns, usuarioDoVendedor } from '../../shared/retrospectiva.ts';
 
 // "Sua Jornada {ano}" — retrospectiva anual do gerente/vendedor (estilo Spotify Wrapped).
-// Calculada no servidor: cada usuário só recebe os próprios números. O ranking sai apenas como percentil.
-// Body: { ano?: number, vendedor_id?: string }  (vendedor_id só é aceito para admin — prévia/espelhamento)
+// Calculada no servidor e guardada em JornadaAnual: cada usuário só recebe os próprios números.
+// Body: { ano?, vendedor_id? (só admin — prévia/espelhamento), acao?: 'assistida' }
+const VALIDADE_H = 12;
 
 Deno.serve(async (req) => {
   try {
@@ -16,22 +17,29 @@ Deno.serve(async (req) => {
     const body = (await req.json().catch(() => ({}))) || {};
     const ano = Number(body.ano) || new Date().getFullYear();
     const sr = base44.asServiceRole.entities;
+    const admin = me.role === 'admin';
 
     const vendedores = await sr.Vendedor.list('nome', 1000);
-    const r = me.role === 'admin' && body.vendedor_id
-      ? acharVendedor(vendedores, { vendedor_id: body.vendedor_id })
-      : acharVendedor(vendedores, { user: me });
+    const r = admin && body.vendedor_id ? acharVendedor(vendedores, { vendedor_id: body.vendedor_id }) : acharVendedor(vendedores, { user: me });
     const v = r?.vendedor;
     if (!v) return Response.json({ success: true, disponivel: false, motivo: 'Seu usuário não está ligado a um cadastro de gerente/vendedor.' });
 
-    // Usuário do vendedor (para sessões, navegação, treinamento, estudos)
-    let user: any = me;
-    if (me.role === 'admin' && body.vendedor_id) {
-      const emails = [v.email, ...(v.emails_alternativos || [])].filter(Boolean).map((e: string) => e.toLowerCase());
-      const us = await sr.User.list('-created_date', 1000).catch(() => []);
-      user = us.find((u: any) => emails.includes(String(u.email || '').toLowerCase())) || null;
+    const cache = (await sr.JornadaAnual.filter({ vendedor_id: v.id, ano }, '-calculado_em', 1).catch(() => []))[0];
+
+    if (body.acao === 'assistida') {
+      if (cache && !(admin && body.vendedor_id)) await sr.JornadaAnual.update(cache.id, { assistida_em: new Date().toISOString() });
+      return Response.json({ success: true });
     }
-    return Response.json(await calcularJornada(sr, vendedores, v, user, ano));
+
+    const fresco = cache?.dados && cache.calculado_em && (Date.now() - new Date(cache.calculado_em).getTime()) < VALIDADE_H * 3600_000;
+    if (fresco && !body.recalcular) return Response.json({ ...cache.dados, assistida: !!cache.assistida_em, cache: true });
+
+    const comuns = await carregarComuns(sr, ano);
+    const user = admin && body.vendedor_id ? usuarioDoVendedor(comuns, v) : me;
+    const dados = await calcularJornada(sr, comuns, v, user, ano);
+    const reg = { vendedor_id: v.id, user_id: user?.id || '', ano, dados, calculado_em: new Date().toISOString() };
+    if (cache) await sr.JornadaAnual.update(cache.id, reg); else await sr.JornadaAnual.create(reg);
+    return Response.json({ ...dados, assistida: !!cache?.assistida_em });
   } catch (error: any) {
     return Response.json({ error: String(error?.message || error).slice(0, 300) }, { status: 500 });
   }
