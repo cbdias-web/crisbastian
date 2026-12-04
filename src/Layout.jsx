@@ -30,7 +30,7 @@ import BarraNavegacao from '@/components/layout/BarraNavegacao.jsx';
 import NovoRapido, { useAcionarNovo } from '@/components/hub/NovoRapido.jsx';
 import { usaNovoPortal } from '@/lib/novoPortal';
 import { perfilRestrito } from '@/lib/acessoRestrito';
-import RetrospectivaJornada, { anoRetrospectivaAtiva } from '@/components/retrospectiva/RetrospectivaJornada.jsx';
+import RetrospectivaJornada, { anoRetrospectivaAtiva, useJornada, ConviteJornada, preCarregarImagensJornada } from '@/components/retrospectiva/RetrospectivaJornada.jsx';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
@@ -306,16 +306,24 @@ export default function Layout({ children, currentPageName }) {
   const anoJornada = anoRetrospectivaAtiva();
   const mostraJornada = !!user && !!anoJornada && !isIndicador && !restrito && user.role !== 'consulta';
   const [jornadaAberta, setJornadaAberta] = useState(false);
+  const [conviteJornada, setConviteJornada] = useState(false);
+  const jornadaVendedorId = isAdmin && impersonating?.id ? impersonating.id : undefined;
+  // Pré-carrega os dados e as imagens assim que o usuário entra: ao clicar, a jornada abre na hora.
+  const { data: dadosJornada } = useJornada({ ano: anoJornada, vendedorId: jornadaVendedorId, habilitado: mostraJornada });
+  useEffect(() => { if (mostraJornada) preCarregarImagensJornada(); }, [mostraJornada]);
+  // Convite: aparece a cada entrada no portal (uma vez por sessão) até a pessoa assistir a jornada inteira.
   useEffect(() => {
-    if (!mostraJornada || showOnboarding || comunicadoPendente || impersonating) return;
-    const chave = `vx-jornada-vista-${anoJornada}-${user.id}`;
-    try { if (localStorage.getItem(chave)) return; } catch { return; }
+    if (!mostraJornada || !dadosJornada?.disponivel || dadosJornada.assistida || showOnboarding || comunicadoPendente || impersonating || jornadaAberta) return;
+    try {
+      if (localStorage.getItem(`vx-jornada-assistida-${anoJornada}`)) return;
+      if (sessionStorage.getItem(`vx-jornada-convite-${anoJornada}`)) return;
+    } catch { return; }
     const t = setTimeout(() => {
-      try { localStorage.setItem(chave, '1'); } catch { /* sem storage */ }
-      setJornadaAberta(true);
-    }, 2500);
+      try { sessionStorage.setItem(`vx-jornada-convite-${anoJornada}`, '1'); } catch { /* sem storage */ }
+      setConviteJornada(true);
+    }, 1800);
     return () => clearTimeout(t);
-  }, [mostraJornada, showOnboarding, comunicadoPendente, impersonating, anoJornada, user?.id]);
+  }, [mostraJornada, dadosJornada, showOnboarding, comunicadoPendente, impersonating, jornadaAberta, anoJornada]);
   useEffect(() => {
     if (!restrito || !currentPageName) return;
     if (!restrito.paginas.includes(currentPageName)) navigate(`/${restrito.inicio}`, { replace: true });
@@ -536,8 +544,13 @@ export default function Layout({ children, currentPageName }) {
           onAbrirPerfil={() => { setComunicadoPendente(null); setShowProfileModal(true); }} />
       )}
       {!showOnboarding && user && !restrito && <GoogleCalendarConectarModal />}
+      {conviteJornada && mostraJornada && !jornadaAberta && (
+        <ConviteJornada ano={anoJornada} dados={dadosJornada}
+          onAbrir={() => { setConviteJornada(false); setJornadaAberta(true); }}
+          onDepois={() => setConviteJornada(false)} />
+      )}
       {jornadaAberta && mostraJornada && (
-        <RetrospectivaJornada ano={anoJornada} vendedorId={isAdmin && impersonating?.id ? impersonating.id : undefined}
+        <RetrospectivaJornada ano={anoJornada} vendedorId={jornadaVendedorId}
           onClose={() => setJornadaAberta(false)} />
       )}
 
