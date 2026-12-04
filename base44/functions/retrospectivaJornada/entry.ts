@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { acharVendedor } from '../../shared/vendedorResolver.ts';
-import { calcularJornada, carregarComuns, usuarioDoVendedor, VERSAO_JORNADA } from '../../shared/retrospectiva.ts';
+import { calcularJornada, carregarComuns, usuariosDoVendedor, VERSAO_JORNADA } from '../../shared/retrospectiva.ts';
 
 // "Sua Jornada {ano}" — retrospectiva anual do gerente/vendedor (estilo Spotify Wrapped).
 // Calculada no servidor e guardada em JornadaAnual: cada usuário só recebe os próprios números.
@@ -35,9 +35,9 @@ Deno.serve(async (req) => {
     if (fresco && !body.recalcular) return Response.json({ ...cache.dados, assistida: !!cache.assistida_em, cache: true });
 
     const comuns = await carregarComuns(sr, ano);
-    const user = admin && body.vendedor_id ? usuarioDoVendedor(comuns, v) : me;
-    const dados = await calcularJornada(sr, comuns, v, user, ano);
-    const reg = { vendedor_id: v.id, user_id: user?.id || '', ano, dados, calculado_em: new Date().toISOString() };
+    const contas = admin && body.vendedor_id ? usuariosDoVendedor(comuns, v) : [me, ...usuariosDoVendedor(comuns, v)];
+    const dados = await calcularJornada(sr, comuns, v, contas, ano);
+    const reg = { vendedor_id: v.id, user_id: contas[0]?.id || '', ano, dados, calculado_em: new Date().toISOString() };
     if (cache) await sr.JornadaAnual.update(cache.id, reg); else await sr.JornadaAnual.create(reg);
     return Response.json({ ...dados, assistida: !!cache?.assistida_em });
   } catch (error: any) {

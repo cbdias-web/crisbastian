@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
-import { calcularJornada, carregarComuns, usuarioDoVendedor } from '../../shared/retrospectiva.ts';
+import { calcularJornada, carregarComuns, usuariosDoVendedor } from '../../shared/retrospectiva.ts';
 
 // Pré-calcula a "Sua Jornada" de todos os gerentes/vendedores ativos (rotina diária em dez/jan),
 // para que a retrospectiva abra na hora quando o usuário entra no portal.
@@ -17,9 +17,9 @@ Deno.serve(async (req) => {
     let ok = 0; const falhas: string[] = [];
     for (const v of ativos) {
       try {
-        const user = usuarioDoVendedor(comuns, v);
-        const dados = await calcularJornada(sr, comuns, v, user, ano);
-        const reg = { vendedor_id: v.id, user_id: user?.id || '', ano, dados, calculado_em: new Date().toISOString() };
+        const contas = usuariosDoVendedor(comuns, v);
+        const dados = await calcularJornada(sr, comuns, v, contas, ano);
+        const reg = { vendedor_id: v.id, user_id: contas[0]?.id || '', ano, dados, calculado_em: new Date().toISOString() };
         const ex = existentes.find((e: any) => e.vendedor_id === v.id);
         if (ex) await sr.JornadaAnual.update(ex.id, reg); else await sr.JornadaAnual.create(reg);
         ok++;
