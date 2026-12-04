@@ -678,6 +678,31 @@ function montarCapitulos(d) {
   return caps;
 }
 
+// Capítulo: o perfil do ano — explica por que a moeda caiu daquele lado
+function CapituloPerfil({ selo, moeda, motivo, avancar }) {
+  useEffect(() => {
+    const t = setTimeout(() => confetti({ particleCount: 170, spread: 100, origin: { y: 0.5 }, colors: coresConfete(), zIndex: 3000 }), 900);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Palco acoes={<Aparece atraso={2.4}><BotaoOuro onClick={avancar} className="w-full">Montar meu cartão</BotaoOuro></Aparece>}>
+      <Sobretitulo atraso={0.2}>O seu perfil do ano</Sobretitulo>
+      <motion.div initial={{ scale: 0.3, rotate: -25, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 150, damping: 12, delay: 0.4 }}
+        className="w-32 h-32 rounded-full flex items-center justify-center mb-7"
+        style={{ background: `radial-gradient(circle at 32% 28%, var(--j-brilho), ${OURO} 58%, var(--j-sombra))`, boxShadow: '0 30px 80px -20px rgba(var(--j-rgb),.8), inset 0 0 0 5px rgba(255,255,255,.25)' }}>
+        <span style={{ fontFamily: SERIF, fontSize: moeda.simbolo.length > 1 ? 44 : 62, fontWeight: 700, color: 'rgba(0,0,0,.55)' }}>{moeda.simbolo}</span>
+      </motion.div>
+      <Manchete texto={SELOS[selo].titulo} atraso={0.9} tamanho="clamp(40px, 10.5vw, 60px)" />
+      <Corpo atraso={1.5} className="mt-4">{SELOS[selo].frase}</Corpo>
+      <Aparece atraso={1.9}>
+        <div className="mt-5 rounded-2xl px-4 py-3 bg-white/[0.06] border border-white/10 text-[14px] text-white/80">
+          Por isso a sua moeda foi o <b className="text-white">{moeda.bandeira} {moeda.nome}</b>: {motivo}.
+        </div>
+      </Aparece>
+    </Palco>
+  );
+}
+
 // Capítulo: descubra o seu mês de ouro tocando no gráfico
 function CapituloMes({ v, ano, concluir, avancar, concluido }) {
   const [toque, setToque] = useState(null);
