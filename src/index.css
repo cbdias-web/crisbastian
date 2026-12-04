@@ -609,3 +609,10 @@ main h1 { font-size: 26px !important; line-height: 1.2 !important; font-weight: 
   transform: translateX(-120%); animation: vx-jornada-brilho 3.2s ease-in-out infinite; }
 .vx-jornada-btn:hover { filter: brightness(1.06); }
 @keyframes vx-jornada-brilho { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+/* Sua Jornada — controle deslizante do palpite */
+.jornada-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none;
+  background: linear-gradient(90deg, #D9BE7F 0%, #F3DFA8 var(--p, 50%), rgba(255,255,255,.14) var(--p, 50%)); }
+.jornada-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; cursor: grab;
+  background: radial-gradient(circle at 35% 30%, #FFF6DA, #D9BE7F 60%, #8a6d2c); box-shadow: 0 6px 20px rgba(217,190,127,.6), 0 0 0 4px rgba(217,190,127,.2); }
+.jornada-range::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; cursor: grab;
+  background: radial-gradient(circle at 35% 30%, #FFF6DA, #D9BE7F 60%, #8a6d2c); box-shadow: 0 6px 20px rgba(217,190,127,.6); }
