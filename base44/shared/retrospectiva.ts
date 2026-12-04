@@ -233,7 +233,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, usuariosEntr
     contatos: contatosAnterior.filter((c: any) => String(c.data_dia) >= inicio).length,
   };
   const temAnterior = !novato && inicio < `${ano - 1}-12-01` && (anterior.clientes_conquistados > 0 || anterior.contatos > 0 || anterior.recebido > 0);
-  const diasAtePrimeiraVenda = primeiraVenda ? Math.max(0, Math.round((new Date(primeiraVenda.data + 'T12:00:00').getTime() - new Date(inicio + 'T12:00:00').getTime()) / 86400000)) : null;
+  const diasAtePrimeiraVenda = inicioConhecido && primeiraVenda ? Math.max(0, Math.round((new Date(primeiraVenda.data + 'T12:00:00').getTime() - new Date(inicio + 'T12:00:00').getTime()) / 86400000)) : null;
 
   return {
     success: true, disponivel: true, ano, versao: VERSAO_JORNADA,

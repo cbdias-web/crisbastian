@@ -920,9 +920,9 @@ function CenaMontagem({ d, pecas, acertos, perguntas, onRever, onFim }) {
 // ── Hook de dados (pré-carregado pelo Layout ao entrar no portal) ─────────────
 export function useJornada({ ano, vendedorId, habilitado }) {
   return useQuery({
-    queryKey: ['sua-jornada', ano, vendedorId || 'eu'],
+    queryKey: ['sua-jornada', 4, ano, vendedorId || 'eu'],
     enabled: !!habilitado && !!ano,
-    staleTime: 60 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     gcTime: 2 * 60 * 60 * 1000,
     retry: 1,
     refetchOnWindowFocus: false,
@@ -943,7 +943,9 @@ export function preCarregarImagensJornada(selo) {
 
 // ── Player principal ─────────────────────────────────────────────────────────
 export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
-  const { data: dados, error, isLoading } = useJornada({ ano, vendedorId, habilitado: true });
+  const { data: dados, error, isLoading, refetch } = useJornada({ ano, vendedorId, habilitado: true });
+  // Ao abrir, busca de novo no servidor (que guarda o cálculo): nunca mostra uma versão antiga do navegador
+  useEffect(() => { refetch(); }, [refetch]);
   const capitulos = useMemo(() => (dados?.disponivel ? montarCapitulos(dados) : []), [dados]);
   const [i, setI] = useState(0);
   const [concluidos, setConcluidos] = useState({});
