@@ -52,7 +52,7 @@ const MOEDAS = {
   relacionamento: { simbolo: '₣', nome: 'Franco Suíço', bandeira: '🇨🇭', frase: 'Confiança inabalável. O porto seguro dos seus clientes.' },
   cambio: { simbolo: '€', nome: 'Euro', bandeira: '🇪🇺', frase: 'Cruza fronteiras com naturalidade e fala vários idiomas.' },
   estrategista: { simbolo: '£', nome: 'Libra', bandeira: '🇬🇧', frase: 'Sofisticação e estratégia de longo prazo.' },
-  aprendiz: { simbolo: '₿', nome: 'Bitcoin', bandeira: '🪙', frase: 'Sempre evoluindo, sempre em alta. O futuro é seu.' },
+  aprendiz: { simbolo: 'S$', nome: 'Dólar de Singapura', bandeira: '🇸🇬', frase: 'Disciplina, inovação e crescimento constante. Você não para de evoluir.' },
   presenca: { simbolo: 'R$', nome: 'Real', bandeira: '🇧🇷', frase: 'Presente todos os dias, em cada transação.' },
 };
 
