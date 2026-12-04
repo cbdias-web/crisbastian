@@ -55,7 +55,7 @@ const MOEDAS = {
   prospeccao: { simbolo: '¥', nome: 'Iene', bandeira: '🇯🇵', frase: 'Alto volume e circulação constante. Você não para.' },
   relacionamento: { simbolo: '₣', nome: 'Franco Suíço', bandeira: '🇨🇭', frase: 'Confiança inabalável. O porto seguro dos seus clientes.' },
   cambio: { simbolo: '€', nome: 'Euro', bandeira: '🇪🇺', frase: 'Cruza fronteiras com naturalidade e fala vários idiomas.' },
-  estrategista: { simbolo: '£', nome: 'Libra', bandeira: '🇬🇧', frase: 'Sofisticação e estratégia de longo prazo.' },
+  estrategista: { simbolo: '£', nome: 'Libra', bandeira: '🇬🇧', frase: 'Sofisticação e estratégia de longo prazo.', artigo: 'a' },
   aprendiz: { simbolo: 'S$', nome: 'Dólar de Singapura', bandeira: '🇸🇬', frase: 'Disciplina, inovação e crescimento constante. Você não para de evoluir.' },
   presenca: { simbolo: 'R$', nome: 'Real', bandeira: '🇧🇷', frase: 'Presente todos os dias, em cada transação.' },
 };
@@ -446,7 +446,7 @@ function montarCapitulos(d) {
           <Aparece atraso={2.2}><div className="text-center">
             <div style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{moeda.bandeira} {moeda.nome}</div>
             <div className="mt-3 text-white/80 text-[16px]">{moeda.frase}</div>
-            <div className="mt-4 text-[13px]" style={{ color: OURO_CLARO }}>Sua jornada agora tem as cores do {moeda.nome}. No final, você descobre por quê.</div>
+            <div className="mt-4 text-[13px]" style={{ color: OURO_CLARO }}>Sua jornada agora tem as cores {moeda.artigo === 'a' ? 'da' : 'do'} {moeda.nome}. No final, você descobre por quê.</div>
           </div></Aparece>
         )}
       </Palco>
@@ -696,7 +696,7 @@ function CapituloPerfil({ selo, moeda, motivo, avancar }) {
       <Corpo atraso={1.5} className="mt-4">{SELOS[selo].frase}</Corpo>
       <Aparece atraso={1.9}>
         <div className="mt-5 rounded-2xl px-4 py-3 bg-white/[0.06] border border-white/10 text-[14px] text-white/80">
-          Por isso a sua moeda foi o <b className="text-white">{moeda.bandeira} {moeda.nome}</b>: {motivo}.
+          Por isso a sua moeda foi {moeda.artigo === 'a' ? 'a' : 'o'} <b className="text-white">{moeda.bandeira} {moeda.nome}</b>: {motivo}.
         </div>
       </Aparece>
     </Palco>
@@ -934,6 +934,10 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
   const [concluidos, setConcluidos] = useState({});
   const [respostas, setRespostas] = useState({});
   const atual = capitulos[i];
+  // Tema: ouro clássico até a moeda ser revelada; depois, o tema da moeda do ano
+  const temaAtivo = dados?.disponivel && concluidos.moeda ? (TEMAS[dados.selo] || TEMAS.vendas) : TEMAS.vendas;
+  temaDoConfete = temaAtivo;
+  const imagemAtual = atual?.imagem ? (String(atual.imagem).startsWith('http') ? atual.imagem : imagemDoTema(temaAtivo, atual.imagem)) : null;
 
   // Avanço automático: depois que o capítulo foi respondido (ou visto, se não tem pergunta),
   // a barra do topo enche e a apresentação segue sozinha. Segurar o dedo/mouse na tela pausa.
@@ -1005,14 +1009,14 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         onPointerDown={segurar} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}
         className="group relative w-full h-full sm:h-[min(94vh,860px)] sm:w-[min(470px,96vw)] sm:rounded-[34px] overflow-hidden select-none"
-        style={{ background: '#070A12', boxShadow: '0 60px 140px -40px rgba(var(--j-rgb),.35), 0 0 0 1px rgba(var(--j-rgb),.18)' }}>
+        style={{ ...varsDoTema(temaAtivo), background: '#070A12', boxShadow: '0 60px 140px -40px rgba(var(--j-rgb),.35), 0 0 0 1px rgba(var(--j-rgb),.18)', transition: 'box-shadow 1s ease' }}>
 
         {/* Cena atual */}
         <AnimatePresence mode="wait">
           <motion.div key={atual?.id || 'carregando'} className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, filter: 'blur(8px)' }} transition={{ duration: 0.55 }}>
-            <Cena imagem={atual?.imagem} foco={atual?.foco} escuro={atual?.imagem ? 0.55 : 0.2}>
-              {!atual?.imagem && <div className="absolute inset-0" style={{ background: 'radial-gradient(90% 60% at 80% 0%, rgba(var(--j-rgb),.22), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(43,179,154,.14), transparent 60%)' }} />}
+            <Cena imagem={imagemAtual} foco={atual?.foco} escuro={imagemAtual ? 0.55 : 0.2}>
+              {!imagemAtual && <div className="absolute inset-0" style={{ background: 'radial-gradient(90% 60% at 80% 0%, rgba(var(--j-rgb),.22), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(43,179,154,.14), transparent 60%)' }} />}
               {(isLoading || (!dados && !error)) && (
                 <div className="h-full flex flex-col items-center justify-center text-center px-8">
                   <motion.div animate={{ rotateY: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }} className="w-20 h-20 rounded-full mb-6"
