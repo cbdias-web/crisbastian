@@ -422,7 +422,7 @@ function montarCapitulos(d) {
     </>
   ) });
 
-  if (p.dias_ativos > 0) caps.push({ id: 'presenca', imagem: IMG.ampulheta, peca: { icone: '⏳', rotulo: `${fmt(p.dias_ativos)} dias` }, interativo: true,
+  if (p.dias_ativos > 0) caps.push({ id: 'presenca', imagem: 'hero', peca: { icone: '⏳', rotulo: `${fmt(p.dias_ativos)} dias` }, interativo: true,
     render: ({ concluir, avancar, concluido }) => (
       <Palco acoes={concluido && <Aparece atraso={0.4}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
         <Palpite sobretitulo="Aquecimento" pergunta={`Em quantos dias de ${ano} você abriu o portal?`} real={p.dias_ativos} max={Math.max(260, p.dias_ativos + 40)} unidade="dias" onFim={concluir}
@@ -446,7 +446,7 @@ function montarCapitulos(d) {
       </Palco>
     ) });
 
-  if (p.top_paginas?.length >= 2) caps.push({ id: 'telas', imagem: IMG.ondas, foco: 'top',
+  if (p.top_paginas?.length >= 2) caps.push({ id: 'telas', imagem: 'hero', foco: 'top',
     render: ({ avancar }) => (
       <Palco acoes={<Aparece atraso={1.6}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
         <Sobretitulo atraso={0.2}>Seu top do portal</Sobretitulo>
@@ -458,7 +458,7 @@ function montarCapitulos(d) {
   if (pr.contatos > 0) {
     const real = pr.contatos;
     const opcoes = real >= 10 ? embaralhar([real, Math.max(1, Math.round(real * 0.55)), Math.round(real * 1.75)].map(fmt)) : null;
-    caps.push({ id: 'prospeccao', imagem: IMG.avioes, peca: { icone: '✈️', rotulo: `${fmt(real)} contatos` }, interativo: !!opcoes,
+    caps.push({ id: 'prospeccao', imagem: 'movimento', peca: { icone: '✈️', rotulo: `${fmt(real)} contatos` }, interativo: !!opcoes,
       render: ({ concluir, avancar, concluido }) => {
         const revelar = <>
           <NumeroGigante><Contador valor={real} /></NumeroGigante>
@@ -487,7 +487,7 @@ function montarCapitulos(d) {
   const tops = rel.top_clientes || [];
   if (rel.interacoes > 0 && tops.length) {
     const opcoes = tops.length >= 3 ? embaralhar(tops.slice(0, 3).map((t) => t.nome)) : null;
-    caps.push({ id: 'relacionamento', imagem: IMG.fios, peca: { icone: '🤝', rotulo: `${fmt(rel.clientes_unicos)} clientes` }, interativo: !!opcoes,
+    caps.push({ id: 'relacionamento', imagem: 'conexao', peca: { icone: '🤝', rotulo: `${fmt(rel.clientes_unicos)} clientes` }, interativo: !!opcoes,
       render: ({ concluir, avancar, concluido }) => {
         const revelar = <>
           <Manchete texto={tops[0].nome} atraso={0.1} tamanho="clamp(30px, 8vw, 44px)" italico />
@@ -507,7 +507,7 @@ function montarCapitulos(d) {
   if (v.produto_top) {
     const outros = (v.produtos_portal || []).filter((x) => x && x !== v.produto_top.produto);
     const opcoes = outros.length >= 1 ? embaralhar([v.produto_top.produto, ...embaralhar(outros).slice(0, 3)]) : null;
-    caps.push({ id: 'produto', imagem: IMG.escada, peca: { icone: '🏆', rotulo: v.produto_top.produto }, interativo: !!opcoes,
+    caps.push({ id: 'produto', imagem: 'conquista', peca: { icone: '🏆', rotulo: v.produto_top.produto }, interativo: !!opcoes,
       render: ({ concluir, avancar, concluido }) => {
         const revelar = <>
           <div className="text-white/60 text-sm mb-1">Seu produto do ano</div>
@@ -530,7 +530,7 @@ function montarCapitulos(d) {
   if (d.comissoes?.total > 0 || v.recebido > 0) caps.push({ id: 'cofre', imagem: IMG.moedas, interativo: true, tempo: 10000,
     render: ({ avancar, concluir }) => <CapituloCofre v={v} comissao={d.comissoes?.total || 0} ano={ano} avancar={avancar} concluir={concluir} /> });
 
-  if (d.metas?.meses_com_meta > 0) caps.push({ id: 'metas', imagem: IMG.alvo, peca: { icone: '🎯', rotulo: `${d.metas.meses_batidos}/${d.metas.meses_com_meta} metas` },
+  if (d.metas?.meses_com_meta > 0) caps.push({ id: 'metas', imagem: 'meta', foco: 'bottom', peca: { icone: '🎯', rotulo: `${d.metas.meses_batidos}/${d.metas.meses_com_meta} metas` },
     render: ({ avancar }) => (
       <Palco acoes={<Aparece atraso={2}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
         <Sobretitulo atraso={0.2}>Metas</Sobretitulo>
@@ -562,7 +562,7 @@ function montarCapitulos(d) {
   if (bonus.length >= 2) caps.push({ id: 'bonus', imagem: null, peca: { icone: '🃏', rotulo: 'bastidores' }, interativo: true,
     render: ({ concluir, avancar, concluido }) => <CapituloCartas bonus={bonus} concluir={concluir} avancar={avancar} concluido={concluido} /> });
 
-  if (v.top_percent) caps.push({ id: 'ranking', imagem: IMG.confete, peca: { icone: '🥇', rotulo: `top ${v.top_percent}%` }, interativo: true,
+  if (v.top_percent) caps.push({ id: 'ranking', imagem: 'celebracao', peca: { icone: '🥇', rotulo: `top ${v.top_percent}%` }, interativo: true,
     render: ({ concluir, avancar, concluido }) => (
       <Palco acoes={concluido && <Aparece atraso={1.6}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
         <Sobretitulo atraso={0.2}>O momento da verdade</Sobretitulo>
