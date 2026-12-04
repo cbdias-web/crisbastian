@@ -36,15 +36,16 @@ const ehDoVendedor = (venda: any, vid: string) =>
 // Dados compartilhados por todos os gerentes (carregados uma vez por execução)
 export async function carregarComuns(sr: any, ano: number) {
   const ini = `${ano}-01-01`, fim = `${ano}-12-31T23:59:59`;
-  const [vendedores, vendasAno, estudos, propostas, cotacoes, usuarios] = await Promise.all([
+  const [vendedores, vendasAno, vendasAnterior, estudos, propostas, cotacoes, usuarios] = await Promise.all([
     sr.Vendedor.list('nome', 1000),
     listAll(sr.Venda, { data: { $gte: ini, $lte: fim } }, 'data').catch(() => []),
+    listAll(sr.Venda, { data: { $gte: `${ano - 1}-01-01`, $lte: `${ano - 1}-12-31T23:59:59` } }, 'data').catch(() => []),
     listAll(sr.EstudoViabilidade, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
     listAll(sr.PropostaTecnica, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
     listAll(sr.CotacaoCambio, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
     sr.User.list('-created_date', 2000).catch(() => []),
   ]);
-  return { vendedores, vendasAno, estudos, propostas, cotacoes, usuarios };
+  return { vendedores, vendasAno, vendasAnterior, estudos, propostas, cotacoes, usuarios };
 }
 
 export function usuarioDoVendedor(comuns: any, v: any) {
@@ -54,11 +55,11 @@ export function usuarioDoVendedor(comuns: any, v: any) {
 
 export async function calcularJornada(sr: any, comuns: any, v: any, user: any, ano: number) {
   const ini = `${ano}-01-01`, fim = `${ano}-12-31T23:59:59`;
-  const { vendedores, vendasAno, estudos, propostas, cotacoes } = comuns;
+  const { vendedores, vendasAno, vendasAnterior = [], estudos, propostas, cotacoes } = comuns;
     const emailsUser = [user?.email, v.email, ...(v.emails_alternativos || [])].filter(Boolean).map((e: string) => e.toLowerCase());
     const idsPessoa = [v.id, user?.id, ...emailsUser].filter(Boolean);
 
-    const [sessoes, navs, contatos, interacoes, leadsConv, comissoes, comissoesEsp, metas, aulas] = await Promise.all([
+    const [sessoes, navs, contatos, interacoes, leadsConv, comissoes, comissoesEsp, metas, aulas, contatosAnterior] = await Promise.all([
       user ? listAll(sr.SessaoUsuario, { user_id: user.id, inicio: { $gte: ini, $lte: fim } }, 'inicio').catch(() => []) : [],
       user ? listAll(sr.NavegacaoUsuario, { user_id: user.id, acessado_em: { $gte: ini, $lte: fim } }, 'acessado_em').catch(() => []) : [],
       listAll(sr.RegistroContato, { vendedor_id: v.id, data_dia: { $gte: ini, $lte: fim } }, 'data_dia').catch(() => []),
@@ -68,6 +69,7 @@ export async function calcularJornada(sr: any, comuns: any, v: any, user: any, a
       listAll(sr.ComissaoEspelhamento, { vendedor_id: v.id }, '-created_date').catch(() => []),
       listAll(sr.Meta, { vendedor_id: v.id }, 'mes').catch(() => []),
       user ? listAll(sr.TreinamentoProgresso, { user_id: user.id }, 'concluido_em').catch(() => []) : [],
+      listAll(sr.RegistroContato, { vendedor_id: v.id, data_dia: { $gte: `${ano - 1}-01-01`, $lte: `${ano - 1}-12-31` } }, 'data_dia', 500, 20000).catch(() => []),
     ]);
 
     // ── Presença no portal
@@ -161,9 +163,24 @@ export async function calcularJornada(sr: any, comuns: any, v: any, user: any, a
     const coruja = horaPico !== null && (horaPico >= 20 || horaPico < 5);
     const madrugador = horaPico !== null && horaPico >= 5 && horaPico < 9;
 
+    // ── Tempo de casa e comparação com o ano anterior
+    const datasEntrada = [user?.created_date, v.created_date].filter(Boolean).map((x: string) => String(x).slice(0, 10)).sort();
+    const desde = datasEntrada[0] || null;
+    const novato = !!desde && Number(desde.slice(0, 4)) >= ano;
+    const minhasAnt = vendasAnterior.filter((x: any) => ehDoVendedor(x, v.id));
+    const novasAnt = minhasAnt.filter((x: any) => x.tipo_venda !== 'recorrencia' && !(num(x.numero_parcela) > 1));
+    const anterior = {
+      clientes_conquistados: new Set(novasAnt.map((x: any) => String(x.cliente || '').trim().toLowerCase()).filter(Boolean)).size,
+      recebido: minhasAnt.reduce((s: number, x: any) => s + num(x.valor), 0),
+      contatos: contatosAnterior.length,
+    };
+    const temAnterior = !novato && (anterior.clientes_conquistados > 0 || anterior.contatos > 0 || anterior.recebido > 0);
+    const diasAtePrimeiraVenda = desde && primeiraVenda ? Math.max(0, Math.round((new Date(primeiraVenda.data + 'T12:00:00').getTime() - new Date(desde + 'T12:00:00').getTime()) / 86400000)) : null;
+
     return {
       success: true, disponivel: true, ano,
-      pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '' },
+      pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '', desde, novato, dias_ate_primeira_venda: diasAtePrimeiraVenda },
+      anterior: temAnterior ? anterior : null,
       presenca: { horas: Math.round(horas), dias_ativos: diasAtivos.size, hora_pico: horaPico, dia_pico: diaPico !== null ? DIAS[diaPico as number] : null, top_paginas: topPaginas, primeiro_acesso: primeiroAcesso, coruja, madrugador },
       prospeccao: { contatos: contatos.length, ligacoes, whatsapp: whats, tempo_medio_primeiro_toque_min: tempoMedioToqueMin, dia_recorde: diaMaisContatos, dia_recorde_qtd: qtdDiaMaisContatos, leads_convertidos: leadsConvertidos },
       relacionamento: { interacoes: interacoes.length, clientes_unicos: clientesUnicos, top_clientes: topClientes, cliente_top: titulo(clienteTop), cliente_top_qtd: qtdClienteTop },
