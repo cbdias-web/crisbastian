@@ -812,7 +812,7 @@ function CartaoFinal({ d, pecas, acertos, perguntas, refCartao }) {
   ].filter(Boolean).slice(0, 4);
   return (
     <div ref={refCartao} className="relative overflow-hidden rounded-[30px] p-6 w-full"
-      style={{ background: 'radial-gradient(120% 80% at 100% 0%, rgba(var(--j-rgb),.38) 0%, transparent 55%), radial-gradient(90% 70% at 0% 100%, #12324a 0%, transparent 60%), #0B111C', border: '1px solid rgba(var(--j-rgb),.45)' }}>
+      style={{ background: 'radial-gradient(120% 80% at 100% 0%, rgba(var(--j-rgb),.38) 0%, transparent 55%), radial-gradient(90% 70% at 0% 100%, var(--j-tinta) 0%, transparent 60%), #0B111C', border: '1px solid rgba(var(--j-rgb),.45)' }}>
       <div data-html2canvas-ignore="true" className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
       <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full flex items-center justify-center"
         style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO_HEX} 25%, ${OURO_HEX} 55%, #7d6026 100%)`, boxShadow: '0 30px 60px -20px rgba(var(--j-rgb),.7)' }}>
