@@ -33,24 +33,40 @@ function somaPor<T>(xs: T[], chave: (x: T) => any, valor: (x: T) => number) {
 const ehDoVendedor = (venda: any, vid: string) =>
   venda.vendedor_id === vid || (Array.isArray(venda.vendedores_ids) && venda.vendedores_ids.some((x: any) => (x?.id || x) === vid));
 
-export async function calcularJornada(sr: any, vendedores: any[], v: any, user: any, ano: number) {
+// Dados compartilhados por todos os gerentes (carregados uma vez por execução)
+export async function carregarComuns(sr: any, ano: number) {
   const ini = `${ano}-01-01`, fim = `${ano}-12-31T23:59:59`;
+  const [vendedores, vendasAno, estudos, propostas, cotacoes, usuarios] = await Promise.all([
+    sr.Vendedor.list('nome', 1000),
+    listAll(sr.Venda, { data: { $gte: ini, $lte: fim } }, 'data').catch(() => []),
+    listAll(sr.EstudoViabilidade, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
+    listAll(sr.PropostaTecnica, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
+    listAll(sr.CotacaoCambio, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
+    sr.User.list('-created_date', 2000).catch(() => []),
+  ]);
+  return { vendedores, vendasAno, estudos, propostas, cotacoes, usuarios };
+}
+
+export function usuarioDoVendedor(comuns: any, v: any) {
+  const emails = [v.email, ...(v.emails_alternativos || [])].filter(Boolean).map((e: string) => e.toLowerCase());
+  return comuns.usuarios.find((u: any) => emails.includes(String(u.email || '').toLowerCase())) || null;
+}
+
+export async function calcularJornada(sr: any, comuns: any, v: any, user: any, ano: number) {
+  const ini = `${ano}-01-01`, fim = `${ano}-12-31T23:59:59`;
+  const { vendedores, vendasAno, estudos, propostas, cotacoes } = comuns;
     const emailsUser = [user?.email, v.email, ...(v.emails_alternativos || [])].filter(Boolean).map((e: string) => e.toLowerCase());
     const idsPessoa = [v.id, user?.id, ...emailsUser].filter(Boolean);
 
-    const [sessoes, navs, contatos, interacoes, leadsConv, vendasAno, comissoes, comissoesEsp, metas, estudos, propostas, cotacoes, aulas] = await Promise.all([
+    const [sessoes, navs, contatos, interacoes, leadsConv, comissoes, comissoesEsp, metas, aulas] = await Promise.all([
       user ? listAll(sr.SessaoUsuario, { user_id: user.id, inicio: { $gte: ini, $lte: fim } }, 'inicio').catch(() => []) : [],
       user ? listAll(sr.NavegacaoUsuario, { user_id: user.id, acessado_em: { $gte: ini, $lte: fim } }, 'acessado_em').catch(() => []) : [],
       listAll(sr.RegistroContato, { vendedor_id: v.id, data_dia: { $gte: ini, $lte: fim } }, 'data_dia').catch(() => []),
       listAll(sr.InteracaoCliente, { vendedor_id: v.id, data_interacao: { $gte: ini, $lte: fim } }, 'data_interacao').catch(() => []),
       listAll(sr.Lead, { vendedor_id: v.id, convertido: true }, '-created_date').catch(() => []),
-      listAll(sr.Venda, { data: { $gte: ini, $lte: fim } }, 'data').catch(() => []),
       listAll(sr.Comissao, { vendedor_id: v.id }, '-created_date').catch(() => []),
       listAll(sr.ComissaoEspelhamento, { vendedor_id: v.id }, '-created_date').catch(() => []),
       listAll(sr.Meta, { vendedor_id: v.id }, 'mes').catch(() => []),
-      listAll(sr.EstudoViabilidade, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
-      listAll(sr.PropostaTecnica, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
-      listAll(sr.CotacaoCambio, { created_date: { $gte: ini, $lte: fim } }, 'created_date').catch(() => []),
       user ? listAll(sr.TreinamentoProgresso, { user_id: user.id }, 'concluido_em').catch(() => []) : [],
     ]);
 
@@ -78,6 +94,7 @@ export async function calcularJornada(sr: any, vendedores: any[], v: any, user: 
 
     // ── Relacionamento
     const [clienteTop, qtdClienteTop] = moda(interacoes.map((i: any) => i.cliente_nome));
+    const topClientes = somaPor(interacoes, (i: any) => i.cliente_nome, () => 1).slice(0, 5).map(([nome, qtd]) => ({ nome: titulo(nome), qtd }));
     const clientesUnicos = new Set(interacoes.map((i: any) => i.cliente_nome).filter(Boolean)).size;
 
     // ── Vendas
@@ -86,8 +103,10 @@ export async function calcularJornada(sr: any, vendedores: any[], v: any, user: 
     const novas = minhas.filter((x: any) => x.tipo_venda !== 'recorrencia' && !(num(x.numero_parcela) > 1));
     const clientesConquistados = new Set(novas.map((x: any) => String(x.cliente || '').trim().toLowerCase()).filter(Boolean)).size;
     const porMes = somaPor(minhas, (x: any) => String(x.data).slice(0, 7), (x: any) => num(x.valor));
-    const melhorMes = porMes[0] ? { mes: MESES[Number(porMes[0][0].slice(5, 7)) - 1], valor: porMes[0][1] } : null;
+    const melhorMes = porMes[0] ? { mes: MESES[Number(porMes[0][0].slice(5, 7)) - 1], indice: Number(porMes[0][0].slice(5, 7)) - 1, valor: porMes[0][1] } : null;
     const porProduto = somaPor(novas.length ? novas : minhas, (x: any) => x.produto, () => 1);
+    const topProdutos = porProduto.slice(0, 5).map(([produto, vendas]) => ({ produto, vendas }));
+    const produtosPortal = somaPor(vendasAno, (x: any) => x.produto, () => 1).slice(0, 8).map(([p]) => p);
     const produtoTop = porProduto[0] ? { produto: porProduto[0][0], vendas: porProduto[0][1] } : null;
     const produtosDiferentes = new Set(minhas.map((x: any) => x.produto).filter(Boolean)).size;
     const primeiraVenda = novas[0] ? { data: novas[0].data, cliente: novas[0].cliente, produto: novas[0].produto } : null;
@@ -147,8 +166,8 @@ export async function calcularJornada(sr: any, vendedores: any[], v: any, user: 
       pessoa: { nome: titulo((user?.nome_tratamento || v.nome || '').split(' ')[0]), nome_completo: titulo(v.nome), time: v.time || '', avatar_url: v.avatar_url || '' },
       presenca: { horas: Math.round(horas), dias_ativos: diasAtivos.size, hora_pico: horaPico, dia_pico: diaPico !== null ? DIAS[diaPico as number] : null, top_paginas: topPaginas, primeiro_acesso: primeiroAcesso, coruja, madrugador },
       prospeccao: { contatos: contatos.length, ligacoes, whatsapp: whats, tempo_medio_primeiro_toque_min: tempoMedioToqueMin, dia_recorde: diaMaisContatos, dia_recorde_qtd: qtdDiaMaisContatos, leads_convertidos: leadsConvertidos },
-      relacionamento: { interacoes: interacoes.length, clientes_unicos: clientesUnicos, cliente_top: clienteTop, cliente_top_qtd: qtdClienteTop },
-      vendas: { lancamentos: minhas.length, clientes_conquistados: clientesConquistados, recebido, melhor_mes: melhorMes, produto_top: produtoTop, produtos_diferentes: produtosDiferentes, primeira_venda: primeiraVenda, serie_mensal: serieMensal, top_percent: topPercent },
+      relacionamento: { interacoes: interacoes.length, clientes_unicos: clientesUnicos, top_clientes: topClientes, cliente_top: titulo(clienteTop), cliente_top_qtd: qtdClienteTop },
+      vendas: { lancamentos: minhas.length, clientes_conquistados: clientesConquistados, recebido, melhor_mes: melhorMes, produto_top: produtoTop, top_produtos: topProdutos, produtos_portal: produtosPortal, produtos_diferentes: produtosDiferentes, primeira_venda: primeiraVenda ? { ...primeiraVenda, cliente: titulo(primeiraVenda.cliente) } : null, serie_mensal: serieMensal, top_percent: topPercent },
       comissoes: { total: comissaoTotal },
       metas: { meses_com_meta: metasAno.length, meses_batidos: mesesBatidos },
       estudos: { estudos: meusEstudos.length, propostas: minhasPropostas.length, propostas_aceitas: propostasAceitas },
