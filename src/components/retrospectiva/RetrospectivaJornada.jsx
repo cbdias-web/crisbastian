@@ -152,9 +152,11 @@ const BotaoVidro = ({ children, onClick, className = '' }) => (
 
 // Layout padrão de cena: conteúdo ancorado embaixo, ações no rodapé
 const Palco = ({ children, acoes }) => (
-  <div className="h-full flex flex-col justify-end px-7 pb-8 pt-24">
-    <div>{children}</div>
-    {acoes && <div className="mt-7">{acoes}</div>}
+  <div className="h-full overflow-y-auto overscroll-contain" style={{ scrollbarWidth: 'none' }}>
+    <div className="min-h-full flex flex-col justify-end px-7 pb-8 pt-24">
+      <div>{children}</div>
+      {acoes && <div className="mt-7">{acoes}</div>}
+    </div>
   </div>
 );
 
@@ -689,7 +691,7 @@ function CartaoFinal({ d, pecas, acertos, perguntas, refCartao }) {
   return (
     <div ref={refCartao} className="relative overflow-hidden rounded-[30px] p-6 w-full"
       style={{ background: 'radial-gradient(120% 80% at 100% 0%, #4a3a14 0%, transparent 55%), radial-gradient(90% 70% at 0% 100%, #12324a 0%, transparent 60%), #0B111C', border: '1px solid rgba(217,190,127,.45)' }}>
-      <div className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
+      <div data-html2canvas-ignore="true" className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
       <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full flex items-center justify-center"
         style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO} 25%, ${OURO} 55%, #7d6026 100%)`, boxShadow: '0 30px 60px -20px rgba(217,190,127,.7)' }}>
         <span style={{ fontFamily: SERIF, fontSize: moeda.simbolo.length > 1 ? 46 : 64, fontWeight: 700, color: '#4a3712', marginTop: 18, marginRight: 14 }}>{moeda.simbolo}</span>
