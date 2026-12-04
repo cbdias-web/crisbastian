@@ -499,8 +499,8 @@ function montarCapitulos(d) {
   if (v.recebido > 0 && v.melhor_mes) caps.push({ id: 'mes', imagem: null, peca: { icone: '📈', rotulo: v.melhor_mes.mes }, interativo: true,
     render: ({ concluir, avancar, concluido }) => <CapituloMes v={v} ano={ano} concluir={concluir} avancar={avancar} concluido={concluido} /> });
 
-  if (d.comissoes?.total > 0 || v.recebido > 0) caps.push({ id: 'cofre', imagem: IMG.moedas,
-    render: ({ avancar }) => <CapituloCofre v={v} comissao={d.comissoes?.total || 0} ano={ano} avancar={avancar} /> });
+  if (d.comissoes?.total > 0 || v.recebido > 0) caps.push({ id: 'cofre', imagem: IMG.moedas, interativo: true, tempo: 10000,
+    render: ({ avancar, concluir }) => <CapituloCofre v={v} comissao={d.comissoes?.total || 0} ano={ano} avancar={avancar} concluir={concluir} /> });
 
   if (d.metas?.meses_com_meta > 0) caps.push({ id: 'metas', imagem: IMG.alvo, peca: { icone: '🎯', rotulo: `${d.metas.meses_batidos}/${d.metas.meses_com_meta} metas` },
     render: ({ avancar }) => (
@@ -629,7 +629,7 @@ function CapituloMes({ v, ano, concluir, avancar, concluido }) {
 }
 
 // Capítulo: o cofre (valores em R$ — só para o próprio usuário, fora do cartão compartilhável)
-function CapituloCofre({ v, comissao, ano, avancar }) {
+function CapituloCofre({ v, comissao, ano, avancar, concluir }) {
   const [aberto, setAberto] = useState(false);
   return (
     <Palco acoes={aberto && <Aparece atraso={2}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
@@ -638,7 +638,7 @@ function CapituloCofre({ v, comissao, ano, avancar }) {
         <>
           <Manchete texto="Os números que só você vai ver." atraso={0.3} tamanho="clamp(30px, 7.6vw, 42px)" />
           <Corpo atraso={0.8} className="mt-3">Os valores em reais ficam aqui, no seu cofre. Eles não aparecem no cartão que você pode compartilhar.</Corpo>
-          <Aparece atraso={1.2}><div className="mt-8"><BotaoVidro onClick={() => setAberto(true)} className="w-full">🔐 Abrir o cofre</BotaoVidro></div></Aparece>
+          <Aparece atraso={1.2}><div className="mt-8"><BotaoVidro onClick={() => { setAberto(true); concluir(); }} className="w-full">🔐 Abrir o cofre</BotaoVidro></div></Aparece>
         </>
       ) : (
         <>
@@ -813,7 +813,17 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
   const [respostas, setRespostas] = useState({});
   const atual = capitulos[i];
 
-  const ir = useCallback((n) => setI((x) => Math.max(0, Math.min(capitulos.length - 1, x + n))), [capitulos.length]);
+  // Avanço automático: depois que o capítulo foi respondido (ou visto, se não tem pergunta),
+  // a barra do topo enche e a apresentação segue sozinha. Segurar o dedo/mouse na tela pausa.
+  const [auto, setAuto] = useState(0);
+  const autoRef = useRef(0);
+  const [pausado, setPausado] = useState(false);
+  const segurando = useRef(null);
+
+  const ir = useCallback((n) => {
+    autoRef.current = 0; setAuto(0); setPausado(false);
+    setI((x) => Math.max(0, Math.min(capitulos.length - 1, x + n)));
+  }, [capitulos.length]);
   const concluir = useCallback((id, acerto) => {
     setConcluidos((c) => (c[id] ? c : { ...c, [id]: true }));
     if (typeof acerto === 'boolean') setRespostas((r) => (id in r ? r : { ...r, [id]: acerto }));
@@ -837,6 +847,28 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
   const perguntas = Object.keys(respostas).filter((k) => !['ranking', 'moeda', 'bonus'].includes(k));
   const acertos = perguntas.filter((k) => respostas[k]).length;
   const podeAvancar = atual && !atual.final && (!atual.interativo || concluidos[atual.id]);
+  const autoAtivo = !!(atual && !atual.final && atual.id !== 'abertura' && concluidos[atual.id]);
+  // Tempo de leitura: capítulos sem pergunta já começam a contar ao aparecer, então ganham mais fôlego
+  const duracaoAuto = atual?.tempo || (atual?.interativo ? 9000 : 11000);
+
+  useEffect(() => {
+    if (!autoAtivo || pausado) return;
+    let raf; let parado = false;
+    const inicio = performance.now() - autoRef.current * duracaoAuto;
+    const passo = (t) => {
+      if (parado) return;
+      if (document.hidden) { raf = requestAnimationFrame(passo); return; }
+      const p = Math.min(1, (t - inicio) / duracaoAuto);
+      autoRef.current = p; setAuto(p);
+      if (p >= 1) { ir(1); return; }
+      raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => { parado = true; cancelAnimationFrame(raf); };
+  }, [i, autoAtivo, pausado, duracaoAuto, ir]);
+
+  const segurar = () => { clearTimeout(segurando.current); segurando.current = setTimeout(() => setPausado(true), 220); };
+  const soltar = () => { clearTimeout(segurando.current); setPausado(false); };
 
   const marcarAssistida = () => {
     if (vendedorId) return; // prévia do admin não conta
@@ -849,6 +881,7 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center" style={{ background: 'rgba(2,4,9,.94)', backdropFilter: 'blur(14px)' }}>
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        onPointerDown={segurar} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}
         className="relative w-full h-full sm:h-[min(94vh,860px)] sm:w-[min(470px,96vw)] sm:rounded-[34px] overflow-hidden select-none"
         style={{ background: '#070A12', boxShadow: '0 60px 140px -40px rgba(217,190,127,.35), 0 0 0 1px rgba(217,190,127,.18)' }}>
 
@@ -887,11 +920,17 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
           <div className="absolute top-0 inset-x-0 z-30 flex gap-1 px-4 pt-4">
             {capitulos.map((c, k) => (
               <div key={c.id} className="h-[3px] flex-1 rounded-full bg-white/15 overflow-hidden">
-                <motion.div className="h-full rounded-full" style={{ background: k === i ? OURO_CLARO : '#fff' }}
-                  animate={{ width: k < i ? '100%' : k === i ? (concluidos[c.id] || c.final ? '100%' : '35%') : '0%' }} transition={{ duration: 0.6 }} />
+                {k === i && autoAtivo
+                  ? <div className="h-full rounded-full" style={{ background: OURO_CLARO, width: `${25 + auto * 75}%` }} />
+                  : <motion.div className="h-full rounded-full" style={{ background: k === i ? OURO_CLARO : '#fff' }}
+                    animate={{ width: k < i ? '100%' : k === i ? (c.final ? '100%' : '25%') : '0%' }} transition={{ duration: 0.6 }} />}
               </div>
             ))}
           </div>
+        )}
+
+        {pausado && autoAtivo && (
+          <div className="absolute top-[66px] left-1/2 -translate-x-1/2 z-30 rounded-full px-3 py-1 text-[11px] font-semibold text-white/85 bg-black/40 backdrop-blur">⏸ Pausado · solte para continuar</div>
         )}
 
         {/* Topo */}
