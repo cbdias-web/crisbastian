@@ -796,6 +796,12 @@ export default function Vendedores() {
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1a3150]" />
                 </div>
                 <div>
+                  <label className="text-xs font-medium text-gray-500 mb-1 block">Início na empresa</label>
+                  <input type="date" value={form.data_inicio || ""} onChange={e => setForm(p => ({ ...p, data_inicio: e.target.value }))}
+                    title="Usado na retrospectiva Sua Jornada: só conta o que aconteceu a partir desta data. Em branco = data da primeira conta no portal."
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1a3150]" />
+                </div>
+                <div>
                   <label className="text-xs font-medium text-gray-500 mb-1 block">Status</label>
                   <select value={form.ativo === false ? "inativo" : "ativo"} onChange={e => setForm(p => ({ ...p, ativo: e.target.value === "ativo" }))}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1a3150] bg-white">
