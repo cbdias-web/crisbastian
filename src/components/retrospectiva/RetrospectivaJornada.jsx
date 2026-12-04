@@ -411,16 +411,59 @@ function montarCapitulos(d) {
   const nome = d.pessoa?.nome || '';
   const selo = d.selo || 'presenca';
 
+  const pes = d.pessoa || {};
+  const anoEntrada = pes.desde ? Number(String(pes.desde).slice(0, 4)) : null;
+  const anosDeCasa = anoEntrada ? Math.max(0, ano - anoEntrada) : 0;
   caps.push({ id: 'abertura', imagem: IMG.ondas, render: ({ avancar }) => (
     <>
       <Faixa texto={String(ano)} />
       <Palco acoes={<Aparece atraso={1.8}><BotaoOuro onClick={avancar} className="w-full">Começar minha jornada</BotaoOuro></Aparece>}>
         <Sobretitulo atraso={0.3}>Villela Exchange apresenta</Sobretitulo>
-        <Manchete texto={`${nome ? nome + ', ' : ''}${ano} teve a sua assinatura.`} atraso={0.5} tamanho="clamp(40px, 10vw, 58px)" />
-        <Corpo atraso={1.3} className="mt-5">Vamos relembrar o seu ano. Vai ter palpite, quiz e algumas surpresas. Cada capítulo concluído vira uma peça do seu cartão final.</Corpo>
+        <Manchete texto={pes.novato
+          ? `${nome ? nome + ', ' : ''}este foi o seu primeiro ano com a gente.`
+          : `${nome ? nome + ', ' : ''}mais um ano de história na Villela Exchange.`} atraso={0.5} tamanho="clamp(38px, 9.6vw, 56px)" />
+        <Corpo atraso={1.3} className="mt-5">{pes.novato
+          ? 'Cada primeira vez conta: o primeiro login, o primeiro cliente, a primeira venda. Vamos relembrar como foi a sua estreia.'
+          : `${anosDeCasa >= 1 ? `Você está com a gente desde ${anoEntrada}. ` : ''}Vamos relembrar o que ${ano} teve de melhor — com palpites, quiz e algumas surpresas.`}</Corpo>
       </Palco>
     </>
   ) });
+
+  const moeda = MOEDAS[selo];
+  caps.push({ id: 'moeda', imagem: IMG.moedas, foco: 'top', interativo: true, tempo: 10000, peca: { icone: moeda.bandeira, rotulo: moeda.nome },
+    render: ({ concluir, avancar, concluido }) => (
+      <Palco acoes={concluido && <Aparece atraso={3}><BotaoOuro onClick={avancar} className="w-full">Seguir com o meu tema</BotaoOuro></Aparece>}>
+        <Sobretitulo atraso={0.2}>Antes de começar</Sobretitulo>
+        {!concluido && <>
+          <Manchete texto={`Se o seu ${ano} fosse uma moeda, qual seria?`} atraso={0.3} tamanho="clamp(30px, 7.6vw, 42px)" />
+          <Corpo atraso={0.9} className="mt-3">Jogue a moeda. Ela vai dar o tom e as cores de toda a sua jornada.</Corpo>
+        </>}
+        <div className="my-7"><MoedaGiratoria moeda={moeda} revelada={concluido} onGirar={() => {
+          concluir(true);
+          setTimeout(() => confetti({ particleCount: 150, spread: 90, origin: { y: 0.45 }, colors: coresConfete(), zIndex: 3000 }), 2100);
+        }} /></div>
+        {concluido && (
+          <Aparece atraso={2.2}><div className="text-center">
+            <div style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{moeda.bandeira} {moeda.nome}</div>
+            <div className="mt-3 text-white/80 text-[16px]">{moeda.frase}</div>
+            <div className="mt-4 text-[13px]" style={{ color: OURO_CLARO }}>Sua jornada agora tem as cores do {moeda.nome}. No final, você descobre por quê.</div>
+          </div></Aparece>
+        )}
+      </Palco>
+    ) });
+
+  if (pes.novato && pes.desde) caps.push({ id: 'estreia', imagem: 'hero', foco: 'bottom', peca: { icone: '🌱', rotulo: 'estreia' },
+    render: ({ avancar }) => (
+      <Palco acoes={<Aparece atraso={2.2}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
+        <Sobretitulo atraso={0.2}>Sua estreia</Sobretitulo>
+        <Manchete texto={`Tudo começou em ${dataBR(pes.desde)}.`} atraso={0.3} tamanho="clamp(32px, 8vw, 46px)" />
+        {pes.dias_ate_primeira_venda !== null && pes.dias_ate_primeira_venda !== undefined && v.primeira_venda ? <>
+          <Corpo atraso={1} className="mt-4">Do primeiro acesso à primeira venda, foram</Corpo>
+          <NumeroGigante atraso={1.2}><Contador valor={pes.dias_ate_primeira_venda} atraso={1.2} /></NumeroGigante>
+          <Corpo atraso={1.5}>dias. O primeiro cliente foi <b className="text-white">{v.primeira_venda.cliente}</b>. Um começo para lembrar.</Corpo>
+        </> : <Corpo atraso={1} className="mt-4">Desde então, você aprendeu o portal, conheceu os produtos e começou a construir a sua carteira. Veja só o que já dá para contar.</Corpo>}
+      </Palco>
+    ) });
 
   if (p.dias_ativos > 0) caps.push({ id: 'presenca', imagem: 'hero', peca: { icone: '⏳', rotulo: `${fmt(p.dias_ativos)} dias` }, interativo: true,
     render: ({ concluir, avancar, concluido }) => (
@@ -562,6 +605,42 @@ function montarCapitulos(d) {
   if (bonus.length >= 2) caps.push({ id: 'bonus', imagem: null, peca: { icone: '🃏', rotulo: 'bastidores' }, interativo: true,
     render: ({ concluir, avancar, concluido }) => <CapituloCartas bonus={bonus} concluir={concluir} avancar={avancar} concluido={concluido} /> });
 
+  const ant = d.anterior;
+  if (ant) {
+    const linhasEvol = [
+      ant.clientes_conquistados > 0 || v.clientes_conquistados > 0 ? { r: 'Clientes conquistados', a: ant.clientes_conquistados, b: v.clientes_conquistados || 0 } : null,
+      ant.contatos > 0 || pr.contatos > 0 ? { r: 'Contatos com leads', a: ant.contatos, b: pr.contatos || 0 } : null,
+      ant.recebido > 0 || v.recebido > 0 ? { r: 'Vendas registradas', a: ant.recebido, b: v.recebido || 0, rs: true } : null,
+    ].filter(Boolean);
+    if (linhasEvol.length) caps.push({ id: 'evolucao', imagem: 'movimento', foco: 'bottom', peca: { icone: '📊', rotulo: `${ano - 1} → ${ano}` },
+      render: ({ avancar }) => (
+        <Palco acoes={<Aparece atraso={2}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
+          <Sobretitulo atraso={0.2}>Você contra você</Sobretitulo>
+          <Manchete texto={`${ano - 1} ou ${ano}: quem venceu?`} atraso={0.3} tamanho="clamp(32px, 8vw, 46px)" />
+          <div className="mt-7 space-y-3">
+            {linhasEvol.map((l, k) => {
+              const delta = l.a > 0 ? Math.round(((l.b - l.a) / l.a) * 100) : null;
+              const f = l.rs ? brl : fmt;
+              return (
+                <Aparece key={l.r} atraso={0.8 + k * 0.25}>
+                  <div className="rounded-2xl p-4 bg-white/[0.06] border border-white/10">
+                    <div className="text-white/60 text-[13px]">{l.r}</div>
+                    <div className="flex items-baseline justify-between gap-3 mt-1">
+                      <div className="text-white/45 text-[15px]">{ano - 1}: {f(l.a)}</div>
+                      <div className="text-white text-[20px] font-bold">{ano}: {f(l.b)}</div>
+                    </div>
+                    {delta !== null && <div className="mt-1 text-[13px] font-bold" style={{ color: delta >= 0 ? OURO_CLARO : 'rgba(255,255,255,.55)' }}>
+                      {delta >= 0 ? `▲ ${delta}% de crescimento` : `▼ ${Math.abs(delta)}% — fôlego para ${ano + 1}`}
+                    </div>}
+                  </div>
+                </Aparece>
+              );
+            })}
+          </div>
+        </Palco>
+      ) });
+  }
+
   if (v.top_percent) caps.push({ id: 'ranking', imagem: 'celebracao', peca: { icone: '🥇', rotulo: `top ${v.top_percent}%` }, interativo: true,
     render: ({ concluir, avancar, concluido }) => (
       <Palco acoes={concluido && <Aparece atraso={1.6}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
@@ -584,27 +663,17 @@ function montarCapitulos(d) {
       </Palco>
     ) });
 
-  caps.push({ id: 'moeda', imagem: IMG.moedas, foco: 'top', interativo: true, peca: { icone: MOEDAS[selo].bandeira, rotulo: MOEDAS[selo].nome },
-    render: ({ concluir, avancar, concluido }) => (
-      <Palco acoes={concluido && <Aparece atraso={2.8}><BotaoOuro onClick={avancar} className="w-full">Montar meu cartão</BotaoOuro></Aparece>}>
-        <Sobretitulo atraso={0.2}>Sua moeda do ano</Sobretitulo>
-        {!concluido && <Manchete texto="Se o seu 2026 fosse uma moeda, qual seria?" atraso={0.3} tamanho="clamp(30px, 7.6vw, 42px)" />}
-        <div className="my-7"><MoedaGiratoria moeda={MOEDAS[selo]} revelada={concluido} onGirar={() => {
-          concluir(true);
-          setTimeout(() => confetti({ particleCount: 150, spread: 90, origin: { y: 0.45 }, colors: coresConfete(), zIndex: 3000 }), 2100);
-        }} /></div>
-        {concluido && <>
-          <Aparece atraso={2.2}><div className="text-center">
-            <div style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{MOEDAS[selo].bandeira} {MOEDAS[selo].nome}</div>
-            <div className="mt-3 text-white/80 text-[16px]">{MOEDAS[selo].frase}</div>
-            <div className="mt-4 inline-block rounded-full px-4 py-1.5 text-[12px] font-bold tracking-wide" style={{ background: 'rgba(var(--j-rgb),.18)', color: OURO_CLARO, border: '1px solid rgba(var(--j-rgb),.4)' }}>
-              PERFIL · {SELOS[selo].titulo.toUpperCase()}
-            </div>
-          </div></Aparece>
-        </>}
-      </Palco>
-    ) });
-
+  const motivoSelo = {
+    vendas: `${fmt(v.clientes_conquistados)} clientes conquistados no ano`,
+    prospeccao: `${fmt(pr.contatos)} contatos com leads no ano`,
+    relacionamento: `${fmt(rel.interacoes)} interações com ${fmt(rel.clientes_unicos)} clientes`,
+    cambio: `${fmt(d.cambio?.cotacoes)} cotações de câmbio emitidas`,
+    estrategista: `${fmt((d.estudos?.estudos || 0) + (d.estudos?.propostas || 0))} estudos e propostas`,
+    aprendiz: `${fmt(d.treinamento?.aulas)} aulas concluídas`,
+    presenca: `${fmt(p.dias_ativos)} dias de portal aberto`,
+  }[selo];
+  caps.push({ id: 'perfil', imagem: 'celebracao', foco: 'top', peca: { icone: '⭐', rotulo: SELOS[selo].titulo },
+    render: ({ avancar }) => <CapituloPerfil selo={selo} moeda={moeda} motivo={motivoSelo} avancar={avancar} /> });
   caps.push({ id: 'montagem', imagem: null, final: true });
   return caps;
 }
