@@ -646,7 +646,7 @@ function montarCapitulos(d) {
       ) });
   }
 
-  if (v.top_percent) caps.push({ id: 'ranking', imagem: 'celebracao', peca: { icone: '🥇', rotulo: `top ${v.top_percent}%` }, interativo: true,
+  if (v.top_percent && v.top_percent <= 50) caps.push({ id: 'ranking', imagem: 'celebracao', peca: { icone: '🥇', rotulo: `top ${v.top_percent}%` }, interativo: true,
     render: ({ concluir, avancar, concluido }) => (
       <Palco acoes={concluido && <Aparece atraso={1.6}><BotaoOuro onClick={avancar} className="w-full">Continuar</BotaoOuro></Aparece>}>
         <Sobretitulo atraso={0.2}>O momento da verdade</Sobretitulo>
@@ -854,7 +854,7 @@ function CartaoFinal({ d, pecas, acertos, perguntas, refCartao }) {
           </div>
         )}
         <div className="mt-4 flex items-center justify-between text-[11px] text-white/50">
-          <span>{d.vendas?.top_percent ? `Top ${d.vendas.top_percent}% em vendas` : `Rumo a ${d.ano + 1}`}</span>
+          <span>{d.vendas?.top_percent && d.vendas.top_percent <= 50 ? `Top ${d.vendas.top_percent}% em vendas` : `Rumo a ${d.ano + 1}`}</span>
           {perguntas > 0 && <span>{acertos}/{perguntas} palpites certos</span>}
         </div>
       </div>
