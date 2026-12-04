@@ -462,6 +462,11 @@ function montarCapitulos(d) {
           <NumeroGigante atraso={1.2}><Contador valor={pes.dias_ate_primeira_venda} atraso={1.2} /></NumeroGigante>
           <Corpo atraso={1.5}>dias. O primeiro cliente foi <b className="text-white">{v.primeira_venda.cliente}</b>. Um começo para lembrar.</Corpo>
         </> : <Corpo atraso={1} className="mt-4">Desde então, você aprendeu o portal, conheceu os produtos e começou a construir a sua carteira. Veja só o que já dá para contar.</Corpo>}
+        {d.carteira_herdada && <Aparece atraso={2}>
+          <div className="mt-5 rounded-2xl px-4 py-3 bg-white/[0.06] border border-white/10 text-[14px] text-white/80">
+            🤝 Você também assumiu uma carteira com <b className="text-white">{fmt(d.carteira_herdada.clientes)} clientes</b>. A partir daqui, contamos só o que aconteceu desde a sua chegada.
+          </div>
+        </Aparece>}
       </Palco>
     ) });
 
@@ -657,7 +662,7 @@ function montarCapitulos(d) {
           <>
             <Corpo>Você ficou entre os</Corpo>
             <NumeroGigante tamanho="clamp(110px, 32vw, 190px)"><Contador valor={v.top_percent} />%</NumeroGigante>
-            <Corpo atraso={0.6}>que mais venderam na Villela Exchange em {ano}.</Corpo>
+            <Corpo atraso={0.6}>que mais venderam na Villela Exchange em {ano}{v.ranking_proporcional ? ' — na média por mês, proporcional ao seu tempo de casa' : ''}.</Corpo>
           </>
         )}
       </Palco>
@@ -707,10 +712,11 @@ function CapituloPerfil({ selo, moeda, motivo, avancar }) {
 function CapituloMes({ v, ano, concluir, avancar, concluido }) {
   const [toque, setToque] = useState(null);
   const serie = v.serie_mensal || [];
-  const max = Math.max(...serie, 1);
+  const max = Math.max(...serie.map((x) => x || 0), 1);
   const certo = v.melhor_mes.indice;
+  const temAntes = serie.some((x) => x === null);
   const escolher = (i) => {
-    if (toque !== null) return;
+    if (toque !== null || serie[i] === null) return;
     setToque(i);
     if (i === certo) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: coresConfete(), zIndex: 3000 });
     concluir(i === certo);
@@ -731,6 +737,13 @@ function CapituloMes({ v, ano, concluir, avancar, concluido }) {
         {serie.map((x, i) => {
           const revelado = toque !== null;
           const ehCerto = i === certo;
+          // Meses antes da chegada do colaborador: tracejados e sem toque
+          if (x === null) return (
+            <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5" title="Antes de você chegar">
+              <div className="w-full rounded-t-lg border border-dashed border-white/15" style={{ height: '18%' }} />
+              <span className="text-[10px] text-white/25">{MESES_CURTOS[i]}</span>
+            </div>
+          );
           return (
             <button key={i} onClick={() => escolher(i)} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5 group">
               <motion.div className="w-full rounded-t-lg relative" initial={{ height: 0 }}
@@ -745,6 +758,7 @@ function CapituloMes({ v, ano, concluir, avancar, concluido }) {
           );
         })}
       </div>
+      {toque === null && temAntes && <div className="mt-3 text-[12px] text-white/45">Os meses tracejados são de antes da sua chegada.</div>}
       {toque !== null && <Corpo atraso={0.8} className="mt-4 text-[15px]">Foram {brl(v.melhor_mes.valor)} em {v.melhor_mes.mes} de {ano}.</Corpo>}
     </Palco>
   );
