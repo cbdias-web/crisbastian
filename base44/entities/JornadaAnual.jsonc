@@ -1,0 +1,56 @@
+{
+  "name": "JornadaAnual",
+  "properties": {
+    "ano": {
+      "type": "number"
+    },
+    "assistida_em": {
+      "description": "Quando o usu\u00e1rio viu a jornada at\u00e9 o fim",
+      "format": "date-time",
+      "type": "string"
+    },
+    "calculado_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "dados": {
+      "description": "N\u00fameros calculados da retrospectiva (Sua Jornada)",
+      "type": "object"
+    },
+    "user_id": {
+      "description": "Usu\u00e1rio do portal ligado ao vendedor",
+      "type": "string"
+    },
+    "vendedor_id": {
+      "description": "Cadastro de Vendedor dono da retrospectiva",
+      "type": "string"
+    }
+  },
+  "required": [
+    "vendedor_id",
+    "ano"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "type": "object"
+}

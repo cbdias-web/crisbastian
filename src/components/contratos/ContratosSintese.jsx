@@ -13,7 +13,18 @@ import { confirmar } from '@/lib/confirmar';
 // situação). O recebido em caixa vem de Vendas — o contrato não substitui a venda.
 // Todo o operacional (PDF, assinatura, cobrança, pagamento, envio para Vendas) fica nas células.
 
-const C = { bg: '#0B111C', card: 'rgba(255,255,255,0.03)', card2: 'rgba(255,255,255,0.05)', input: 'rgba(0,0,0,0.28)', line: 'rgba(255,255,255,0.07)', line2: 'rgba(255,255,255,0.11)', txt: '#F4EFE3', txt2: '#C8D0DC', muted: '#8E97A8', muted2: '#7D8799', acc: '#C9A962', ok: '#8FD9B0', warn: '#E3C982', err: '#F4A3A3' };
+// Superfícies: um véu escuro quase transparente sobre o mapa do fundo, mas com contraste
+// suficiente para a leitura das linhas (o fundo da página continua aparecendo entre os blocos).
+const C = {
+  bg: '#0B111C',
+  card: 'linear-gradient(160deg, rgba(24,33,48,0.86) 0%, rgba(13,19,28,0.90) 100%)',
+  card2: 'rgba(255,255,255,0.05)',
+  cardLista: 'linear-gradient(180deg, rgba(17,24,36,0.93) 0%, rgba(11,16,24,0.95) 100%)',
+  faixa: 'rgba(0,0,0,0.26)',
+  input: 'rgba(0,0,0,0.28)', line: 'rgba(255,255,255,0.08)', line2: 'rgba(255,255,255,0.12)', txt: '#F4EFE3', txt2: '#C8D0DC', muted: '#8E97A8', muted2: '#7D8799', acc: '#C9A962', ok: '#8FD9B0', warn: '#E3C982', err: '#F4A3A3',
+  cardLista: 'linear-gradient(180deg, rgba(18,26,39,0.94) 0%, rgba(11,16,24,0.96) 100%)',
+  banda: 'rgba(3,7,12,0.45)',
+  sombra: '0 20px 40px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.055)' };
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dataBR = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—');
 const SITUACAO = {
@@ -168,7 +179,7 @@ export default function ContratosSintese({ user }) {
             ['Fechado (pago / em Vendas)', brl(totais.valorFechado), null],
             ['Recebido em caixa (Vendas)', brl(totais.recebido), 'vendas vinculadas aos contratos'],
           ].map(([l, v, s]) => (
-            <div key={l} style={{ padding: 16, borderRadius: 18, background: C.card, border: `1px solid ${C.line}` }}>
+            <div key={l} style={{ padding: 16, borderRadius: 18, background: C.card, border: `1px solid ${C.line}`, boxShadow: C.sombra }}>
               <p style={{ fontSize: 12, color: C.muted }}>{l}</p>
               <p style={{ fontSize: 24, fontWeight: 600, color: C.txt, marginTop: 6 }}>{v}</p>
               {s && <p style={{ fontSize: 12, color: C.muted2, marginTop: 2 }}>{s}</p>}
@@ -202,8 +213,8 @@ export default function ContratosSintese({ user }) {
           </button>
         </div>
 
-        <div style={{ borderRadius: 18, background: C.card, border: `1px solid ${C.line}`, overflow: 'hidden' }}>
-          <div className="vx-sint-row" style={{ padding: '10px 18px', fontSize: 11, color: C.muted2, textTransform: 'uppercase', letterSpacing: '.05em' }}>
+        <div style={{ borderRadius: 18, background: C.cardLista, border: `1px solid ${C.line2}`, overflow: 'hidden', boxShadow: C.sombra, backdropFilter: 'blur(10px)' }}>
+          <div className="vx-sint-row" style={{ padding: '10px 18px', fontSize: 11, color: C.muted2, textTransform: 'uppercase', letterSpacing: '.05em', background: C.banda, borderBottom: `1px solid ${C.line2}` }}>
             <span>Cliente</span><span>Produto</span><span className="vx-sint-hide">Condições negociadas</span><span style={{ textAlign: 'right' }}>Negociado</span><span style={{ textAlign: 'right' }}>Recebido</span><span>Situação</span><span />
           </div>
           <style>{`.vx-sint-row{display:grid;grid-template-columns:2.2fr 1fr 2fr 1fr 1fr 1.3fr 64px;gap:12px;align-items:center}@media(max-width:1000px){.vx-sint-row{grid-template-columns:2fr 1fr 1fr 1fr 64px}.vx-sint-hide,.vx-sint-row>span:nth-child(5){display:none}}`}</style>
