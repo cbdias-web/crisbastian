@@ -14,7 +14,7 @@ const PAGINAS: Record<string, string> = {
   Espelhamentos: 'Espelhamentos', Comunicados: 'Comunicados', Suporte: 'Suporte', Manual: 'Manual',
 };
 
-const titulo = (s: any) => String(s || '').toLowerCase().replace(/(^|\s)(\S)/g, (_m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, (m) => m.toLowerCase());
+const titulo = (s: any) => String(s || '').toLowerCase().replace(/(^|\s)(\S)/g, (_m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, (m) => m.toLowerCase()).replace(/\b(Ltda|Sa|S\/a|Me|Epp|Eireli|Mei|Slu)\b/g, (m) => m.toUpperCase());
 const num = (v: any) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const noAno = (d: any, ano: number) => typeof d === 'string' && d.slice(0, 4) === String(ano);
 const localDate = (iso: string) => new Date(new Date(iso).getTime() + TZ_OFFSET_H * 3600_000);
