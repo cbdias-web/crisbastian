@@ -13,8 +13,12 @@ import { X, ChevronLeft, ChevronRight, Download, RotateCcw, Sparkles, Loader2, C
 // de peças que se monta até o cartão final compartilhável.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const OURO = '#D9BE7F';
-const OURO_CLARO = '#F3DFA8';
+// Cores do tema ativo (variáveis CSS definidas no painel; padrão = ouro clássico)
+const OURO = 'var(--j-acc)';
+const OURO_CLARO = 'var(--j-claro)';
+// Moedas são sempre de ouro, independentemente do tema
+const OURO_HEX = '#D9BE7F';
+const OURO_CLARO_HEX = '#F3DFA8';
 const SERIF = "'Fraunces', 'Playfair Display', Georgia, serif";
 const MIDIA = 'https://media.base44.com/images/public/698a1739c50002e4d14fa547/';
 export const IMAGENS_JORNADA = {
@@ -130,7 +134,7 @@ function Cena({ imagem, foco = 'center', children, escuro = 0.55 }) {
 const Faixa = ({ texto }) => (
   <div className="absolute left-0 right-0 overflow-hidden pointer-events-none" style={{ top: '18%' }}>
     <motion.div className="whitespace-nowrap" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-      style={{ fontFamily: SERIF, fontSize: 120, fontStyle: 'italic', fontWeight: 300, color: 'transparent', WebkitTextStroke: '1px rgba(217,190,127,.28)', lineHeight: 1 }}>
+      style={{ fontFamily: SERIF, fontSize: 120, fontStyle: 'italic', fontWeight: 300, color: 'transparent', WebkitTextStroke: '1px rgba(var(--j-rgb),.28)', lineHeight: 1 }}>
       {Array.from({ length: 6 }).map(() => texto + ' · ').join('')}
     </motion.div>
   </div>
@@ -139,7 +143,7 @@ const Faixa = ({ texto }) => (
 const BotaoOuro = ({ children, onClick, className = '', disabled }) => (
   <motion.button whileTap={{ scale: 0.96 }} whileHover={{ scale: 1.02 }} onClick={onClick} disabled={disabled}
     className={`relative overflow-hidden rounded-full px-7 py-3.5 text-[15px] font-bold disabled:opacity-40 ${className}`}
-    style={{ color: '#0B111C', background: `linear-gradient(135deg, #FBF0CF 0%, ${OURO} 50%, #9c7a33 100%)`, boxShadow: '0 18px 40px -16px rgba(217,190,127,.8), inset 0 1px 0 rgba(255,255,255,.6)' }}>
+    style={{ color: '#0B111C', background: `linear-gradient(135deg, var(--j-brilho) 0%, ${OURO} 50%, var(--j-sombra) 100%)`, boxShadow: '0 18px 40px -16px rgba(var(--j-rgb),.8), inset 0 1px 0 rgba(255,255,255,.6)' }}>
     <span className="relative z-10 flex items-center justify-center gap-2">{children}</span>
     <motion.span className="absolute inset-0" style={{ background: 'linear-gradient(110deg, transparent 30%, rgba(255,255,255,.6) 50%, transparent 70%)' }}
       animate={{ x: ['-120%', '120%'] }} transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.2 }} />
@@ -169,7 +173,7 @@ function Quiz({ pergunta, opcoes, correta, onFim, revelar, sobretitulo, atrasoIn
   const responder = (o) => {
     if (escolha !== null) return;
     setEscolha(o);
-    if (o === correta) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: [OURO, OURO_CLARO, '#fff'], zIndex: 3000 });
+    if (o === correta) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: coresConfete(), zIndex: 3000 });
     onFim?.(o === correta);
   };
   return (
@@ -182,7 +186,7 @@ function Quiz({ pergunta, opcoes, correta, onFim, revelar, sobretitulo, atrasoIn
             {opcoes.map((o, i) => (
               <Aparece key={o} atraso={atrasoInicial + 0.6 + i * 0.09} y={14}>
                 <motion.button whileTap={{ scale: 0.98 }} whileHover={{ x: 4 }} onClick={() => responder(o)}
-                  className="w-full text-left rounded-2xl px-5 py-4 border border-white/15 bg-white/[0.06] backdrop-blur-md text-white text-[16px] font-semibold flex items-center gap-3 hover:border-[#D9BE7F]/60">
+                  className="w-full text-left rounded-2xl px-5 py-4 border border-white/15 bg-white/[0.06] backdrop-blur-md text-white text-[16px] font-semibold flex items-center gap-3 j-borda-hover">
                   <span className="w-7 h-7 rounded-full border border-white/25 flex items-center justify-center text-[12px] text-white/70">{'ABCD'[i]}</span>
                   {o}
                 </motion.button>
@@ -212,7 +216,7 @@ function Palpite({ pergunta, sobretitulo, real, max, unidade, onFim, revelar }) 
   const perto = diff <= Math.max(3, real * 0.15);
   const confirmar = () => {
     setConfirmado(true);
-    if (perto) confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: [OURO, OURO_CLARO, '#fff'], zIndex: 3000 });
+    if (perto) confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: coresConfete(), zIndex: 3000 });
     onFim?.(perto);
   };
   if (confirmado) return (
@@ -269,7 +273,7 @@ function SegurarParaRevelar({ rotulo = 'Segure para revelar', onRevelar }) {
           <circle cx="50" cy="50" r="46" fill="none" stroke={OURO} strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p)} />
         </svg>
         <motion.div className="absolute inset-3 rounded-full flex items-center justify-center" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.4, repeat: Infinity }}
-          style={{ background: `radial-gradient(circle at 35% 30%, #FBF0CF, ${OURO} 60%, #8a6d2c)` }}>
+          style={{ background: `radial-gradient(circle at 35% 30%, var(--j-brilho), ${OURO} 60%, var(--j-sombra))` }}>
           <Sparkles className="w-8 h-8 text-[#0B111C]" />
         </motion.div>
       </button>
@@ -313,8 +317,8 @@ function MoedaGiratoria({ moeda, revelada, onGirar }) {
         {[0, 180].map((rot) => (
           <div key={rot} className="absolute inset-0 rounded-full flex items-center justify-center"
             style={{ transform: `rotateY(${rot}deg)`, backfaceVisibility: 'hidden',
-              background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO} 25%, ${OURO} 55%, #7d6026 100%)`,
-              boxShadow: 'inset 0 0 0 6px rgba(255,255,255,.25), inset 0 0 0 10px rgba(125,96,38,.5), 0 40px 80px -30px rgba(217,190,127,.8)' }}>
+              background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO_HEX} 25%, ${OURO_HEX} 55%, #7d6026 100%)`,
+              boxShadow: 'inset 0 0 0 6px rgba(255,255,255,.25), inset 0 0 0 10px rgba(125,96,38,.5), 0 40px 80px -30px rgba(var(--j-rgb),.8)' }}>
             {rot === 0
               ? <span style={{ fontFamily: SERIF, fontSize: 70, fontWeight: 700, color: '#5a4418' }}>?</span>
               : <span style={{ fontFamily: SERIF, fontSize: moeda.simbolo.length > 1 ? 58 : 84, fontWeight: 700, color: '#4a3712', textShadow: '0 1px 0 rgba(255,255,255,.5)' }}>{moeda.simbolo}</span>}
@@ -334,8 +338,8 @@ function CartaVirar({ frente, verso, atraso = 0, onVirar }) {
       <div style={{ perspective: 800 }} className="h-[112px]">
         <motion.button onClick={() => { if (!virada) { setVirada(true); onVirar?.(); } }} className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}
           animate={{ rotateY: virada ? 180 : 0 }} transition={{ duration: 0.7, ease: [0.3, 1.4, 0.4, 1] }}>
-          <div className="absolute inset-0 rounded-2xl border border-[#D9BE7F]/40 flex flex-col items-center justify-center gap-1.5"
-            style={{ backfaceVisibility: 'hidden', background: 'linear-gradient(150deg, rgba(217,190,127,.22), rgba(255,255,255,.04))' }}>
+          <div className="absolute inset-0 rounded-2xl border j-borda-40 flex flex-col items-center justify-center gap-1.5"
+            style={{ backfaceVisibility: 'hidden', background: 'linear-gradient(150deg, rgba(var(--j-rgb),.22), rgba(255,255,255,.04))' }}>
             <div className="text-2xl">{frente.icone}</div>
             <div className="text-white/80 text-[12px] font-semibold">{frente.rotulo}</div>
           </div>
@@ -515,7 +519,7 @@ function montarCapitulos(d) {
           {Array.from({ length: d.metas.meses_com_meta }).map((_, i) => (
             <motion.div key={i} initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 1 + i * 0.08, type: 'spring', stiffness: 260, damping: 14 }}
               className="aspect-square rounded-full flex items-center justify-center text-sm font-bold"
-              style={i < d.metas.meses_batidos ? { background: `radial-gradient(circle at 35% 30%, #FBF0CF, ${OURO})`, color: '#0B111C' } : { border: '1px dashed rgba(255,255,255,.25)', color: 'rgba(255,255,255,.3)' }}>
+              style={i < d.metas.meses_batidos ? { background: `radial-gradient(circle at 35% 30%, var(--j-brilho), ${OURO})`, color: '#0B111C' } : { border: '1px dashed rgba(255,255,255,.25)', color: 'rgba(255,255,255,.3)' }}>
               {i < d.metas.meses_batidos ? '✓' : ''}
             </motion.div>
           ))}
@@ -543,7 +547,7 @@ function montarCapitulos(d) {
             <Manchete texto="Pronto para saber onde você ficou entre os gerentes?" atraso={0.3} tamanho="clamp(30px, 7.6vw, 42px)" />
             <Aparece atraso={1}><div className="mt-10 mb-4"><SegurarParaRevelar onRevelar={() => {
               concluir(true);
-              confetti({ particleCount: 180, spread: 100, origin: { y: 0.6 }, colors: [OURO, OURO_CLARO, '#fff'], zIndex: 3000 });
+              confetti({ particleCount: 180, spread: 100, origin: { y: 0.6 }, colors: coresConfete(), zIndex: 3000 });
             }} /></div></Aparece>
           </>
         ) : (
@@ -563,13 +567,13 @@ function montarCapitulos(d) {
         {!concluido && <Manchete texto="Se o seu 2026 fosse uma moeda, qual seria?" atraso={0.3} tamanho="clamp(30px, 7.6vw, 42px)" />}
         <div className="my-7"><MoedaGiratoria moeda={MOEDAS[selo]} revelada={concluido} onGirar={() => {
           concluir(true);
-          setTimeout(() => confetti({ particleCount: 150, spread: 90, origin: { y: 0.45 }, colors: [OURO, OURO_CLARO, '#fff'], zIndex: 3000 }), 2100);
+          setTimeout(() => confetti({ particleCount: 150, spread: 90, origin: { y: 0.45 }, colors: coresConfete(), zIndex: 3000 }), 2100);
         }} /></div>
         {concluido && <>
           <Aparece atraso={2.2}><div className="text-center">
             <div style={{ fontFamily: SERIF, fontSize: 44, fontWeight: 600, color: '#fff', lineHeight: 1 }}>{MOEDAS[selo].bandeira} {MOEDAS[selo].nome}</div>
             <div className="mt-3 text-white/80 text-[16px]">{MOEDAS[selo].frase}</div>
-            <div className="mt-4 inline-block rounded-full px-4 py-1.5 text-[12px] font-bold tracking-wide" style={{ background: 'rgba(217,190,127,.18)', color: OURO_CLARO, border: '1px solid rgba(217,190,127,.4)' }}>
+            <div className="mt-4 inline-block rounded-full px-4 py-1.5 text-[12px] font-bold tracking-wide" style={{ background: 'rgba(var(--j-rgb),.18)', color: OURO_CLARO, border: '1px solid rgba(var(--j-rgb),.4)' }}>
               PERFIL · {SELOS[selo].titulo.toUpperCase()}
             </div>
           </div></Aparece>
@@ -590,7 +594,7 @@ function CapituloMes({ v, ano, concluir, avancar, concluido }) {
   const escolher = (i) => {
     if (toque !== null) return;
     setToque(i);
-    if (i === certo) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: [OURO, OURO_CLARO, '#fff'], zIndex: 3000 });
+    if (i === certo) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: coresConfete(), zIndex: 3000 });
     concluir(i === certo);
   };
   return (
@@ -614,9 +618,9 @@ function CapituloMes({ v, ano, concluir, avancar, concluido }) {
               <motion.div className="w-full rounded-t-lg relative" initial={{ height: 0 }}
                 animate={{ height: revelado ? `${Math.max(4, (x / max) * 100)}%` : `${30 + ((i * 37) % 45)}%` }}
                 transition={{ delay: revelado ? i * 0.05 : 0.6 + i * 0.05, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                style={{ background: revelado ? (ehCerto ? `linear-gradient(180deg, ${OURO_CLARO}, ${OURO})` : i === toque ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.16)') : 'rgba(217,190,127,.28)',
-                  boxShadow: revelado && ehCerto ? '0 0 30px rgba(217,190,127,.7)' : 'none' }}>
-                {!revelado && <span className="absolute inset-0 rounded-t-lg opacity-0 group-hover:opacity-100 transition" style={{ background: 'rgba(217,190,127,.5)' }} />}
+                style={{ background: revelado ? (ehCerto ? `linear-gradient(180deg, ${OURO_CLARO}, ${OURO})` : i === toque ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.16)') : 'rgba(var(--j-rgb),.28)',
+                  boxShadow: revelado && ehCerto ? '0 0 30px rgba(var(--j-rgb),.7)' : 'none' }}>
+                {!revelado && <span className="absolute inset-0 rounded-t-lg opacity-0 group-hover:opacity-100 transition" style={{ background: 'rgba(var(--j-rgb),.5)' }} />}
               </motion.div>
               <span className={`text-[10px] ${revelado && ehCerto ? 'font-bold' : ''}`} style={{ color: revelado && ehCerto ? OURO : 'rgba(255,255,255,.5)' }}>{MESES_CURTOS[i]}</span>
             </button>
@@ -647,7 +651,7 @@ function CapituloCofre({ v, comissao, ano, avancar, concluir }) {
             <Corpo atraso={0.3}>em vendas registradas em {ano}.</Corpo>
           </>}
           {comissao > 0 && <Aparece atraso={1}>
-            <div className="mt-7 rounded-3xl p-5 border border-[#D9BE7F]/40" style={{ background: 'linear-gradient(140deg, rgba(217,190,127,.2), rgba(255,255,255,.03))' }}>
+            <div className="mt-7 rounded-3xl p-5 border j-borda-40" style={{ background: 'linear-gradient(140deg, rgba(var(--j-rgb),.2), rgba(255,255,255,.03))' }}>
               <div className="text-white/60 text-[13px]">Suas comissões no ano</div>
               <div style={{ fontFamily: SERIF, fontSize: 40, fontWeight: 600, color: OURO_CLARO, lineHeight: 1.1 }}><Contador valor={comissao} formato={brl} atraso={1.1} /></div>
               <div className="text-white/70 text-[14px] mt-1">Cada contato valeu a pena.</div>
@@ -690,10 +694,10 @@ function CartaoFinal({ d, pecas, acertos, perguntas, refCartao }) {
   ].filter(Boolean).slice(0, 4);
   return (
     <div ref={refCartao} className="relative overflow-hidden rounded-[30px] p-6 w-full"
-      style={{ background: 'radial-gradient(120% 80% at 100% 0%, #4a3a14 0%, transparent 55%), radial-gradient(90% 70% at 0% 100%, #12324a 0%, transparent 60%), #0B111C', border: '1px solid rgba(217,190,127,.45)' }}>
+      style={{ background: 'radial-gradient(120% 80% at 100% 0%, rgba(var(--j-rgb),.38) 0%, transparent 55%), radial-gradient(90% 70% at 0% 100%, #12324a 0%, transparent 60%), #0B111C', border: '1px solid rgba(var(--j-rgb),.45)' }}>
       <div data-html2canvas-ignore="true" className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
       <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full flex items-center justify-center"
-        style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO} 25%, ${OURO} 55%, #7d6026 100%)`, boxShadow: '0 30px 60px -20px rgba(217,190,127,.7)' }}>
+        style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA 0%, ${OURO_CLARO_HEX} 25%, ${OURO_HEX} 55%, #7d6026 100%)`, boxShadow: '0 30px 60px -20px rgba(var(--j-rgb),.7)' }}>
         <span style={{ fontFamily: SERIF, fontSize: moeda.simbolo.length > 1 ? 46 : 64, fontWeight: 700, color: '#4a3712', marginTop: 18, marginRight: 14 }}>{moeda.simbolo}</span>
       </div>
       <div className="relative">
@@ -733,7 +737,7 @@ function CenaMontagem({ d, pecas, acertos, perguntas, onRever, onFim }) {
   useEffect(() => {
     const t = setTimeout(() => {
       setFase('pronto');
-      confetti({ particleCount: 200, spread: 120, origin: { y: 0.5 }, colors: [OURO, OURO_CLARO, '#fff', '#2BB39A'], zIndex: 3000 });
+      confetti({ particleCount: 200, spread: 120, origin: { y: 0.5 }, colors: coresConfete(), zIndex: 3000 });
       onFim?.();
     }, 600 + pecas.length * 260 + 900);
     return () => clearTimeout(t);
@@ -760,8 +764,8 @@ function CenaMontagem({ d, pecas, acertos, perguntas, onRever, onFim }) {
               {pecas.map((p, i) => (
                 <motion.div key={p.id} initial={{ opacity: 0, y: 60, scale: 0.4, rotate: (i % 2 ? 1 : -1) * 25 }} animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
                   transition={{ delay: 0.3 + i * 0.26, type: 'spring', stiffness: 200, damping: 14 }}
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border border-[#D9BE7F]/50"
-                  style={{ background: 'linear-gradient(150deg, rgba(217,190,127,.3), rgba(255,255,255,.04))' }}>{p.icone}</motion.div>
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl border j-borda-50"
+                  style={{ background: 'linear-gradient(150deg, rgba(var(--j-rgb),.3), rgba(255,255,255,.04))' }}>{p.icone}</motion.div>
               ))}
             </div>
             <Loader2 className="w-6 h-6 animate-spin mx-auto mt-8" style={{ color: OURO }} />
@@ -883,18 +887,18 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
       <motion.div initial={{ opacity: 0, scale: 0.96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         onPointerDown={segurar} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}
         className="group relative w-full h-full sm:h-[min(94vh,860px)] sm:w-[min(470px,96vw)] sm:rounded-[34px] overflow-hidden select-none"
-        style={{ background: '#070A12', boxShadow: '0 60px 140px -40px rgba(217,190,127,.35), 0 0 0 1px rgba(217,190,127,.18)' }}>
+        style={{ background: '#070A12', boxShadow: '0 60px 140px -40px rgba(var(--j-rgb),.35), 0 0 0 1px rgba(var(--j-rgb),.18)' }}>
 
         {/* Cena atual */}
         <AnimatePresence mode="wait">
           <motion.div key={atual?.id || 'carregando'} className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, filter: 'blur(8px)' }} transition={{ duration: 0.55 }}>
             <Cena imagem={atual?.imagem} foco={atual?.foco} escuro={atual?.imagem ? 0.55 : 0.2}>
-              {!atual?.imagem && <div className="absolute inset-0" style={{ background: 'radial-gradient(90% 60% at 80% 0%, rgba(217,190,127,.22), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(43,179,154,.14), transparent 60%)' }} />}
+              {!atual?.imagem && <div className="absolute inset-0" style={{ background: 'radial-gradient(90% 60% at 80% 0%, rgba(var(--j-rgb),.22), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(43,179,154,.14), transparent 60%)' }} />}
               {(isLoading || (!dados && !error)) && (
                 <div className="h-full flex flex-col items-center justify-center text-center px-8">
                   <motion.div animate={{ rotateY: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }} className="w-20 h-20 rounded-full mb-6"
-                    style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA, ${OURO} 55%, #7d6026)` }} />
+                    style={{ background: `radial-gradient(circle at 32% 28%, #FFF6DA, ${OURO_HEX} 55%, #7d6026)` }} />
                   <div style={{ fontFamily: SERIF, fontSize: 26, color: '#fff', fontStyle: 'italic' }}>Reunindo o seu ano…</div>
                 </div>
               )}
@@ -947,7 +951,7 @@ export default function RetrospectivaJornada({ ano, vendedorId, onClose }) {
             <AnimatePresence>
               {pecas.map((p) => (
                 <motion.div key={p.id} initial={{ scale: 0, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                  title={p.rotulo} className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] border border-[#D9BE7F]/60"
+                  title={p.rotulo} className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] border j-borda-60"
                   style={{ background: 'rgba(11,17,28,.8)', backdropFilter: 'blur(6px)' }}>{p.icone}</motion.div>
               ))}
             </AnimatePresence>
@@ -978,7 +982,7 @@ export function ConviteJornada({ ano, dados, onAbrir, onDepois }) {
     <div className="fixed inset-0 z-[950] flex items-end sm:items-center justify-center p-0 sm:p-6" style={{ background: 'rgba(2,4,9,.55)', backdropFilter: 'blur(4px)' }} onClick={onDepois}>
       <motion.div onClick={(e) => e.stopPropagation()} initial={{ opacity: 0, y: 60, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className="relative w-full sm:w-[420px] rounded-t-[30px] sm:rounded-[30px] overflow-hidden"
-        style={{ boxShadow: '0 50px 120px -30px rgba(217,190,127,.45), 0 0 0 1px rgba(217,190,127,.3)' }}>
+        style={{ boxShadow: '0 50px 120px -30px rgba(var(--j-rgb),.45), 0 0 0 1px rgba(var(--j-rgb),.3)' }}>
         <div className="relative h-[300px] overflow-hidden">
           <motion.div className="absolute inset-[-6%] bg-cover bg-center" style={{ backgroundImage: `url(${IMG.ondas})` }}
             animate={{ scale: [1.08, 1.18, 1.08] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
