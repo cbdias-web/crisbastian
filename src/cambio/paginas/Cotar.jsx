@@ -13,6 +13,7 @@ import { buildQuotePayload } from '@/cambio/lib/quotePayload';
 import { createQuote, finalizeEmission, openQuotePdf, quoteSummaryText } from '@/cambio/lib/quoteActions';
 import { toArray } from '@/cambio/lib/data';
 import { brl, dateBR, mmss, toNumber } from '@/cambio/lib/format';
+import { rateStatus } from '@/cambio/lib/rateStatus';
 import { useMarket } from '@/cambio/MarketProvider';
 import { useMarketHistory } from '@/cambio/hooks/useMarketHistory';
 import { useCountdown } from '@/cambio/hooks/useCountdown';
@@ -122,6 +123,7 @@ export default function Home() {
   const operation = operationById(form.operationId);
   const rate = market?.rates?.[currency.code] || {};
   const ptax = market?.ptax?.[currency.code];
+  const statusTaxa = rateStatus(market, currency.code);
   const { series } = useMarketHistory(currency.code, period);
 
   const feeCurrency = form.feeCurrency === 'BRL' ? 'BRL' : currency.code;
@@ -172,6 +174,10 @@ export default function Home() {
   const persist = async (status) => {
     if (!form.clientName.trim()) {
       toast.error('Informe o cliente antes de continuar');
+      return null;
+    }
+    if (status === 'emitida' && !statusTaxa.live) {
+      toast.error(`Taxa de mercado não está ao vivo: ${statusTaxa.motivo}. Atualize antes de emitir.`);
       return null;
     }
     if (status === 'emitida' && spreadOutOfRange && !form.notes.trim()) {
@@ -283,6 +289,22 @@ export default function Home() {
           </Button>
         </div>
       </div>
+
+      {!statusTaxa.live && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>
+            <strong>Taxa {currency.code} não está ao vivo</strong> — {statusTaxa.motivo}. A cotação deve usar a
+            taxa de mercado do momento; atualize antes de emitir.
+          </span>
+          <button
+            onClick={() => market?.refresh?.()}
+            className="ml-auto font-semibold underline underline-offset-2"
+          >
+            Atualizar agora
+          </button>
+        </div>
+      )}
 
       {expired && (
         <div className="flex items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-xs text-warning">

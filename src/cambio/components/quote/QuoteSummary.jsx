@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, Lock, LockOpen, RefreshCw, ShieldAlert } f
 import { cn } from '@/lib/utils';
 import { brl, num, pct, clockBR, dateBR, mmss, signedPct } from '@/cambio/lib/format';
 import RateSparkline from '@/cambio/components/quote/RateSparkline';
+import { rateStatus } from '@/cambio/lib/rateStatus';
 
 const Row = ({ label, value, sub, className, valueClassName }) => (
   <div className={cn('flex items-baseline justify-between gap-3 py-1.5', className)}>
@@ -31,6 +32,7 @@ export default function QuoteSummary({
   const isBuy = operation.direction === 'buy';
   const up = Number(rate.pctChange) >= 0;
   const locked = remaining > 0;
+  const statusTaxa = rateStatus(market, currency.code);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_60px_-45px_hsl(var(--foreground)/0.6)]">
@@ -97,8 +99,15 @@ export default function QuoteSummary({
         <div className="mt-3 divide-y divide-border/60">
           <Row
             label={`Taxa de mercado (${isBuy ? 'venda' : 'compra'})`}
-            sub={market?.source && market.source !== 'exemplo' ? `Fonte: ${market.source}` : 'Fonte: dados de exemplo'}
+            sub={
+              statusTaxa.live
+                ? market?.source && market.source !== 'exemplo'
+                  ? `Fonte: ${market.source}`
+                  : 'Fonte: dados de exemplo'
+                : `Não ao vivo · ${statusTaxa.motivo}`
+            }
             value={num(model.baseRate, currency.decimals)}
+            valueClassName={statusTaxa.live ? undefined : 'text-destructive'}
           />
           <Row
             label={`PTAX ${currency.code}`}

@@ -11,6 +11,8 @@ export function useMarketRates() {
     fetchedAt: null,
     source: 'exemplo',
     stale: true,
+    oldData: false,
+    referenceCodes: [],
     marketOpen: false,
     closedSince: null,
   });
@@ -30,6 +32,8 @@ export function useMarketRates() {
           fetchedAt: payload.fetchedAt || new Date().toISOString(),
           source: payload.source || 'AwesomeAPI',
           stale: !!payload.stale,
+          oldData: !!payload.oldData,
+          referenceCodes: payload.referenceCodes || [],
           marketOpen: payload.marketOpen !== false,
           closedSince: payload.closedSince || null,
         });

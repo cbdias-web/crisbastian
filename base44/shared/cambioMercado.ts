@@ -502,7 +502,10 @@ export async function getMarketSnapshot() {
   }
 
   // Último recurso: tabela de referência (valores médios, não a cotação de mercado).
+  // As moedas preenchidas aqui são marcadas em referenceCodes: a cotação precisa
+  // avisar que a taxa não é a do momento.
   const stillMissing = CODES.filter((code) => !rates[code]);
+  const referenceCodes = [];
   if (stillMissing.length) {
     try {
       const reference = await fetchOpenEr();
@@ -513,6 +516,7 @@ export async function getMarketSnapshot() {
       if (Object.keys(fill).length) {
         const hadReal = Object.keys(rates).length > 0;
         rates = { ...rates, ...fill };
+        referenceCodes.push(...Object.keys(fill));
         source = hadReal ? `${source} + open.er-api (referência)` : "open.er-api (referência)";
         usedFallback = true;
       }
@@ -549,6 +553,7 @@ export async function getMarketSnapshot() {
   const data = {
     rates,
     ptax,
+    referenceCodes,
     source,
     stale: !Object.keys(rates).length,
     oldData: tooOld,
