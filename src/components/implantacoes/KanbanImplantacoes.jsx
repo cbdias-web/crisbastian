@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import { User, Calendar, Link2, FileWarning, Clock, AlertTriangle, Crown } from 'lucide-react';
 import { format } from 'date-fns';
 import { registrarRejeicaoComplianceLead } from '@/lib/implantacaoCompliance';
-import { requerAberturaCC } from '@/lib/implantacaoCC';
 import { todayBrasilia } from '@/lib/dateUtils';
 
 const AURORA = {
@@ -52,18 +51,6 @@ export default function KanbanImplantacoes({ implantacoes, onSelectImplantacao, 
 
     try {
       const impl = implantacoes.find(i => i.id === draggableId);
-
-      // ── Trava de workflow: não permite mover de coluna sem o Link de Abertura CC ──
-      // Seleção por lead (requer_abertura_cc); ausente, o padrão por produto decide
-      // (Câmbio, Hora Técnica, Rating etc. dispensam).
-      // Rejeição por Compliance dispensa o Link de Abertura CC (implantação barrada)
-      // Admin move livremente, sem exigir Rate/Link de Abertura CC
-      const isentoTrava = isAdmin || !requerAberturaCC(impl) || novoStatus === 'rejeitado_compliance';
-      if (!isentoTrava && !(impl.link_abertura_cc || '').trim()) {
-        toast.error('Preencha o Link de Abertura CC (e o Rate) antes de mover este lead de status.');
-        onRefresh();
-        return;
-      }
 
       const historicoEntry = {
         status_anterior: impl.status,

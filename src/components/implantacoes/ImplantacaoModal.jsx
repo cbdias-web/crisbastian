@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, Save, Plus, Trash2, CheckCircle2, Circle, Clock, User, Calendar, FileText, AlertTriangle, History, UploadCloud, Link2, FileCheck2, Crown, Percent, ExternalLink, Lock, Edit3, Landmark, Info, Rocket } from 'lucide-react';
+import { X, Save, Plus, Trash2, CheckCircle2, Circle, Clock, User, Calendar, FileText, AlertTriangle, History, UploadCloud, Link2, FileCheck2, Crown, Percent, ExternalLink, Edit3, Landmark, Info, Rocket } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import PainelInteracoesCliente from './PainelInteracoesCliente';
+import ContratoCadastroCliente from './ContratoCadastroCliente';
 import { registrarRejeicaoComplianceLead } from '@/lib/implantacaoCompliance';
 import { requerAberturaCC } from '@/lib/implantacaoCC';
 import { TIPOS_CONTRATO } from '@/lib/tiposContrato';
@@ -105,30 +106,11 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
         data: new Date().toISOString(),
       };
 
-      // ── Trava de workflow: Rate + Link de Abertura CC ──
-      // Seleção por lead (requer_abertura_cc), definida no popup.
-      // Quando ausente, o padrão por produto decide (Câmbio, Hora Técnica etc. dispensam).
+      // Rate / Taxa de Custódia e Link de Abertura CC são registro opcional:
+      // não travam a movimentação do lead nem o acesso ao card.
       const requerCC = requerAberturaCC(form);
       const rateVal = form.rate_custodia != null && form.rate_custodia !== '' ? Number(form.rate_custodia) : null;
       const linkVal = (form.link_abertura_cc || '').trim();
-
-      // Rejeição por Compliance dispensa Rate e Link (implantação barrada)
-      // Admin pode mudar o status/coluna sem preencher Rate e Link
-      if (!isAdmin && requerCC && statusFinal !== 'rejeitado_compliance') {
-        // Rate obrigatório e dentro da faixa 0,01–4
-        if (rateVal == null || isNaN(rateVal) || rateVal < 0.01 || rateVal > 4) {
-          toast.error('Informe o Rate / Taxa de Custódia entre 0,01% e 4,00%.');
-          setSalvando(false);
-          return;
-        }
-        // Mudança de status exige Link de Abertura CC preenchido
-        // (rejeição por Compliance dispensa o link — implantação barrada)
-        if (statusFinal !== implantacao.status && statusFinal !== 'rejeitado_compliance' && !linkVal) {
-          toast.error('Preencha o Link de Abertura CC para mover o lead de status/coluna.');
-          setSalvando(false);
-          return;
-        }
-      }
 
       const updateData = {
         status: statusFinal,
@@ -300,7 +282,7 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
                   </a>
                 )}
                 {form.contrato_id && !form.contrato_url_manual && (
-                  <a href={`/Contratos`} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg transition flex-shrink-0"
+                  <a href={`/Contratos?legado=1&contrato=${form.contrato_id}`} target="_blank" rel="noreferrer" className="text-xs font-semibold px-2.5 py-1.5 rounded-lg transition flex-shrink-0"
                     style={{ background: AURORA.accentDim, color: AURORA.accent }}>
                     Ver contrato
                   </a>
@@ -348,7 +330,10 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
             )}
           </div>
 
-          {/* Rate / Taxa de Custódia + Link de Abertura CC (trava de workflow) */}
+          {/* Contrato completo + cadastro do cliente (leitura pelos implantadores) */}
+          <ContratoCadastroCliente contratoId={form.contrato_id} clienteId={form.cliente_id} cpfCnpj={form.cpf_cnpj} />
+
+          {/* Rate / Taxa de Custódia + Link de Abertura CC (registro opcional) */}
           {(() => {
             const requerCC = requerAberturaCC(form);
             return (
@@ -374,7 +359,7 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
               ) : (
                 <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
                   style={{ background: requerCC ? AURORA.accentDim : 'rgba(96,165,250,0.12)', color: requerCC ? AURORA.accent : '#60a5fa' }}>
-                  {requerCC ? 'Obrigatório' : 'Não aplicável'}
+                  {requerCC ? 'Requer abertura' : 'Não aplicável'}
                 </span>
               )}
             </div>
@@ -390,7 +375,7 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
               {/* Rate / Taxa de Custódia */}
               <div>
                 <label className="block mb-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: AURORA.textMuted }}>
-                  Rate / Taxa de Custódia <span style={{ color: '#f87171' }}>*</span>
+                  Rate / Taxa de Custódia
                 </label>
                 {editing ? (
                   <div className="relative">
@@ -407,42 +392,30 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
                     {form.rate_custodia != null && form.rate_custodia !== '' ? `${Number(form.rate_custodia).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}%` : 'Não informado'}
                   </p>
                 )}
-                <p className="text-[9px] mt-1" style={{ color: AURORA.textMuted }}>Faixa: 0,01% a 4,00%</p>
+                <p className="text-[9px] mt-1" style={{ color: AURORA.textMuted }}>Faixa: 0,01% a 4,00% · registro opcional</p>
               </div>
               {/* Link de Abertura CC */}
               <div>
                 <label className="block mb-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: AURORA.textMuted }}>
-                  Link de Abertura CC <span style={{ color: '#f87171' }}>*</span>
+                  Link de Abertura CC
                 </label>
                 {editing ? (
-                  (() => {
-                    const ratePreenchido = form.rate_custodia != null && form.rate_custodia !== '' && !isNaN(Number(form.rate_custodia)) && Number(form.rate_custodia) >= 0.01 && Number(form.rate_custodia) <= 4;
-                    const linkVal = (form.link_abertura_cc || '').trim();
-                    return (
-                      <div className="flex items-center gap-2">
-                        <div className="relative flex-1">
-                          <input type="url"
-                            value={form.link_abertura_cc || ''}
-                            onChange={e => setForm(f => ({ ...f, link_abertura_cc: e.target.value }))}
-                            placeholder={ratePreenchido ? 'https://...' : 'Preencha o Rate primeiro'}
-                            disabled={!ratePreenchido}
-                            className="w-full px-2 py-1.5 pr-7 text-sm rounded-lg focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            style={{ background: AURORA.bg, border: `1px solid ${ratePreenchido ? AURORA.border : 'rgba(248,113,113,0.3)'}`, color: AURORA.text }} />
-                          {!ratePreenchido && (
-                            <Lock className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3" style={{ color: '#f87171' }} />
-                          )}
-                        </div>
-                        {linkVal && ratePreenchido && (
-                          <a href={linkVal} target="_blank" rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg transition flex-shrink-0"
-                            style={{ background: AURORA.accentDim, color: AURORA.accent }}
-                            title="Abrir link externo">
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
-                    );
-                  })()
+                  <div className="flex items-center gap-2">
+                    <input type="url"
+                      value={form.link_abertura_cc || ''}
+                      onChange={e => setForm(f => ({ ...f, link_abertura_cc: e.target.value }))}
+                      placeholder="https://..."
+                      className="flex-1 w-full px-2 py-1.5 text-sm rounded-lg focus:outline-none"
+                      style={{ background: AURORA.bg, border: `1px solid ${AURORA.border}`, color: AURORA.text }} />
+                    {(form.link_abertura_cc || '').trim() && (
+                      <a href={form.link_abertura_cc} target="_blank" rel="noopener noreferrer"
+                        className="p-1.5 rounded-lg transition flex-shrink-0"
+                        style={{ background: AURORA.accentDim, color: AURORA.accent }}
+                        title="Abrir link externo">
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
                 ) : (
                   form.link_abertura_cc ? (
                     <a href={form.link_abertura_cc} target="_blank" rel="noopener noreferrer"
@@ -455,8 +428,8 @@ export default function ImplantacaoModal({ implantacao, isAdmin, canEdit, user, 
                     <p className="text-sm" style={{ color: AURORA.textMuted }}>Não informado</p>
                   )
                 )}
-                <p className="text-[9px] mt-1" style={{ color: '#fbbf24' }}>
-                  {isAdmin ? 'Obrigatório para os demais perfis — admin pode mover o lead sem preencher' : 'Obrigatório para mover o lead de status/coluna'}
+                <p className="text-[9px] mt-1" style={{ color: AURORA.textMuted }}>
+                  Registro opcional — não impede mover o lead de status/coluna
                 </p>
               </div>
             </div>
