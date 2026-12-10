@@ -782,12 +782,17 @@ Deno.serve(async (req) => {
     // substituir pelos valores negociados no contrato
     if (contrato.tipo === 'MONITORE') {
       const substituicoes: Array<[string, string]> = [];
-      const mensNum = Number(contrato.mensalidade);
-      if (Number.isFinite(mensNum) && mensNum > 0) {
+      const mensBruto = contrato.mensalidade;
+      const mensInformada = mensBruto !== undefined && mensBruto !== null && String(mensBruto).trim() !== '';
+      const mensNum = Number(mensBruto);
+      if (mensInformada && Number.isFinite(mensNum)) {
         substituicoes.push(['R$ 299,90', `R$ ${fmtVal(mensNum)}`]);
       }
-      const rateNum = typeof contrato.rate === 'number' ? contrato.rate : Number(String(contrato.rate ?? '').replace(',', '.'));
-      if (Number.isFinite(rateNum) && rateNum > 0) {
+      // RATE: vale o que foi negociado, inclusive 0,00% (isenção) — só não mexe se o campo não foi informado
+      const rateBruto = contrato.rate;
+      const rateInformado = rateBruto !== undefined && rateBruto !== null && String(rateBruto).trim() !== '';
+      const rateNum = typeof rateBruto === 'number' ? rateBruto : Number(String(rateBruto ?? '').replace(',', '.'));
+      if (rateInformado && Number.isFinite(rateNum)) {
         substituicoes.push(['0,89%', `${rateNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`]);
       }
       const alterados = await substituirTextosNoPdf(pdfDoc, substituicoes);

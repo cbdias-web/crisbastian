@@ -36,8 +36,8 @@ export default function ContratoFinanceiroModelos({ tipo, form, set, selectField
   useEffect(() => {
     if (!isMonitore) return;
     if (String(form.num_parcelas) !== '0') set('num_parcelas', '0');
-    if (!form.mensalidade) set('mensalidade', '299.9');
-    if (!form.rate) set('rate', '0.89');
+    if (form.mensalidade === '' || form.mensalidade == null) set('mensalidade', '299.9');
+    if (form.rate === '' || form.rate == null) set('rate', '0.89');
   }, [isMonitore]);
 
   if (isMonitore) {
