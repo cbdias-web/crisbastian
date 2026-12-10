@@ -44,8 +44,10 @@ Regras obrigatórias:
 - Datas sempre AAAA-MM-DD. Preserve a pontuação original de CPF/CNPJ, CEP e telefones.
 - tipo_documento: RG ou CPF para documento de pessoa física; CONTRATO_SOCIAL para contrato/estatuto/requerimento de empresário; CARTAO_CNPJ para o cartão de inscrição de CNPJ; COMPROVANTE_ENDERECO para conta de consumo/contrato de locação; OUTRO quando não se encaixar.
 - Em CONTRATO_SOCIAL, preencha nome (razão social), cpf_cnpj, responsavel_legal (sócio administrador) e, se aparecer, cpf_responsavel, endereco, cidade, estado e o ramo de atividade em profissao.
+- Em CARTAO_CNPJ, a razão social vai em nome, o CNPJ em cpf_cnpj e o sócio-administrador (quando aparecer no quadro societário) em responsavel_legal.
 - Em COMPROVANTE_ENDERECO, preencha o endereço completo; o nome pode vir vazio se não estiver legível.
-- tipo_pessoa: PJ quando o documento for de empresa (CNPJ, contrato social), PF caso contrário.`;
+- Se o documento for de EMPRESA (PJ), identifique o REPRESENTANTE LEGAL — sócio administrador, administrador ou quem assina pela empresa: o nome vai em responsavel_legal e o CPF dele em cpf_responsavel. O nome da EMPRESA vai sempre em nome; NUNCA coloque o nome do sócio em nome.
+- tipo_pessoa: PJ quando o documento for de empresa (CNPJ, contrato social, cartão CNPJ), PF quando for de pessoa física (RG, CPF, CNH).`;
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -82,12 +84,16 @@ export default async function (req: Request): Promise<Response> {
     if (/^\d{4}-\d{2}-\d{2}$/.test(nasc)) dados.nascimento = nasc;
     const civil = txt(out?.estado_civil);
     if (civil) dados.estado_civil = civil;
-    const tp = out?.tipo_pessoa === 'PJ' ? 'PJ' : out?.tipo_pessoa === 'PF' ? 'PF' : '';
-    if (tp) dados.tipo_pessoa = tp;
 
     const tipo_documento = ['RG', 'CPF', 'CONTRATO_SOCIAL', 'CARTAO_CNPJ', 'COMPROVANTE_ENDERECO'].includes(out?.tipo_documento)
       ? out.tipo_documento
       : 'OUTRO';
+
+    // PF/PJ só é conclusivo nos documentos que identificam o próprio titular
+    // (comprovante de endereço não define se o cadastro é pessoa física ou jurídica).
+    const identificaTitular = ['RG', 'CPF', 'CONTRATO_SOCIAL', 'CARTAO_CNPJ'].includes(tipo_documento);
+    const tp = out?.tipo_pessoa === 'PJ' ? 'PJ' : out?.tipo_pessoa === 'PF' ? 'PF' : '';
+    if (tp && identificaTitular) dados.tipo_pessoa = tp;
 
     return Response.json({ dados, tipo_documento, tipo_pessoa: tp, resumo: txt(out?.resumo) });
   } catch (error) {

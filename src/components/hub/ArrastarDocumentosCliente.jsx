@@ -85,7 +85,7 @@ export default function ArrastarDocumentosCliente({ acc = '#C9A962', tipoPessoa,
           <span style={{ display: 'block', fontSize: 11.5, color: '#8E97A8' }}>
             {tipoPessoa === 'PF'
               ? 'RG/CNH e comprovante de endereço — os dados completam o cadastro sozinhos.'
-              : 'Contrato social, cartão CNPJ, RG/CNH do responsável e comprovante de endereço — os dados completam o cadastro sozinhos.'}
+              : 'Contrato social, cartão CNPJ, RG/CNH do responsável e comprovante de endereço — os dados e o representante legal completam o cadastro sozinhos.'}
           </span>
         </span>
       </label>

@@ -23,7 +23,7 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
   const jornada = JORNADAS[produto];
   const porEstudo = celula.fonte === 'estudo';
   const [cliente, setCliente] = useState(null); // cadastro escolhido da base
-  const [novo, setNovo] = useState({ tipo_pessoa: 'PJ', nome: '', cpf_cnpj: '', email: '', telefone: '', cidade: '', estado: '', responsavel_legal: '' });
+  const [novo, setNovo] = useState({ tipo_pessoa: 'PJ', nome: '', cpf_cnpj: '', email: '', telefone: '', cidade: '', estado: '', responsavel_legal: '', cpf_responsavel: '' });
   const [neg, setNeg] = useState({ valor_estimado: '', data_prevista: '', temperatura: 'Morno', origem: 'Prospecção Ativa', proximo_contato: '', descricao: '' });
   const [salvando, setSalvando] = useState(false);
   const [buscandoCnpj, setBuscandoCnpj] = useState(false);
@@ -52,6 +52,8 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
     setNovo(n => {
       const patch = {};
       for (const [k, v] of Object.entries(dados)) if (v && !String(n[k] ?? '').trim()) patch[k] = v;
+      // PF/PJ vem do próprio documento (RG/CPF, contrato social ou cartão CNPJ) e manda no cadastro
+      if (dados.tipo_pessoa === 'PF' || dados.tipo_pessoa === 'PJ') patch.tipo_pessoa = dados.tipo_pessoa;
       return { ...n, ...patch };
     });
   };
@@ -187,7 +189,11 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
                 <Check className="w-4 h-4" style={{ color: acc }} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold truncate" style={{ color: '#F4EFE3' }}>{cliente.nome}</p>
-                  <p className="text-xs" style={{ color: '#8E97A8' }}>{cliente.cpf_cnpj || 'sem documento'} · carteira {cliente.vendedor_nome || '—'}</p>
+                  <p className="text-xs" style={{ color: '#8E97A8' }}>
+                    {cliente.tipo_pessoa || 'PF'} · {cliente.cpf_cnpj || 'sem documento'}
+                    {cliente.tipo_pessoa === 'PJ' && cliente.responsavel_legal ? ` · resp. legal: ${cliente.responsavel_legal}` : ''}
+                    {' · '}carteira {cliente.vendedor_nome || '—'}
+                  </p>
                 </div>
                 <button onClick={() => setCliente(null)} className="vx-btn vx-btn-ghost" style={{ height: 30, padding: '0 12px', fontSize: 12 }}>Trocar</button>
               </div>
@@ -209,7 +215,10 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
                     <input value={novo.nome} onChange={e => setN({ nome: e.target.value })} style={inp} />
                   </Campo>
                   {novo.tipo_pessoa === 'PJ' && (
-                    <Campo label="Responsável legal" span={2}><input value={novo.responsavel_legal} onChange={e => setN({ responsavel_legal: e.target.value })} style={inp} /></Campo>
+                    <>
+                      <Campo label="Representante legal" span={2}><input value={novo.responsavel_legal} onChange={e => setN({ responsavel_legal: e.target.value })} style={inp} /></Campo>
+                      <Campo label="CPF do representante legal" span={2}><input value={novo.cpf_responsavel} onChange={e => setN({ cpf_responsavel: e.target.value })} style={inp} /></Campo>
+                    </>
                   )}
                   <Campo label="E-mail" span={2}><input type="email" value={novo.email} onChange={e => setN({ email: e.target.value })} style={inp} /></Campo>
                   <Campo label="Telefone / WhatsApp" span={2}><input value={novo.telefone} onChange={e => setN({ telefone: e.target.value })} style={inp} /></Campo>
