@@ -65,11 +65,12 @@ const TIPO_GRADIENT = {
   'MONITORE': 'from-orange-700 to-orange-600',
 };
 
-function calcProgress(form, aba) {
+function calcProgress(form, aba, cortesia = false) {
   const checks = {
     dados: ['nome', 'cpf_cnpj', 'email', 'telefone', 'nascimento', 'profissao', 'estado_civil', 'nacionalidade'],
     endereco: ['cep', 'endereco', 'bairro', 'cidade', 'estado'],
-    financeiro: ['valor_total', 'forma_pagamento'],
+    // Cortesia: não há cobrança, então a forma de pagamento não entra na conta
+    financeiro: cortesia ? ['valor_total'] : ['valor_total', 'forma_pagamento'],
     obs: ['data_contrato'],
     estrutura: ['estrutura_jurisdicao', 'prazo_implantacao_dias', 'local_assinatura'],
   };
@@ -777,7 +778,7 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
             <div className="flex">
               {abas.map((a) => {
                 const Icon = a.icon;
-                const progress = calcProgress(form, a.id);
+                const progress = calcProgress(form, a.id, cortesia);
                 const isActive = aba === a.id;
                 const isDone = progress === 100;
                 const isBloqueada = a.bloqueada;
@@ -1333,7 +1334,7 @@ export default function ContratoForm({ tipo, user, onSaved, onCancel, contratoEx
 
             <div className="flex items-center gap-1.5">
               {abas.map((a) => {
-                const prog = calcProgress(form, a.id);
+                const prog = calcProgress(form, a.id, cortesia);
                 return (
                   <button key={a.id} onClick={() => trocarAba(a.id)}
                     className={`transition-all rounded-full ${aba === a.id ? 'w-6 h-2' : 'w-2 h-2'} ${prog === 100 ? 'bg-emerald-400' : ''}`}

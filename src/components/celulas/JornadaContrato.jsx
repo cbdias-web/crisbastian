@@ -253,7 +253,9 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
     if (d) setForm(f => ({ ...f, nome: f.nome || d.razao_social || '', endereco: f.endereco || [d.endereco, d.numero].filter(Boolean).join(', '), bairro: f.bairro || d.bairro || '', cidade: f.cidade || d.cidade || '', estado: f.estado || d.estado || '', cep: f.cep || d.cep || '' }));
   };
 
-  const faltando = form ? OBRIGATORIOS.filter(([k]) => !String(form[k] ?? '').trim()) : [];
+  // Valor zerado = cortesia: não há cobrança, então a forma de pagamento não é exigida
+  const semCobranca = !(Number(form?.valor_total) > 0);
+  const faltando = form ? OBRIGATORIOS.filter(([k]) => !String(form[k] ?? '').trim() && !(semCobranca && k === 'forma_pagamento')) : [];
 
   // Proposta/análise vigente com valores diferentes do contrato (ex.: nova versão da análise)
   const ROT_DIF = { valor_total: 'Valor total', valor_adesao: 'Entrada', num_parcelas: 'Nº de parcelas', valor_parcela: 'Parcela', forma_pagamento: 'Forma de pagamento', prazo_implantacao_dias: 'Prazo de implantação (dias)' };
@@ -359,7 +361,8 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
 
   // ── 2. PDF
   const gerarPdf = async (alvo = ct) => {
-    const falta = OBRIGATORIOS.filter(([k]) => !String(alvo?.[k] ?? '').trim());
+    const cortesiaAlvo = !(Number(alvo?.valor_total) > 0);
+    const falta = OBRIGATORIOS.filter(([k]) => !String(alvo?.[k] ?? '').trim() && !(cortesiaAlvo && k === 'forma_pagamento'));
     if (falta.length) { toast.error(`Complete antes de gerar o PDF: ${falta.map(x => x[1]).join(', ')}`, { duration: 7000 }); setEditando(true); setAberta(0); return; }
     setOcupado('pdf');
     try {
@@ -576,7 +579,13 @@ export default function JornadaContrato({ contrato: inicial, tipoContrato, clien
               {!isMon && !isGar && <Campo label="Entrada" {...p('valor_adesao', { money: true })} />}
               {!isMon && !isGar && <Campo label="Nº de parcelas" {...p('num_parcelas', { options: PARCELAS.map(n => ({ v: n, l: n === 0 ? 'Sem parcelas (à vista)' : `${n}x` })) })} />}
               {!isMon && !isGar && <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4 }}>Valor da parcela (automático)<input readOnly value={parseInt(form.num_parcelas) > 0 ? brl(form.valor_parcela) : '—'} style={{ ...inp, opacity: 0.8 }} /></label>}
-              <Campo label="Forma de pagamento" {...p('forma_pagamento', { options: FORMAS, req: true })} />
+              {semCobranca ? (
+                <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4 }}>Forma de pagamento
+                  <div style={{ ...inp, display: 'flex', alignItems: 'center', color: C.ok }}>Cortesia — sem cobrança</div>
+                </label>
+              ) : (
+                <Campo label="Forma de pagamento" {...p('forma_pagamento', { options: FORMAS, req: true })} />
+              )}
               <Campo label="Data do 1º pagamento" {...p('data_primeiro_pagamento', { type: 'date' })} />
               {(isMon || parseInt(form.num_parcelas) > 0) && <Campo label={isMon ? '1ª mensalidade' : 'Vencimento da 1ª parcela'} {...p('data_primeira_parcela', { type: 'date' })} />}
               <Campo label="Dia de vencimento" {...p('dia_vencimento', { type: 'number', placeholder: 'Ex.: 10' })} />
