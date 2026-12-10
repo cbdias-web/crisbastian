@@ -45,14 +45,14 @@ function Campo({ label, k, form, set, type = 'text', options, money, span = 1, r
   const estilo = { ...inp, ...(vazio ? { borderColor: 'rgba(244,163,163,.45)' } : {}) };
   return (
     <label style={{ fontSize: 11, color: C.muted, display: 'flex', flexDirection: 'column', gap: 4, gridColumn: `span ${span}` }}>
-      <span>{label}{req && <span style={{ color: C.err }}> *</span>}</span>
+      <span>{label}{money ? ' (R$)' : ''}{req && <span style={{ color: C.err }}> *</span>}</span>
       {options ? (
         <select value={form[k] ?? ''} onChange={e => set(k, e.target.value)} style={estilo}>
           <option value="">Selecione…</option>
           {options.map(o => (typeof o === 'object' ? <option key={o.v} value={o.v}>{o.l}</option> : <option key={o} value={o}>{o}</option>))}
         </select>
       ) : money ? (
-        <CampoMoeda asString value={form[k]} onChange={v => set(k, v)} style={estilo} className="" />
+        <CampoMoeda asString value={form[k]} onChange={v => set(k, v)} style={estilo} className="" prefixo={null} />
       ) : (
         <input type={type} value={form[k] ?? ''} onChange={e => set(k, e.target.value)} onBlur={onBlur} placeholder={placeholder} style={estilo} />
       )}

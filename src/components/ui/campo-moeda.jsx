@@ -59,7 +59,7 @@ export default function CampoMoeda({
         placeholder={placeholder}
         disabled={disabled}
         className={className}
-        style={{ ...(prefixo ? { paddingLeft: '2.4rem' } : {}), ...style }}
+        style={{ ...style, ...(prefixo ? { paddingLeft: '2.4rem' } : {}) }}
         {...rest}
       />
     </div>
