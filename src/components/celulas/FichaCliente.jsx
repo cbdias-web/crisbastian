@@ -213,6 +213,7 @@ function Ficha({ alvo, sp, setSp }) {
     if (!d) return [];
     const l = [];
     const push = (nome, url, origem) => { if (url) l.push({ nome, url, origem }); };
+    (d.cliente?.documentos || []).forEach(x => push(x.nome || x.descricao || 'Documento do cliente', x.url, `Cadastro do cliente · ${x.descricao || 'documento'}`));
     d.estudos.forEach(e => {
       push(e.nda_nome || 'NDA', e.nda_url, `${JORNADAS[e.produto]?.nome || ''} · NDA`);
       push(e.nda_assinado_nome || 'NDA assinado', e.nda_assinado_url, `${JORNADAS[e.produto]?.nome || ''} · NDA`);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { X, Loader2, UserPlus, Check, Search } from 'lucide-react';
@@ -7,6 +7,7 @@ import { resolverVendedorDoUsuarioLogado } from '@/lib/vendedorContrato';
 import { JORNADAS } from '@/lib/celulas';
 import { BuscaCliente, dig, fmtDoc } from './NdaGeradorModal';
 import CampoMoeda from '@/components/ui/campo-moeda';
+import ArrastarDocumentosCliente from '@/components/hub/ArrastarDocumentosCliente';
 
 // Abertura de uma operação dentro da célula: o cliente nasce (ou é escolhido) na base, já na carteira
 // de quem cadastrou, e a operação começa pela negociação (Pipeline) ou pelo estudo de viabilidade.
@@ -26,6 +27,15 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
   const [neg, setNeg] = useState({ valor_estimado: '', data_prevista: '', temperatura: 'Morno', origem: 'Prospecção Ativa', proximo_contato: '', descricao: '' });
   const [salvando, setSalvando] = useState(false);
   const [buscandoCnpj, setBuscandoCnpj] = useState(false);
+  // Documentos do cliente: anexados uma única vez no cadastro e reaproveitados em toda a jornada
+  const [docs, setDocs] = useState([]);
+  const docsRef = useRef([]);
+  const dadosDocRef = useRef({});
+
+  useEffect(() => {
+    docsRef.current = cliente?.documentos || [];
+    setDocs(cliente?.documentos || []);
+  }, [cliente?.id]);
 
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') onClose(); };
@@ -35,6 +45,32 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
 
   const setN = (patch) => setNovo(n => ({ ...n, ...patch }));
   const setG = (patch) => setNeg(n => ({ ...n, ...patch }));
+
+  // Dados lidos do documento: completam o cadastro (só preenchem o que está vazio, sem sobrescrever o que já foi digitado)
+  const receberDados = (dados) => {
+    dadosDocRef.current = { ...dadosDocRef.current, ...dados };
+    setNovo(n => {
+      const patch = {};
+      for (const [k, v] of Object.entries(dados)) if (v && !String(n[k] ?? '').trim()) patch[k] = v;
+      return { ...n, ...patch };
+    });
+  };
+
+  // Documentos anexados: no cliente já cadastrado, grava na hora no cadastro (segue com ele em toda a jornada)
+  const receberDocs = async (lista) => {
+    docsRef.current = lista;
+    setDocs(lista);
+    if (!cliente?.id) return;
+    const patch = { documentos: lista };
+    for (const [k, v] of Object.entries(dadosDocRef.current)) if (v && !String(cliente[k] ?? '').trim()) patch[k] = v;
+    try {
+      await base44.entities.Cliente.update(cliente.id, patch);
+      setCliente(c => ({ ...(c || {}), ...patch }));
+      toast.success('Documentos gravados no cadastro do cliente.');
+    } catch (e) {
+      toast.error('Documento enviado, mas não foi possível gravar no cadastro: ' + (e.message || 'erro'));
+    }
+  };
 
   // Antes de cadastrar, confere se o CPF/CNPJ já existe na base (evita cliente duplicado)
   const conferirDoc = async () => {
@@ -80,10 +116,16 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
           origem: 'nativo',
           responsavel_origem: `${celula.nome} · ${jornada.nome}`,
           observacao: `Cadastro criado na abertura da operação ${jornada.nome}.`,
+          ...(docsRef.current.length ? { documentos: docsRef.current } : {}),
           ...(vendOk ? { vendedor_id: vend.id, vendedor_nome: vend.nome } : {}),
         });
-      } else if (!c.vendedor_id && vendOk) {
-        await base44.entities.Cliente.update(c.id, { vendedor_id: vend.id, vendedor_nome: vend.nome }).catch(() => {});
+      } else {
+        // Cliente da base: guarda os documentos e completa o cadastro com o que veio dos arquivos
+        const patch = {};
+        if (!c.vendedor_id && vendOk) { patch.vendedor_id = vend.id; patch.vendedor_nome = vend.nome; }
+        if (docsRef.current.length && docsRef.current.length !== (c.documentos || []).length) patch.documentos = docsRef.current;
+        for (const [k, v] of Object.entries(dadosDocRef.current)) if (v && !String(c[k] ?? '').trim()) patch[k] = v;
+        if (Object.keys(patch).length) await base44.entities.Cliente.update(c.id, patch).catch(() => {});
       }
       const tipo = c.tipo_pessoa || (dig(c.cpf_cnpj).length === 11 ? 'PF' : 'PJ');
 
@@ -136,6 +178,10 @@ export default function NovaOperacaoModal({ celula, produto, t, onClose, onCriad
         <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-6">
           <section>
             <p style={secao}>1. Cliente</p>
+            <div style={{ marginBottom: 12 }}>
+              <ArrastarDocumentosCliente acc={acc} tipoPessoa={cliente?.tipo_pessoa || novo.tipo_pessoa}
+                documentos={docs} onChange={receberDocs} onDados={receberDados} />
+            </div>
             {cliente ? (
               <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: acc + '14', border: `1px solid ${acc}55` }}>
                 <Check className="w-4 h-4" style={{ color: acc }} />

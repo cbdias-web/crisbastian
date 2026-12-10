@@ -35,6 +35,36 @@
       "description": "CPF do responsavel legal (PJ)",
       "type": "string"
     },
+    "documentos": {
+      "default": [],
+      "description": "Documentos do cliente anexados uma unica vez (identificacao, constituicao da empresa, comprovante de endereco). Ficam no cadastro e acompanham todas as rotinas: nada precisa ser anexado novamente.",
+      "items": {
+        "properties": {
+          "descricao": {
+            "description": "Descricao legivel do tipo (ex.: Contrato social / estatuto)",
+            "type": "string"
+          },
+          "enviado_em": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nome": {
+            "description": "Nome do arquivo enviado",
+            "type": "string"
+          },
+          "tipo": {
+            "description": "Tipo do documento: RG, CPF, CONTRATO_SOCIAL, CARTAO_CNPJ, COMPROVANTE_ENDERECO ou OUTRO",
+            "type": "string"
+          },
+          "url": {
+            "description": "file_uri privado do arquivo (abrir com CreateFileSignedUrl)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "email": {
       "description": "Email do cliente",
       "type": "string"
