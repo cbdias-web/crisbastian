@@ -6,9 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import CampoMascara from '@/components/ui/campo-mascara';
+import AbaDocumentosCliente from '@/components/clientes/AbaDocumentosCliente';
 import {
   X, Save, Star, Phone, Mail, MapPin, Clock, CheckCircle2, XCircle,
-  MinusCircle, MessageSquare, Plus, TrendingUp, User, Pencil
+  MinusCircle, MessageSquare, Plus, TrendingUp, User, Pencil, FileText
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
@@ -349,6 +350,12 @@ export default function ClienteDetalheModal({ clienteId, vendedores, isAdmin, ve
             >
               <MessageSquare className="w-3.5 h-3.5" /> Interações
             </button>
+            <button
+              onClick={() => setTab('documentos')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${tab === 'documentos' ? 'bg-white text-[#1a3150]' : 'text-blue-200 hover:bg-white/10'}`}
+            >
+              <FileText className="w-3.5 h-3.5" /> Documentos
+            </button>
           </div>
         </div>
 
@@ -366,13 +373,15 @@ export default function ClienteDetalheModal({ clienteId, vendedores, isAdmin, ve
               vendedor={vendedor}
               onSaved={() => {}}
             />
-          ) : (
+          ) : tab === 'interacoes' ? (
             <AbaInteracoes
               clienteId={clienteId}
               cliente={cliente}
               vendedor={vendedor}
               user={user}
             />
+          ) : (
+            <AbaDocumentosCliente cliente={cliente} />
           )}
         </div>
       </div>
