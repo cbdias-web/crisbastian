@@ -147,7 +147,11 @@ export default async function(req: Request): Promise<Response> {
     }
 
     const bloqueado = STATUS_BLOQUEADOS_CLIENTE.includes(estudo.status);
-    if (bloqueado) return Response.json({ error: 'Formulário já enviado. Para alterações, fale com seu consultor.' }, { status: 409 });
+    // Formulário já enviado: as respostas ficam travadas, mas o link continua aceitando
+    // documentos (a mesma pasta serve à implantação, depois da assinatura e do pagamento).
+    if (bloqueado && (action === 'salvar' || action === 'enviar')) {
+      return Response.json({ error: 'Formulário já enviado. Para alterações, fale com seu consultor.' }, { status: 409 });
+    }
 
     const marcarPreenchimento = (u: any) => {
       if (!estudo.status || estudo.status === 'rascunho' || estudo.status === 'enviado_cliente') u.status = 'em_preenchimento';

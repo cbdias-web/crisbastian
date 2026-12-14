@@ -11,6 +11,7 @@ import {
 } from '@/lib/estudoViabilidade';
 import CampoMascara from '@/components/ui/campo-mascara';
 import CampoCnpj from '@/components/ui/campo-cnpj';
+import SecaoDocumentos from '@/components/estudo/SecaoDocumentos';
 
 const AURORA = {
   bg: '#0B111C', surface: '#111A2B', surface2: '#17223A',
@@ -402,6 +403,7 @@ export default function EstudoViabilidadePublicaPage() {
         </div>
 
         {enviado ? (
+          <div className="space-y-5">
           <div className="rounded-2xl p-8 text-center" style={{ background: AURORA.surface, border: '1px solid rgba(16,185,129,0.35)' }}>
             <CheckCircle2 className="w-14 h-14 mx-auto mb-3" style={{ color: '#34d399' }} />
             <h2 className="text-lg font-bold mb-1" style={{ color: AURORA.text }}>Formulário recebido!</h2>
@@ -410,8 +412,13 @@ export default function EstudoViabilidadePublicaPage() {
               {estudo.responsavel_nome ? ` Seu consultor, ${estudo.responsavel_nome},` : ' Seu consultor'} entrará em contato com os próximos passos.
             </p>
             <p className="text-xs mt-4 flex items-center justify-center gap-1.5" style={{ color: AURORA.textMuted }}>
-              <Lock className="w-3 h-3" /> O formulário está bloqueado para edição. Para alterações, fale com seu consultor.
+              <Lock className="w-3 h-3" /> As respostas estão bloqueadas para edição. Para alterações, fale com seu consultor.
             </p>
+          </div>
+          <Secao icon={FileCheck2} titulo="Documentos" descricao="Este mesmo link continua valendo para o envio de documentos — inclusive os da implantação. Anexe a qualquer momento: a IA identifica cada arquivo.">
+            <SecaoDocumentos checklist={checklist} documentos={docs} uploading={uploading} enviandoAuto={enviandoAuto}
+              onUpload={upload} onUploadAuto={uploadAuto} onRemover={remover} />
+          </Secao>
           </div>
         ) : (
           <>
@@ -630,86 +637,8 @@ export default function EstudoViabilidadePublicaPage() {
             {/* 5 — Documentos */}
             {passo === 4 && (
               <Secao icon={FileCheck2} titulo="Documentos" descricao="Arraste os arquivos para a área abaixo (ou sobre o item correspondente) e a IA identifica cada documento. PDF, imagem ou planilha, até 10MB por arquivo. Itens com * são obrigatórios; os recomendados agilizam o estudo.">
-                <div
-                  onDragOver={e => { e.preventDefault(); setArrastandoAuto(true); }}
-                  onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setArrastandoAuto(false); }}
-                  onDrop={e => { e.preventDefault(); setArrastandoAuto(false); uploadAuto(e.dataTransfer?.files); }}
-                  onClick={() => document.getElementById('estudo-docs-auto')?.click()}
-                  className="rounded-xl px-5 py-6 text-center cursor-pointer transition"
-                  style={{
-                    background: arrastandoAuto ? AURORA.accentDim : 'rgba(0,212,170,0.05)',
-                    border: `2px dashed ${arrastandoAuto ? AURORA.accent : AURORA.borderActive}`,
-                  }}>
-                  <input id="estudo-docs-auto" type="file" className="hidden" multiple disabled={enviandoAuto}
-                    accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.xls,.xlsx,.csv,.doc,.docx"
-                    onChange={e => { uploadAuto(e.target.files); e.target.value = ''; }} />
-                  {enviandoAuto
-                    ? <Loader2 className="w-7 h-7 mx-auto mb-2 animate-spin" style={{ color: AURORA.accent }} />
-                    : <Upload className="w-7 h-7 mx-auto mb-2" style={{ color: AURORA.accent }} />}
-                  <p className="text-sm font-bold" style={{ color: AURORA.text }}>
-                    {enviandoAuto ? 'Enviando e identificando os arquivos…' : 'Arraste os documentos aqui'}
-                  </p>
-                  <p className="text-[11px] mt-1" style={{ color: AURORA.textMuted }}>
-                    Pode soltar vários de uma vez — a IA identifica o item de cada arquivo. Ou clique para escolher do computador ou celular.
-                  </p>
-                </div>
-                <div className="space-y-2"
-                  onDragOver={e => { e.preventDefault(); if (!uploading) setArrastandoArquivo(true); }}
-                  onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setArrastandoArquivo(false); setArrastandoTipo(null); } }}
-                  onDrop={() => { setArrastandoArquivo(false); setArrastandoTipo(null); }}>
-                  {checklist.map(d => {
-                    const enviados = docs.filter(x => x.tipo === d.tipo);
-                    const ok = enviados.length > 0;
-                    const alvo = arrastandoTipo === d.tipo;
-                    const sugerido = alvo || (arrastandoArquivo && !ok);
-                    return (
-                      <div key={d.tipo} className="rounded-lg p-3 transition"
-                        onDragOver={e => { if (uploading) return; e.preventDefault(); setArrastandoTipo(d.tipo); }}
-                        onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) setArrastandoTipo(null); }}
-                        onDrop={e => { e.preventDefault(); setArrastandoTipo(null); setArrastandoArquivo(false); if (!uploading) upload(d.tipo, e.dataTransfer?.files); }}
-                        style={{
-                          background: alvo ? AURORA.accentDim : AURORA.surface2,
-                          border: `1px ${sugerido ? 'dashed' : 'solid'} ${alvo ? AURORA.accent : sugerido ? AURORA.borderActive : (ok ? 'rgba(16,185,129,0.35)' : AURORA.border)}`,
-                        }}>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2 min-w-0">
-                            {ok ? <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#34d399' }} /> : <Circle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: AURORA.textMuted }} />}
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold" style={{ color: AURORA.text }}>
-                                {d.descricao}{d.obrigatorio && <span style={{ color: AURORA.danger }}> *</span>}
-                              </p>
-                              {d.recomendado && !d.obrigatorio && <span className="text-[10px] font-semibold" style={{ color: AURORA.gold }}>Recomendado</span>}
-                            </div>
-                          </div>
-                          <label className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg cursor-pointer flex-shrink-0"
-                            style={{ background: AURORA.accentDim, color: AURORA.accent, opacity: uploading ? 0.6 : 1 }}>
-                            {uploading === d.tipo ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
-                            {alvo ? 'Solte aqui' : ok && !d.multiplo ? 'Substituir' : 'Anexar'}
-                            <input type="file" className="hidden" multiple={!!d.multiplo} disabled={!!uploading}
-                              accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.xls,.xlsx,.csv,.doc,.docx"
-                              onChange={e => { upload(d.tipo, e.target.files); e.target.value = ''; }} />
-                          </label>
-                        </div>
-                        {enviados.length > 0 && (
-                          <ul className="mt-2 space-y-1 pl-6">
-                            {enviados.map(f => (
-                              <li key={f.url} className="flex items-center justify-between gap-2 text-[11px]" style={{ color: AURORA.textMuted }}>
-                                <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate hover:underline">
-                                  <Paperclip className="w-3 h-3 flex-shrink-0" /> <span className="truncate">{f.nome_arquivo}</span>
-                                </a>
-                                {f.origem === 'equipe' ? (
-                                  <span className="text-[10px] flex-shrink-0" style={{ color: '#34d399' }}>enviado pela equipe</span>
-                                ) : (
-                                  <button onClick={() => remover(f.url)} style={{ color: AURORA.danger }} title="Remover"><Trash2 className="w-3 h-3" /></button>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                <SecaoDocumentos checklist={checklist} documentos={docs} uploading={uploading} enviandoAuto={enviandoAuto}
+                  onUpload={upload} onUploadAuto={uploadAuto} onRemover={remover} />
               </Secao>
             )}
 
