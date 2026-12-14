@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { CalendarClock, Loader2, CheckCircle2, DollarSign, X, Upload, Trash2, Paperclip } from 'lucide-react';
+import { CalendarClock, Loader2, CheckCircle2, DollarSign, X, Upload, Trash2, Paperclip, RotateCcw, Split } from 'lucide-react';
 import { toast } from 'sonner';
 import { todayBrasilia } from '@/lib/dateUtils';
+import DividirParcelaForm from '@/components/contratos/DividirParcelaForm';
+import { confirmar } from '@/lib/confirmar';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—');
@@ -23,6 +25,8 @@ export default function ParcelasContratoCard({ contrato, onAtualizar }) {
   const [parcelas, setParcelas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [aberta, setAberta] = useState(null);
+  const [dividindo, setDividindo] = useState(null);
+  const [reabrindo, setReabrindo] = useState(false);
   const [form, setForm] = useState({ data: todayBrasilia(), valor: '' });
   const [comprovantes, setComprovantes] = useState([]);
   const [enviandoAnexo, setEnviandoAnexo] = useState(false);
@@ -92,6 +96,24 @@ export default function ParcelasContratoCard({ contrato, onAtualizar }) {
     setSalvando(false);
   };
 
+  // Reabre a baixa: remove a venda de recorrência gerada e devolve a parcela para pendente
+  const reabrir = async (p) => {
+    if (!(await confirmar(`Reabrir a parcela ${p.numero_parcela}/${p.total_parcelas} de ${brl(p.valor_parcela)}?\nA venda de recorrência e a comissão geradas serão removidas e a parcela voltará para "pendente".`))) return;
+    setReabrindo(true);
+    try {
+      const r = await base44.functions.invoke('estornarParcelaVenda', { parcela_id: p.id });
+      const d = r?.data || r;
+      if (d?.error) throw new Error(d.error);
+      toast.success('Parcela reaberta — voltou para pendente.');
+      await carregar();
+      ['vendas', 'parcelas-venda-pipeline', 'pipeline', 'comissoes', 'contratos'].forEach(k => queryClient.invalidateQueries([k]));
+      onAtualizar?.();
+    } catch (e) {
+      toast.error('Erro ao reabrir: ' + (e?.response?.data?.error || e.message));
+    }
+    setReabrindo(false);
+  };
+
   const pendentes = parcelas.filter(p => p.status === 'pendente').length;
   const totalPendente = parcelas.filter(p => p.status === 'pendente').reduce((s, p) => s + (Number(p.valor_parcela) || 0), 0);
   const inpBox = { background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.12)', color: '#e6edf3' };
@@ -138,13 +160,29 @@ export default function ParcelasContratoCard({ contrato, onAtualizar }) {
                     <span className="text-[10px]" style={{ color: 'rgba(230,237,243,0.45)' }}>em {fmtData(p.data_recebimento)}</span>
                   )}
                   {p.status === 'pendente' && !editando && (
-                    <button onClick={() => abrir(p)}
-                      className="ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition"
-                      style={{ background: 'rgba(52,211,153,0.15)', color: '#34d399', border: '1px solid rgba(52,211,153,0.35)' }}>
-                      <DollarSign className="w-3 h-3" /> Liquidar
-                    </button>
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button onClick={() => { setAberta(null); setDividindo(p.id); }}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition"
+                        style={{ background: 'rgba(0,212,170,0.12)', color: '#00D4AA', border: '1px solid rgba(0,212,170,0.3)' }}>
+                        <Split className="w-3 h-3" /> Dividir
+                      </button>
+                      <button onClick={() => { setDividindo(null); abrir(p); }}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition"
+                        style={{ background: 'rgba(52,211,153,0.15)', color: '#34d399', border: '1px solid rgba(52,211,153,0.35)' }}>
+                        <DollarSign className="w-3 h-3" /> Liquidar
+                      </button>
+                    </div>
                   )}
-                  {p.status === 'recebida' && <CheckCircle2 className="ml-auto w-4 h-4" style={{ color: '#34d399' }} />}
+                  {p.status === 'recebida' && (
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button onClick={() => reabrir(p)} disabled={reabrindo}
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50"
+                        style={{ background: 'rgba(251,191,36,0.12)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
+                        <RotateCcw className="w-3 h-3" /> Reabrir
+                      </button>
+                      <CheckCircle2 className="w-4 h-4" style={{ color: '#34d399' }} />
+                    </div>
+                  )}
                 </div>
 
                 {editando && (
@@ -209,6 +247,17 @@ export default function ParcelasContratoCard({ contrato, onAtualizar }) {
                         className="p-1.5 rounded-lg" style={{ color: 'rgba(230,237,243,0.5)' }}><X className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
+                )}
+
+                {dividindo === p.id && (
+                  <DividirParcelaForm parcela={p} contrato={contrato}
+                    onCancel={() => setDividindo(null)}
+                    onDone={async () => {
+                      setDividindo(null);
+                      await carregar();
+                      ['vendas', 'parcelas-venda-pipeline', 'pipeline', 'comissoes', 'contratos'].forEach(k => queryClient.invalidateQueries([k]));
+                      onAtualizar?.();
+                    }} />
                 )}
               </div>
             );
