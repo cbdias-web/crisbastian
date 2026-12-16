@@ -36,6 +36,7 @@ import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useAcessoDashParceiro } from '@/hooks/useAcessoDashParceiro';
 import { confirmar } from '@/lib/confirmar';
+import { SimboloVillela } from '@/components/Marca';
 
 // Aurora Borealis color tokens
 const AURORA = {
@@ -596,10 +597,12 @@ export default function Layout({ children, currentPageName }) {
         {/* Single row: Brand + Navigation + Actions */}
         <div className="flex items-center px-6 py-3 gap-4">
           <Link to={novoPortal ? '/Inicio' : createPageUrl('Dashboard')} className="flex items-center gap-2.5 flex-shrink-0">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm"
-              style={{ background: 'linear-gradient(135deg, #00D4AA, #0066cc)', color: '#fff' }}>
-              VX
-            </div>
+            {isHenriqueStein ? (
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm"
+                style={{ background: 'linear-gradient(135deg, #00D4AA, #0066cc)', color: '#fff' }}>
+                VX
+              </div>
+            ) : <SimboloVillela className="w-9 h-9" />}
             <div>
               <div className="font-bold text-sm leading-tight" style={{ color: AURORA.text }}>{isHenriqueStein ? 'PS JUNIOR' : 'Villela Exchange'}</div>
               <div className="text-[9px] uppercase tracking-widest leading-tight" style={{ color: AURORA.textMuted }}>{isHenriqueStein ? 'Colorada' : 'Gestão Comercial'}</div>

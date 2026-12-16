@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import CampoMascara from '@/components/ui/campo-mascara';
 import CampoMoeda from '@/components/ui/campo-moeda';
 import { consultarCep, consultarCnpj, aplicarDados } from '@/lib/autocomplete';
+import { SeloGrupoVillela } from '@/components/Marca';
 
 const AURORA = {
   bg: '#0B111C',
@@ -289,9 +290,7 @@ export default function IndicacaoPublicaPage() {
           </button>
         </div>
 
-        <p className="text-center text-[11px] mt-4" style={{ color: AURORA.textMuted }}>
-          Villela Exchange · Sistema de Indicação de Parceiros
-        </p>
+        <SeloGrupoVillela tema="escuro" altura="h-7" className="mt-6 justify-center" />
       </div>
     </div>
   );

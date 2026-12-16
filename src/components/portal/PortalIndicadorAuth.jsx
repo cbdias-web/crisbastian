@@ -15,6 +15,7 @@ import IndicacoesTab from '@/components/central/IndicacoesTab';
 import ParceirosTab from '@/components/central/ParceirosTab';
 import VendasEfetivasModal from '@/components/portal/VendasEfetivasModal';
 import { confirmar } from '@/lib/confirmar';
+import { SeloGrupoVillela } from '@/components/Marca';
 
 const AURORA = {
   bg: '#0B111C',
@@ -446,7 +447,7 @@ export default function PortalIndicadorAuth({ user, parceiro, modoAdmin = false,
 
         {/* ─── Footer ─── */}
         <div className="mt-6 pt-4 flex flex-col md:flex-row items-center justify-between gap-2" style={{ borderTop: `1px solid ${AURORA.border}` }}>
-          <p className="text-[11px]" style={{ color: AURORA.textMuted }}>Villela Exchange · Portal do Indicador</p>
+          <SeloGrupoVillela tema="escuro" altura="h-6" />
           <button onClick={toggleNotificacoes}
             className="flex items-center gap-1.5 text-[11px] font-medium transition"
             style={{ color: indicador.receber_notificacoes ? AURORA.accent : AURORA.textMuted }}

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Loader2, CalendarCheck, Video, Clock } from 'lucide-react';
+import { BarraMarca } from '@/components/Marca';
 
 const A = { bg: '#0B111C', surface: '#111A2B', surface2: '#17223A', border: 'rgba(0,212,170,0.2)', accent: '#00D4AA', text: '#e6edf3', muted: 'rgba(230,237,243,0.6)' };
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -42,7 +43,7 @@ export default function AgendarPublicaPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: A.bg, color: A.text }}>
       <div className="w-full max-w-lg rounded-3xl p-6" style={{ background: A.surface, border: `1px solid ${A.border}` }}>
-        <p className="text-[11px] uppercase tracking-widest mb-1" style={{ color: A.accent }}>Villela Exchange</p>
+        <BarraMarca className="mb-5" />
         {!info && !erro && <div className="py-12 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto" style={{ color: A.accent }} /></div>}
         {erro && !ok && <p className="text-sm rounded-xl p-3 mb-3" style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171' }}>{erro}</p>}
 

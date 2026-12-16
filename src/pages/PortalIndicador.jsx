@@ -11,6 +11,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { toast } from 'sonner';
 import JornadaCliente from '@/components/portal/JornadaCliente';
 import { confirmar } from '@/lib/confirmar';
+import { SimboloVillela } from '@/components/Marca';
 
 const WATERMARK_IMG = 'https://media.base44.com/images/public/698a1739c50002e4d14fa547/ed94a18f2_generated_image.png';
 
@@ -292,7 +293,7 @@ export default function PortalIndicador() {
       {/* Header */}
       <header className="sticky top-0 z-10 px-6 py-4 flex items-center justify-between" style={{ background: 'linear-gradient(135deg, #0B111C, #16213e)', borderBottom: `1px solid ${AURORA.border}` }}>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm" style={{ background: 'linear-gradient(135deg, #00D4AA, #0066cc)', color: '#fff' }}>VX</div>
+          <SimboloVillela className="w-9 h-9" />
           <div>
             <p className="font-bold text-sm" style={{ color: AURORA.text }}>Portal do Indicador</p>
             <p className="text-[11px]" style={{ color: AURORA.textMuted }}>{indicador.nome} · {indicador.email}</p>

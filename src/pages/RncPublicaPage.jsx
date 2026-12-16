@@ -8,6 +8,7 @@ import {
 import { toast } from 'sonner';
 import CampoMascara from '@/components/ui/campo-mascara';
 import CampoCnpj from '@/components/ui/campo-cnpj';
+import { BarraMarca } from '@/components/Marca';
 
 const AURORA = {
   bg: '#0B111C',
@@ -195,6 +196,7 @@ export default function RncPublicaPage() {
     <div className="min-h-screen py-6 px-4" style={{ background: AURORA.bg }}>
       <div className="max-w-2xl mx-auto space-y-5">
         {/* Header */}
+        <BarraMarca subtitulo="Uma vertical do Grupo Villela" className="mb-4 px-1" />
         <div className="rounded-2xl p-5" style={{ background: 'linear-gradient(135deg, #111A2B 0%, #17223A 60%, #16213e 100%)', border: `1px solid ${AURORA.border}` }}>
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: AURORA.accentDim }}>
