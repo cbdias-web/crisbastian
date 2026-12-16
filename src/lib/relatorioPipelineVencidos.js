@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
 import { todayBrasilia } from '@/lib/dateUtils';
 import { normNome } from '@/lib/nomes';
+import { SIMBOLO_PNG, MARCA_DIM } from '@/lib/marcaImagens';
 
 export const DIAS_DESATUALIZADO = 15;
 
@@ -94,11 +95,12 @@ export function gerarRelatorioVencidosPDF(negocios, vendedores = []) {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
-    doc.text('VILLELA EXCHANGE', margin, 10);
+    doc.addImage(SIMBOLO_PNG, 'PNG', margin, 4, 14, 14 * MARCA_DIM.simbolo[1] / MARCA_DIM.simbolo[0]);
+    doc.text('VILLELA EXCHANGE', margin + 17, 10);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(...AZUL_CLARO);
-    doc.text('Relatório de Operações Vencidas - Pipeline', margin, altura - 6);
+    doc.text('Relatório de Operações Vencidas - Pipeline', margin + 17, altura - 6);
   };
 
   cabecalho(22);
