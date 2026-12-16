@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { X, BarChart3, TrendingUp, Download, ChevronDown, Check, FileText, Loader2 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { mesmoNome } from '@/lib/nomes';
-import { SIMBOLO_PNG, GRUPO_BRANCO_PNG, MARCA_DIM } from '@/lib/marcaImagens';
+import { SIMBOLO_PNG, MARCA_DIM } from '@/lib/marcaImagens';
 
 const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
 
@@ -139,7 +139,6 @@ export default function RelatorioConsolidadoModal({ vendedores, vendas, metas, o
         doc.rect(0, 0, W, 22, 'F');
         doc.setTextColor(255, 255, 255);
         doc.addImage(SIMBOLO_PNG, 'PNG', margin, 4, 14, 14 * MARCA_DIM.simbolo[1] / MARCA_DIM.simbolo[0]);
-        { const lw = 34; doc.addImage(GRUPO_BRANCO_PNG, 'PNG', W - margin - lw, 4.5, lw, lw * MARCA_DIM.grupo[1] / MARCA_DIM.grupo[0]); }
         doc.setFontSize(14);
         doc.setFont('helvetica', 'bold');
         doc.text('VILLELA EXCHANGE', margin + 17, 10);

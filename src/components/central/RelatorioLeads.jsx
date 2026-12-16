@@ -168,7 +168,7 @@ export default function RelatorioLeads({ onClose }) {
             </tbody>
           </table>
 
-          <div class="footer">Relatório gerado pela plataforma Villela Exchange · ${new Date().toLocaleString('pt-BR')}</div>
+          <div class="footer" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span>Relatório gerado pela plataforma Villela Exchange · ${new Date().toLocaleString('pt-BR')}</span><img src="${window.location.origin}/marca/grupo-villela.png" style="height:26px" alt="Grupo Villela"></div>
         </body>
       </html>
     `);

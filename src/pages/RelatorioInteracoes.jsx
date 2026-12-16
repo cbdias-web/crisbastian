@@ -313,7 +313,7 @@ export default function RelatorioInteracoes() {
       .chart-table td { border: none; padding: 5px 4px; background: transparent !important; }
       @media print { button { display: none; } }
     </style></head><body>
-    <h1>Villela Exchange — Relatório de Interações</h1>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;margin-bottom:14px;border-bottom:2px solid #0B111C"><div style="display:flex;align-items:center;gap:10px"><img src="${window.location.origin}/marca/simbolo.png" style="height:38px;width:38px" alt=""><div><div style="font-weight:800;font-size:15px;color:#0B111C">Villela Exchange</div><div style="font-size:11px;color:#64748b">Uma vertical do Grupo Villela</div></div></div><img src="${window.location.origin}/marca/grupo-villela.png" style="height:36px" alt="Grupo Villela"></div><h1>Relatório de Interações</h1>
     <p class="sub">Período: ${periodoLabel} · ${filtroVendedor !== 'todos' ? `Vendedor: ${filtroVendedor} · ` : ''}Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm')}</p>
     <button onclick="window.print()" style="padding:6px 16px;background:#0f1e35;color:white;border:none;border-radius:6px;cursor:pointer;margin-bottom:16px;">Imprimir / Salvar PDF</button>
 

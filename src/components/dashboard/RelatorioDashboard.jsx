@@ -129,7 +129,7 @@ export default function RelatorioDashboard({ dados, onClose }) {
         {/* Cabeçalho */}
         <header style={{ display: 'flex', alignItems: 'flex-start', gap: 16, paddingBottom: 18, borderBottom: `2px solid ${COR.navy}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 8, background: COR.navy, color: COR.ouroClaro, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 13, letterSpacing: '.04em' }}>VX</span>
+            <img src="/marca/simbolo.png" alt="Villela Exchange" style={{ width: 36, height: 36, objectFit: 'contain' }} />
             <div>
               <div style={{ fontWeight: 800, fontSize: 12.5, letterSpacing: '.12em', color: COR.navy }}>VILLELA EXCHANGE</div>
               <div style={{ fontSize: 10, color: COR.suave }}>RNC · Soluções financeiras e internacionais</div>
@@ -235,6 +235,7 @@ export default function RelatorioDashboard({ dados, onClose }) {
 
         <footer style={{ marginTop: 30, paddingTop: 10, borderTop: `1px solid ${COR.fio}`, display: 'flex', justifyContent: 'space-between', fontSize: 9.5, color: COR.suave }}>
           <span>Villela Exchange · Relatório de desempenho · uso interno</span>
+          <img src="/marca/grupo-villela.png" alt="Grupo Villela" style={{ height: 24 }} />
           <span>Fonte: Dashboard do portal, mesma regra de produção</span>
         </footer>
       </article>
