@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { SIMBOLO_PNG, GRUPO_BRANCO_PNG, MARCA_DIM } from '@/lib/marcaImagens';
 
 const NAVY = [15, 30, 53];
 const NAVY_SOFT = [26, 49, 80];
@@ -54,12 +55,10 @@ export async function buildQuotePdf(quote, settings = {}) {
     doc.setFillColor(...BRAND);
     doc.rect(0, 34, width, 1.6, 'F');
 
-    doc.setFillColor(...BRAND);
-    doc.rect(margin, 11, 11, 11, 'F');
-    doc.setTextColor(15, 30, 53);
+    doc.addImage(SIMBOLO_PNG, 'PNG', margin, 10.5, 11.5, 11.5 * MARCA_DIM.simbolo[1] / MARCA_DIM.simbolo[0]);
+    // Logo do Grupo Villela no canto direito (quando não há logo próprio configurado)
+    if (!settings.logo_url) { const lw = 34; doc.addImage(GRUPO_BRANCO_PNG, 'PNG', width - margin - lw, 10, lw, lw * MARCA_DIM.grupo[1] / MARCA_DIM.grupo[0]); }
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
-    doc.text('VE', margin + 5.5, 18.2, { align: 'center' });
 
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(13);
