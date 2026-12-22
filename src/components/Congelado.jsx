@@ -13,7 +13,7 @@ export const PUBLICAS_NA_CAPITAL = ['/rnc-publica', '/conta-internacional-public
 
 // Consulta ao portal congelado: só administradores da equipe atual (Capital). Os demais não têm acesso.
 const EQUIPE_ATUAL = ['cris.morais@grupovillela.com', 'jonathan.nunesdutra@gmail.com', 'jonathan.dutra@grupovillela.com',
-  'marcelo.soares@villelabrasil.com.br', 'gabriel.urlan@gmail.com', 'gabriel.urlan89@gmail.com', 'gabriel.urlan@grupovillela.com'];
+  'marcelo.soares@villelabrasil.com.br', 'gabriel.urlan@gmail.com', 'gabriel.urlan89@gmail.com', 'gabriel.urlan@grupovillela.com', 'henrique.stein@psjunior.com'];
 export const podeConsultar = (user) => user?.role === 'admin' && EQUIPE_ATUAL.includes(String(user?.email || '').toLowerCase());
 
 export function consultaLiberada(user) {
