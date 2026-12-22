@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
+import { TelaCongelada, FaixaConsulta, consultaLiberada, PUBLICAS_NA_CAPITAL, CAPITAL } from '@/components/Congelado'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -55,6 +56,15 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const location = useLocation();
+  // Congelamento (22/12/2026): formulários públicos seguem para o mesmo endereço na Villela Capital;
+  // os demais links públicos mostram o aviso de mudança.
+  if (PUBLICAS_NA_CAPITAL.some((p) => location.pathname.startsWith(p))) {
+    window.location.replace(CAPITAL + location.pathname + location.search);
+    return null;
+  }
+  if (['/agendar/', '/indicacao', '/indicar', '/portal-indicador'].some((p) => location.pathname.startsWith(p))) {
+    return <TelaCongelada publico />;
+  }
   // Página pública de RNC — bypassa autenticação
   if (location.pathname.startsWith('/rnc-publica')) {
     return (
@@ -119,7 +129,7 @@ const AuthenticatedApp = () => {
 };
 
 const AuthenticatedAppInner = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -158,8 +168,13 @@ const AuthenticatedAppInner = () => {
     }
   }
 
+  // Congelamento: a equipe é levada para a Villela Capital; só a administração consulta (com aviso fixo).
+  if (!consultaLiberada(user)) return <TelaCongelada user={user} />;
+
   // Render the main app
   return (
+    <>
+    <FaixaConsulta />
     <Routes>
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
@@ -346,6 +361,7 @@ const AuthenticatedAppInner = () => {
       />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </>
   );
 };
 
