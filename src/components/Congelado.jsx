@@ -34,7 +34,7 @@ export function TelaCongelada({ user, publico = false }) {
               ? 'Este endereço mudou. Acesse a Villela Capital para continuar.'
               : 'A Villela Exchange passou a funcionar dentro da Villela Capital, com os mesmos clientes, contratos, vendas, parcelas e implantações. Entre pela capa e escolha Villela Exchange.'}
           </p>
-          <a href={publico ? CAPITAL : `${CAPITAL}/areas`} className="mt-6 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
+          <a href={publico ? CAPITAL : `${CAPITAL}/areas`} target="_top" rel="noopener" className="mt-6 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
             style={{ background: '#E3C27A', color: '#0B111C' }}>
             Ir para a Villela Capital
           </a>
@@ -58,7 +58,7 @@ export function TelaCongelada({ user, publico = false }) {
 }
 
 export function FaixaConsulta() {
-  const sair = () => { try { window.sessionStorage.removeItem(CHAVE); } catch { /* */ } window.location.href = `${CAPITAL}/areas`; };
+  const sair = () => { try { window.sessionStorage.removeItem(CHAVE); } catch { /* */ } irParaCapital(`${CAPITAL}/areas`); };
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2147483000, background: '#b45309', color: '#fff' }}
       className="flex items-center justify-center gap-3 px-4 py-2 text-xs font-semibold">
@@ -66,4 +66,12 @@ export function FaixaConsulta() {
       <button type="button" onClick={sair} className="rounded-full px-3 py-1" style={{ background: 'rgba(255,255,255,0.2)' }}>Ir para a Capital</button>
     </div>
   );
+}
+
+// A Capital não pode ser aberta dentro de um quadro (iframe): quando a Exchange está embutida
+// (editor, aplicativo ou outro site), abrir o link no quadro dá "conexão recusada". Sempre abre na janela principal.
+export function irParaCapital(url) {
+  try { window.top.location.href = url; return; } catch { /* janela principal de outro domínio */ }
+  const aberta = window.open(url, '_blank', 'noopener');
+  if (!aberta) window.location.href = url;
 }

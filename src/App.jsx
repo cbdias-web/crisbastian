@@ -6,7 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { TelaCongelada, FaixaConsulta, consultaLiberada, PUBLICAS_NA_CAPITAL, CAPITAL } from '@/components/Congelado'
+import { TelaCongelada, FaixaConsulta, consultaLiberada, PUBLICAS_NA_CAPITAL, CAPITAL, irParaCapital } from '@/components/Congelado'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -59,7 +59,7 @@ const AuthenticatedApp = () => {
   // Congelamento (22/12/2026): formulários públicos seguem para o mesmo endereço na Villela Capital;
   // os demais links públicos mostram o aviso de mudança.
   if (PUBLICAS_NA_CAPITAL.some((p) => location.pathname.startsWith(p))) {
-    window.location.replace(CAPITAL + location.pathname + location.search);
+    irParaCapital(CAPITAL + location.pathname + location.search);
     return null;
   }
   if (['/agendar/', '/indicacao', '/indicar', '/portal-indicador'].some((p) => location.pathname.startsWith(p))) {
