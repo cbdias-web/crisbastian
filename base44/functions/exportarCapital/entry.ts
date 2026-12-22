@@ -2,7 +2,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
 // Transbordo para a Villela Capital (somente leitura): devolve registros das entidades liberadas,
 // apenas para quem apresenta a chave TRANSBORDO_SECRET (chamada servidor a servidor da Capital).
-const LIBERADAS = ['Contrato', 'Venda', 'Implantacao', 'TreinamentoModulo', 'TreinamentoAula', 'Vendedor', 'Cliente', 'Comissao'];
+const LIBERADAS = ['Contrato', 'Venda', 'Implantacao', 'TreinamentoModulo', 'TreinamentoAula', 'Vendedor', 'Cliente', 'Comissao',
+  // Modelo completo do fluxo comercial (portal Soluções estruturadas na Capital)
+  'ParcelaVenda', 'ComissaoEspelhamento', 'Pipeline', 'Meta', 'EstudoViabilidade', 'PropostaTecnica', 'PropostaPrecificacao',
+  'RncOffshore', 'RncCanalBancario', 'RncContaInternacional', 'NotaFiscal', 'CodigoLiberacaoVenda', 'LiberacaoEnvioVendas',
+  'PadrinhoProduto', 'Produto', 'Parceiro', 'InteracaoCliente', 'RegistroContato', 'CelulaComentario', 'NotificacaoAutorizacao',
+  'ConfigFila', 'RoletaPremio', 'MoedaCambio', 'ConfigCambio', 'RegraCambio', 'CotacaoCambio', 'AlertaCambio', 'RecebimentoCambio',
+  'AgendaContato', 'Lead', 'LeadIndicacao', 'Espelhamento'];
 
 export default async function (req: Request) {
   try {
