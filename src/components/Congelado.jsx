@@ -11,13 +11,18 @@ const CHAVE = 'vx.consultaCongelada';
 // Formulários públicos que existem igualmente na Capital (mesmo caminho e mesmo token).
 export const PUBLICAS_NA_CAPITAL = ['/rnc-publica', '/conta-internacional-publica', '/offshore-publica', '/estudo-viabilidade/'];
 
+// Consulta ao portal congelado: só administradores da equipe atual (Capital). Os demais não têm acesso.
+const EQUIPE_ATUAL = ['cris.morais@grupovillela.com', 'jonathan.nunesdutra@gmail.com', 'jonathan.dutra@grupovillela.com',
+  'marcelo.soares@villelabrasil.com.br', 'gabriel.urlan@gmail.com', 'gabriel.urlan89@gmail.com', 'gabriel.urlan@grupovillela.com'];
+export const podeConsultar = (user) => user?.role === 'admin' && EQUIPE_ATUAL.includes(String(user?.email || '').toLowerCase());
+
 export function consultaLiberada(user) {
-  if (user?.role !== 'admin') return false;
+  if (!podeConsultar(user)) return false;
   try { return window.sessionStorage.getItem(CHAVE) === '1'; } catch { return false; }
 }
 
 export function TelaCongelada({ user, publico = false }) {
-  const admin = user?.role === 'admin';
+  const admin = podeConsultar(user);
   const consultar = () => { try { window.sessionStorage.setItem(CHAVE, '1'); } catch { /* sem armazenamento */ } window.location.reload(); };
   return (
     <div style={{ minHeight: '100vh', background: '#0B111C', color: '#e6edf3', position: 'relative', overflow: 'hidden' }}>
