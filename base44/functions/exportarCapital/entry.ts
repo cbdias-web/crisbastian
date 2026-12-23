@@ -8,7 +8,9 @@ const LIBERADAS = ['Contrato', 'Venda', 'Implantacao', 'TreinamentoModulo', 'Tre
   'RncOffshore', 'RncCanalBancario', 'RncContaInternacional', 'NotaFiscal', 'CodigoLiberacaoVenda', 'LiberacaoEnvioVendas',
   'PadrinhoProduto', 'Produto', 'Parceiro', 'InteracaoCliente', 'RegistroContato', 'CelulaComentario', 'NotificacaoAutorizacao',
   'ConfigFila', 'RoletaPremio', 'MoedaCambio', 'ConfigCambio', 'RegraCambio', 'CotacaoCambio', 'AlertaCambio', 'RecebimentoCambio',
-  'AgendaContato', 'Lead', 'LeadIndicacao', 'Espelhamento'];
+  'AgendaContato', 'Lead', 'LeadIndicacao', 'Espelhamento',
+  // Fila de contatos (prospecção da base) → Central de Leads da Capital
+  'FilaContato'];
 
 export default async function (req: Request) {
   try {
