@@ -20,7 +20,9 @@ export const podeConsultar = (user) => user?.role === 'admin' && EQUIPE_ATUAL.in
 // Central de Leads da Capital. Só a equipe atual entra, e só nas telas da fila.
 const EQUIPE_FILA = [...EQUIPE_ATUAL, 'claudia.magueta@grupovillela.com', 'eduardo.souza@grupovillela.com'];
 export const ROTAS_FILA = ['/FilaContato', '/m', '/PainelProspeccao'];
-export const filaLiberada = (user, caminho) => EQUIPE_FILA.includes(String(user?.email || '').toLowerCase())
+// Fila congelada de novo em 23/12/2026: a carteira foi para a Central de Leads da Capital (coluna Carteira).
+const FILA_ABERTA = false;
+export const filaLiberada = (user, caminho) => FILA_ABERTA && EQUIPE_FILA.includes(String(user?.email || '').toLowerCase())
   && ROTAS_FILA.some((r) => caminho === r || caminho.startsWith(`${r}/`));
 
 export function FaixaFila() {
