@@ -6,7 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { TelaCongelada, FaixaConsulta, consultaLiberada, PUBLICAS_NA_CAPITAL, CAPITAL, irParaCapital } from '@/components/Congelado'
+import { TelaCongelada, FaixaConsulta, FaixaFila, filaLiberada, consultaLiberada, PUBLICAS_NA_CAPITAL, CAPITAL, irParaCapital } from '@/components/Congelado'
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -130,6 +130,7 @@ const AuthenticatedApp = () => {
 
 const AuthenticatedAppInner = () => {
   const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { pathname } = useLocation();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -169,6 +170,19 @@ const AuthenticatedAppInner = () => {
   }
 
   // Congelamento: a equipe é levada para a Villela Capital; só a administração consulta (com aviso fixo).
+  // Fila de contatos liberada provisoriamente para a equipe atual (só as telas da fila).
+  if (!consultaLiberada(user) && filaLiberada(user, pathname)) {
+    return (
+      <>
+        <FaixaFila />
+        <Routes>
+          <Route path="/FilaContato" element={<LayoutWrapper currentPageName="FilaContato"><FilaContato /></LayoutWrapper>} />
+          <Route path="/m" element={<ModoFocoMobile />} />
+          <Route path="/PainelProspeccao" element={<LayoutWrapper currentPageName="PainelProspeccao"><PainelProspeccao /></LayoutWrapper>} />
+        </Routes>
+      </>
+    );
+  }
   if (!consultaLiberada(user)) return <TelaCongelada user={user} />;
 
   // Render the main app

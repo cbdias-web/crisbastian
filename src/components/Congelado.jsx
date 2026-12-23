@@ -16,6 +16,23 @@ const EQUIPE_ATUAL = ['cris.morais@grupovillela.com', 'jonathan.nunesdutra@gmail
   'marcelo.soares@villelabrasil.com.br', 'gabriel.urlan@gmail.com', 'gabriel.urlan89@gmail.com', 'gabriel.urlan@grupovillela.com', 'henrique.stein@psjunior.com'];
 export const podeConsultar = (user) => user?.role === 'admin' && EQUIPE_ATUAL.includes(String(user?.email || '').toLowerCase());
 
+// Liberação provisória (23/12/2026): a fila de contatos (prospecção da base) segue aqui até ir para a
+// Central de Leads da Capital. Só a equipe atual entra, e só nas telas da fila.
+const EQUIPE_FILA = [...EQUIPE_ATUAL, 'claudia.magueta@grupovillela.com', 'eduardo.souza@grupovillela.com'];
+export const ROTAS_FILA = ['/FilaContato', '/m', '/PainelProspeccao'];
+export const filaLiberada = (user, caminho) => EQUIPE_FILA.includes(String(user?.email || '').toLowerCase())
+  && ROTAS_FILA.some((r) => caminho === r || caminho.startsWith(`${r}/`));
+
+export function FaixaFila() {
+  return (
+    <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2147483000, background: '#0f766e', color: '#fff' }}
+      className="flex flex-wrap items-center justify-center gap-3 px-4 py-2 text-xs font-semibold">
+      Fila de contatos liberada provisoriamente. O restante da operação segue na Villela Capital.
+      <button type="button" onClick={() => irParaCapital(`${CAPITAL}/admin/leads`)} className="rounded-full px-3 py-1" style={{ background: 'rgba(255,255,255,0.2)' }}>Ir para a Capital</button>
+    </div>
+  );
+}
+
 export function consultaLiberada(user) {
   if (!podeConsultar(user)) return false;
   try { return window.sessionStorage.getItem(CHAVE) === '1'; } catch { return false; }
